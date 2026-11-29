@@ -113,7 +113,7 @@ b{font-weight:700}
 .m,.mb{font-family:"LMM","Latin Modern Math","Cambria Math",serif;font-style:normal;white-space:nowrap}
 .m{font-size:1.17em;line-height:1}
 .mb{line-height:1}
-.m .rel,.mb .rel{margin:0 .28em 0 .3em}
+.m .rel,.mb .rel{margin:0 .28em 0 .34em}
 .m .bin,.mb .bin{margin:0 .22em}
 .tsp{display:inline-block;width:.17em}
 .lucka{display:inline-block;width:1.5em;height:1.05em;border:1.6px solid currentColor;border-radius:2px;vertical-align:-.2em;margin:0 .08em;background:#fff}
@@ -123,7 +123,10 @@ b{font-weight:700}
 .frac .num{border-bottom:.045em solid currentColor;padding:0 .14em .05em}
 .frac .den{padding:.06em .14em 0}
 .sup{font-size:.71em;vertical-align:.53em;margin-left:.04em}
-.sup .frac{font-size:.78em;line-height:1;vertical-align:.12em;margin:0 .04em}
+.sfrac{display:inline-flex;flex-direction:column;align-items:center;font-size:.52em;line-height:1;
+  vertical-align:1.2em;margin-left:.08em;margin-right:.04em}
+.sfrac .sn{border-bottom:.075em solid currentColor;padding:0 .12em .06em}
+.sfrac .sd{padding:.1em .12em 0}
 .sup .frac .num{border-bottom-width:.06em;padding:0 .1em .04em}
 .sup .frac .den{padding:.05em .1em 0}
 .sub{font-size:.71em;vertical-align:-.3em}
@@ -132,10 +135,10 @@ b{font-weight:700}
 .rc{position:relative;padding:0 .04em 0 .02em}
 .rc::before{content:"";position:absolute;left:-.03em;right:0;top:.0455em;height:.04em;background:currentColor}
 .ig{margin-right:-.02em}
-.lim{display:inline-block;font-size:.71em;line-height:1;vertical-align:-1.31em;margin-right:.2em}
+.lim{display:inline-block;font-size:.71em;line-height:1;vertical-align:-1.36em;margin-right:.2em}
 .lim .lo,.lim .lu{display:block;text-align:left}
-.lim .lo{margin-bottom:1.75em;margin-left:.42em}
-.lim .lu{margin-left:-.12em}
+.lim .lo{margin-bottom:1.9em;margin-left:.18em}
+.lim .lu{margin-left:-.3em}
 .lim2{vertical-align:-1.08em;margin-left:.06em;margin-right:.12em}
 .lim2 .lo{margin-bottom:1.45em;margin-left:0}
 .lim2 .lu{margin-left:0}
@@ -466,7 +469,12 @@ function M(s){
       else { ut+='<span class="t-'+k+'">'+M(grupp())+'</span>'; }
       forra='atom'; continue;
     }
-    if(c==='^'||c==='_'){ i++; ut+='<span class="'+(c==='^'?'sup':'sub')+'">'+M(grupp())+'</span>'; forra='atom'; continue; }
+    if(c==='^'||c==='_'){ i++; const gr=grupp();
+      // ett bråk som exponent sätts som i TeX: litet och högt, helt ovanför grundlinjen
+      if(c==='^' && /^\\frac\{[^{}]*\}\{[^{}]*\}$/.test(gr)){ const m2=/^\\frac\{([^{}]*)\}\{([^{}]*)\}$/.exec(gr);
+        ut+='<span class="sfrac"><span class="sn">'+M(m2[1])+'</span><span class="sd">'+M(m2[2])+'</span></span>'; }
+      else ut+='<span class="'+(c==='^'?'sup':'sub')+'">'+M(gr)+'</span>';
+      forra='atom'; continue; }
     i++;
     if(/[a-zA-Z]/.test(c)){ ut+=kursiv(c); forra='atom'; continue; }
     if(c==='π'){ ut+='𝜋'; forra='atom'; continue; }
@@ -1160,7 +1168,7 @@ function passa(){
 window.addEventListener('resize',passa); passa();
 const start=+(location.hash.slice(1))||0;
 visa(start);
-window.__visa=visa;
+window.__visa=visa; window.__M=M;
 })();
 </script>
 </body>
