@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotationsvolymer runt y-axeln</title>
+<!--
+  rotationsvolym-y-axeln.html
+
+  Klickuppgift för Matematik fortsättning nivå 2 (gamla Ma4). Kurvan y = √x,
+  0 ≤ x ≤ 4, roteras runt y-axeln och delar cylindern med radien 4 och höjden 2
+  i en tratt (området mellan kurvan och y-axeln) och en restkropp (området
+  under kurvan). Restkroppen räknas med skivor i steg 2 och 3 och med
+  rörformeln i steg 4 och 5. Steg 6 är frivilligt: tratten med valfri metod
+  och varför volymerna förhåller sig 4 : 1 när areorna förhåller sig 2 : 1.
+
+  Facit, räknat oberoende:
+    restkroppen  π∫(16 − y⁴)dy från 0 till 2 = 2π∫x√x dx från 0 till 4 = 128π/5
+    tratten      π∫y⁴ dy från 0 till 2 = 2π∫x(2 − √x)dx från 0 till 4 = 32π/5
+    cylindern    32π, areorna 16/3 och 8/3, medelavstånden 12/5 och 6/5
+
+  Bygger på klickuppgiftsmallen men avviker på tre punkter:
+  1. Figurerna byggs i JS (objektet FIG), som i solcell-genomgang.html, eftersom
+     de är tredimensionella och styrs av reglage. Sidans data-fig anger figuren.
+  2. Matten sätts i Latin Modern Math, inbäddad, med renderaren M() från
+     produktregeln.html, utökad med \sqrt, ^, \int{a}{b}, \ev{…}{a}{b} och \p{…}.
+     Stora tecken (integral, hakparenteser, parenteser) ligger på U+E000–E007.
+  3. Steg 6 är frivilligt. Sidor med data-hopp får en extra knapp som hoppar
+     till sammanfattningen.
+
+  3D: ortografisk projektion med kameran 17° över horisontalplanet. Kropparna
+  ritas kluvna längs planet z = 0, så att snittytan är området i xy-planet och
+  dess spegelbild. Ytorna ritas som polygoner sorterade bakifrån och fram, med
+  baksidesgallring. Skivor och rör ritas som röntgen ovanpå en ljus kropp.
+-->
+<style>
+@font-face{font-family:"LMM";src:url(data:font/woff2;base64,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) format("woff2")}
+:root{
+  --rod:#c81e28; --bla:#145ab4; --gron:#148246;
+  --ram:#5a8c3c; --papper:#fbfaf6; --blackish:#1d1d1b; --gra:#6b6b66;
+  --ljusgra:#eceae2;
+  --sand:#b07a2a; --trattbla:#2f6fbf;
+  --matt:880px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#dcdad2}
+body{display:flex;align-items:center;justify-content:center;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--blackish);
+  -webkit-font-smoothing:antialiased}
+#stage{width:1600px;height:900px;flex:none;transform-origin:center center;
+  background:var(--papper);box-shadow:0 10px 40px rgba(0,0,0,.25);
+  display:grid;grid-template-columns:150px 1fr;overflow:hidden;position:relative}
+
+#rail{background:#f4f2ea;border-right:1px solid #e0ddd2;padding:44px 0;
+  display:flex;flex-direction:column;align-items:center;gap:18px}
+.railrow{display:flex;flex-direction:column;align-items:center;gap:7px}
+.railnum{font-size:15px;letter-spacing:.09em;color:#9b9a92;font-weight:700}
+.railrow.active .railnum{color:var(--ram)}
+.raildots{display:flex;flex-direction:column;gap:6px}
+.dot{width:11px;height:11px;border-radius:50%;border:1.7px solid #c9c6ba;
+  background:transparent;cursor:pointer;transition:background .18s,border-color .18s}
+.dot.done{background:#c9c6ba}
+.dot.now{background:var(--ram);border-color:var(--ram);transform:scale(1.28)}
+.raillabel{writing-mode:vertical-rl;font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:#a8a69c;margin-top:6px}
+
+#deck{position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;padding:58px 74px 108px 62px;display:none}
+.slide.on{display:flex;flex-direction:column}
+.slide.tva.on{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+.slide.tva.hoger .figurplats{order:2}
+.textkol{display:flex;flex-direction:column;justify-content:center}
+.textkol p:last-child{margin-bottom:0}
+
+h1{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+h2{font-size:20px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ram)}
+h3{font-size:40px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:4px}
+.rubrik{margin-bottom:30px}
+.rubrik .strecket{height:3px;background:var(--ram);margin-top:16px}
+.rubrik.svar .strecket{background:#cfcdc2;height:2px}
+.rubrik.svar h2{color:#a3a199}
+
+p{font-size:25px;line-height:1.5;margin-bottom:19px;max-width:var(--matt)}
+p.liten{font-size:21px;line-height:1.5;color:#4a4a46}
+ul{margin:0 0 19px 26px;font-size:25px;line-height:1.5;max-width:var(--matt)}
+li{margin-bottom:9px}
+.del{font-weight:700}
+b{font-weight:700}
+.nb{white-space:nowrap}
+
+/* titelsida */
+.titel-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:64px;flex:1;align-items:center}
+.titel-vanster h1{margin-bottom:14px}
+.undertitel{font-size:30px;color:#55544e;font-family:Georgia,serif;font-style:italic}
+.titelstreck{height:4px;background:var(--ram);width:180px;margin:26px 0 30px}
+
+.gron{background:var(--ljusgra);border-left:5px solid var(--ram);padding:18px 24px;
+  margin:6px 0 22px;max-width:var(--matt)}
+.gron p{margin-bottom:0}
+.gron p+p{margin-top:8px}
+.mitt{max-width:var(--matt);text-align:center}
+.ledtrad{margin-top:auto;font-size:21px;line-height:1.5;color:#5c5b55;
+  border-top:1px solid #dedbd0;padding-top:18px;max-width:var(--matt)}
+.ledtrad i{font-style:italic;color:#3f3e3a}
+.ledtrad div+div{margin-top:9px}
+
+/* sidor utan figur: kortare rader */
+.slide:not(.tva){--matt:720px}
+.slide.tva p{font-size:22px}
+.slide.tva p.liten{font-size:19px}
+
+/* ---------------- matematik i Latin Modern ---------------- */
+.m,.mb{font-family:"LMM","Latin Modern Math","Cambria Math",serif;font-style:normal;white-space:nowrap}
+.m{font-size:1.17em;line-height:1}
+.mb{line-height:1}
+.m .rel,.mb .rel{margin:0 .28em 0 .3em}
+.m .bin,.mb .bin{margin:0 .22em}
+.tsp{display:inline-block;width:.17em}
+.lucka{display:inline-block;width:1.5em;height:1.05em;border:1.6px solid currentColor;border-radius:2px;vertical-align:-.2em;margin:0 .08em;background:#fff}
+.qsp{display:inline-block;width:1em}
+.tx{font-family:"LMM",serif}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .1em;line-height:1.12}
+.frac .num{border-bottom:.045em solid currentColor;padding:0 .14em .05em}
+.frac .den{padding:.06em .14em 0}
+.sup{font-size:.71em;vertical-align:.53em;margin-left:.04em}
+.sup .frac{font-size:.78em;line-height:1;vertical-align:.12em;margin:0 .04em}
+.sup .frac .num{border-bottom-width:.06em;padding:0 .1em .04em}
+.sup .frac .den{padding:.05em .1em 0}
+.sub{font-size:.71em;vertical-align:-.3em}
+.sq{white-space:nowrap}
+.rad{position:relative;top:-.7205em}
+.rc{position:relative;padding:0 .04em 0 .02em}
+.rc::before{content:"";position:absolute;left:-.03em;right:0;top:.0455em;height:.04em;background:currentColor}
+.ig{margin-right:-.02em}
+.lim{display:inline-block;font-size:.71em;line-height:1;vertical-align:-1.31em;margin-right:.2em}
+.lim .lo,.lim .lu{display:block;text-align:left}
+.lim .lo{margin-bottom:1.75em;margin-left:.42em}
+.lim .lu{margin-left:-.12em}
+.lim2{vertical-align:-1.08em;margin-left:.06em;margin-right:.12em}
+.lim2 .lo{margin-bottom:1.45em;margin-left:0}
+.lim2 .lu{margin-left:0}
+.kl{margin:0 .06em}
+.t-rod{color:var(--rod)}
+.t-bla{color:var(--trattbla)}
+.t-sand{color:var(--sand)}
+
+.blockm{font-size:31px;text-align:center;margin:16px 0 20px;max-width:var(--matt)}
+.slide.tva .blockm{font-size:28px}
+
+/* härledning: rader om tre celler, likhetstecknen under varandra */
+.harled{font-size:28px;display:grid;
+  grid-template-columns:minmax(0,1fr) max-content max-content max-content minmax(0,1fr);
+  gap:22px 14px;align-items:center;margin:12px 0 16px;max-width:var(--matt)}
+.harled .v{grid-column:2;text-align:right}
+.harled .e{grid-column:3}
+.harled .h{grid-column:4;text-align:left}
+.harled .k{grid-column:5;white-space:nowrap;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:18px;color:var(--gra);padding-left:18px}
+.harled.tat{gap:16px 12px;font-size:26px}
+
+.slutruta{display:inline-block;border:3px solid var(--ram);background:#f2f5ec;
+  padding:14px 36px;border-radius:5px;font-size:34px}
+
+table{border-collapse:collapse;font-size:21px;width:100%}
+th{text-align:left;font-weight:700;padding:10px 12px 10px 0;border-bottom:2px solid var(--blackish);vertical-align:bottom}
+td{padding:12px 12px 12px 0;border-bottom:1px solid #ddd9cd;vertical-align:middle}
+table.kompakt td{padding:7px 12px 7px 0}
+tr:last-child td{border-bottom:2px solid var(--blackish)}
+
+/* ---------------- figurer ---------------- */
+.figurplats{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.figurplats svg{width:100%;height:auto;max-height:640px;display:block}
+.fo{display:flex;align-items:center;width:100%;height:100%;white-space:nowrap;line-height:1.1;
+  font-family:"LMM",serif;pointer-events:none}
+.fo.ord{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.reglage{display:flex;align-items:center;gap:16px;font-size:19px;color:#4a4a46;width:520px}
+.reglage label{white-space:nowrap;min-width:180px}
+.reglage input{flex:1;accent-color:var(--ram);height:30px;touch-action:manipulation;cursor:pointer}
+.reglage .varde{min-width:70px;text-align:right;font-size:21px}
+
+svg .prickad{fill:none;stroke-width:2;stroke-linecap:round;stroke-dasharray:0.01 5}
+svg .tunn{fill:none;stroke:#1d1d1b;stroke-width:1.1;stroke-linecap:round}
+
+/* navigering */
+.nav{position:absolute;right:64px;bottom:34px;display:flex;align-items:center;gap:14px}
+button{font-family:inherit;font-size:20px;cursor:pointer;border-radius:6px;
+  border:1.8px solid #c6c3b7;background:#fff;color:var(--blackish);padding:13px 20px;transition:.15s;
+  touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--ram);color:var(--ram)}
+button:disabled{opacity:.3;cursor:default}
+#next{background:var(--ram);border-color:var(--ram);color:#fff;font-weight:700;padding:13px 30px}
+#next:hover{background:#4c7a31;border-color:#4c7a31;color:#fff}
+#hopp{display:none}
+#hopp.syns{display:inline-block}
+#tal{position:absolute;left:212px;bottom:44px;font-size:18px;color:#a8a69c;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div id="stage">
+  <aside id="rail"></aside>
+  <div id="deck">
+
+  <!-- ============ 0 TITEL ============ -->
+  <section data-step="0" data-nav="Sätt igång">
+    <div class="titel-grid">
+      <div class="titel-vanster">
+        <h1>Rotationsvolymer runt <span class="nb"><span class="m">y</span>-axeln</span></h1>
+        <div class="undertitel">Skivor eller rör</div>
+        <div class="titelstreck"></div>
+        <p class="liten"><b>Situationen:</b> Kurvan <span class="m">y = \sqrt{x}</span>, från <span class="m">x = 0</span> till <span class="m">x = 4</span>, snurrar ett varv runt <span class="nb"><span class="m">y</span>-axeln</span>. Då bildas en yta som ser ut som en tratt.</p>
+        <p class="liten">Tratten står i en cylinder med radien 4 och höjden 2. Ytan delar cylindern i två delar. Den inre delen, som fyller tratten, kallar vi <b>tratten</b>. Den yttre delen, som blir kvar av cylindern, kallar vi <b>restkroppen</b>.</p>
+      </div>
+      <div>
+        <div data-titelfig="titel" style="margin-bottom:10px"></div>
+        <h2>Så gör du</h2>
+        <ul style="font-size:21px;margin-top:12px">
+          <li>Uppgiften har fem steg och ett sjätte som är frivilligt.</li>
+          <li>Varje steg är en fråga. Gör ditt eget försök på papper innan du klickar fram svaret.</li>
+          <li>Du räknar ut restkroppens volym på två sätt, och svaren ska bli lika.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1 FRÅGA ============ -->
+  <section data-step="1" data-nav="Visa svar steg 1">
+    <div class="rubrik"><h2>Steg 1</h2><h3>Vilken del blir vilken kropp?</h3><div class="strecket"></div></div>
+    <p>Rita kurvan <span class="m">y = \sqrt{x}</span> från <span class="m">x = 0</span> till <span class="m">x = 4</span> i ett koordinatsystem.</p>
+    <p>Rita också linjen <span class="m">x = 4</span> och linjen <span class="m">y = 2</span>. Nu ligger kurvan i en rektangel och delar den i två delar.</p>
+    <p>När rektangeln snurrar runt <span class="nb"><span class="m">y</span>-axeln</span> blir den ena delen tratten och den andra restkroppen. Skriv T i den del som blir tratten och R i den del som blir restkroppen.</p>
+    <div class="ledtrad"><div><i>Ledtråd:</i> Titta på figuren på första sidan. Tratten ligger närmast <span class="nb"><span class="m">y</span>-axeln</span>.</div></div>
+  </section>
+
+  <!-- ============ 1 SVAR ============ -->
+  <section data-step="1" data-nav="Vidare till steg 2" data-figur="vanster" data-fig="isar">
+    <div class="rubrik svar"><h2>Svar steg 1</h2><div class="strecket"></div></div>
+    <p>Rektangeln har hörnen <span class="m">(0, 0)</span>, <span class="m">(4, 0)</span>, <span class="m">(4, 2)</span> och <span class="m">(0, 2)</span>, och kurvan går från hörnet <span class="m">(0, 0)</span> till hörnet <span class="m">(4, 2)</span>.</p>
+    <p>Delen ovanför kurvan, närmast <span class="nb"><span class="m">y</span>-axeln</span>, blir <b class="t-bla">tratten</b>. Delen under kurvan blir <b class="t-sand">restkroppen</b>.</p>
+    <p>Den övre figuren är din figur. Den undre visar vad delarna blir när de snurrar runt <span class="nb"><span class="m">y</span>-axeln</span>. Dra i reglaget för att lyfta ut tratten.</p>
+    <div class="gron"><p style="font-size:20px">Delen under kurvan är den man brukar snurra runt <span class="nb"><span class="m">x</span>-axeln</span>. Runt <span class="nb"><span class="m">y</span>-axeln</span> blir det i stället en kropp med en grop i mitten, eftersom delen inte når ända in till <span class="nb"><span class="m">y</span>-axeln</span>.</p></div>
+  </section>
+
+  <!-- ============ 2 FRÅGA ============ -->
+  <section data-step="2" data-nav="Visa svar steg 2">
+    <div class="rubrik"><h2>Steg 2</h2><h3>Skivmetoden: en tunn skiva</h3><div class="strecket"></div></div>
+    <p>Vi skär restkroppen i tunna, vågräta skivor, som lagren i en tårta. Rita en skiva på höjden <span class="m">y</span> i din figur från steg 1. Där är den en smal, vågrät remsa från kurvan ut till <span class="m">x = 4</span>.</p>
+    <p><span class="del">a)</span> Hur ser skivan ut om du tittar på den rakt ovanifrån?</p>
+    <p><span class="del">b)</span> Skivan har ett hål i mitten. Hur långt är det från <span class="nb"><span class="m">y</span>-axeln</span> ut till skivans ytterkant, och ut till hålets kant? Svara med hjälp av <span class="m">y</span>.</p>
+    <p style="margin-bottom:6px"><span class="del">c)</span> En cirkel med radien <span class="m">r</span> har arean <span class="m">πr^{2}</span>. Skivan är en ring, och ringens area är den stora cirkelns area minus hålets area. Fyll i radierna från b) och förenkla:</p>
+    <div class="blockm mb" style="margin:6px 0 12px">A(y) = π ⋅ (\ruta)^{2} − π ⋅ (\ruta)^{2}</div>
+    <div class="ledtrad"><div><i>Ledtråd till b):</i> Hålets kant ligger på kurvan <span class="m">y = \sqrt{x}</span>. Lös ut <span class="m">x</span>.</div><div><i>Ledtråd till c):</i> Hela radien ska i kvadrat, även om den själv har en exponent.</div></div>
+  </section>
+
+  <!-- ============ 2 SVAR ============ -->
+  <section data-step="2" data-nav="Vidare till c)" data-figur="vanster" data-fig="bricka">
+    <div class="rubrik svar"><h2>Svar steg 2</h2><div class="strecket"></div></div>
+    <p>I din figur är skivan en smal, vågrät remsa. När remsan snurrar runt <span class="nb"><span class="m">y</span>-axeln</span> blir den en skiva, som i den undre figuren.</p>
+    <p><span class="del">a)</span> Rakt ovanifrån ser skivan ut som en ring, alltså en cirkel med ett hål i mitten.</p>
+    <p><span class="del">b)</span> Ytterkanten ligger vid cylinderns vägg, så den yttre radien är <span class="m">R = 4</span>.</p>
+    <p style="margin-bottom:4px">Hålets kant ligger på kurvan <span class="m">y = \sqrt{x}</span>. Där vet vi höjden <span class="m">y</span> men inte <span class="m">x</span>, så vi löser ut <span class="m">x</span> genom att kvadrera båda leden:</p>
+    <div class="harled" style="margin:8px 0 12px">
+      <div class="v mb">y</div><div class="e mb">=</div><div class="h mb">\sqrt{x}</div>
+      <div class="v mb">y^{2}</div><div class="e mb">=</div><div class="h mb">x</div>
+    </div>
+    <p>Den inre radien är alltså <span class="m">r = y^{2}</span>. I din figur är det avståndet från <span class="nb"><span class="m">y</span>-axeln</span> till remsans vänstra ände.</p>
+  </section>
+
+  <section data-step="2" data-nav="Vidare till steg 3" data-figur="vanster" data-fig="bricka">
+    <div class="rubrik svar"><h2>Svar steg 2, forts.</h2><div class="strecket"></div></div>
+    <p><span class="del">c)</span> En cirkel med radien <span class="m">r</span> har arean <span class="m">πr^{2}</span>. Ringens area är den stora cirkelns area minus hålets area, med <span class="m">R = 4</span> och <span class="m">r = y^{2}</span>:</p>
+    <div class="harled" style="margin:8px 0 14px">
+      <div class="v mb">A(y)</div><div class="e mb">=</div><div class="h mb">π ⋅ 4^{2} − π ⋅ (y^{2})^{2}</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">π ⋅ 16 − π ⋅ y^{4}</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">π(16 − y^{4})</div>
+    </div>
+    <p class="liten">Hålets radie är <span class="m">y^{2}</span>, och hela radien ska i kvadrat: <span class="m">(y^{2})^{2} = y^{2} ⋅ y^{2} = y^{4}</span>.</p>
+  </section>
+
+  <!-- ============ 3 FRÅGA ============ -->
+  <section data-step="3" data-nav="Visa svar steg 3">
+    <div class="rubrik"><h2>Steg 3</h2><h3>Skivmetoden: volymen</h3><div class="strecket"></div></div>
+    <p>Skivan är tunn. Dess tjocklek kallar vi <span class="m">dy</span>.</p>
+    <p><span class="del">a)</span> Vilken volym har en skiva?</p>
+    <p><span class="del">b)</span> Restkroppen består av skivor från botten till toppen. Skriv en integral som lägger ihop alla skivor. Vilka gränser får integralen?</p>
+    <p><span class="del">c)</span> Beräkna volymen.</p>
+    <div class="ledtrad"><div><i>Ledtråd till b):</i> Skivorna läggs ihop i höjdled, så gränserna är höjder. På vilken höjd ligger den lägsta skivan, och på vilken höjd ligger den högsta?</div></div>
+  </section>
+
+  <!-- ============ 3 SVAR ============ -->
+  <section data-step="3" data-nav="Vidare till steg 4" data-figur="vanster" data-fig="brickor">
+    <div class="rubrik svar"><h2>Svar steg 3</h2><div class="strecket"></div></div>
+    <p><span class="del">a)</span> Volymen är area gånger tjocklek, <span class="m">A(y)\,dy</span>.</p>
+    <p><span class="del">b)</span> Skivorna ligger från botten, <span class="m">y = 0</span>, upp till toppen, <span class="m">y = 2</span>. Gränserna är alltså höjder, och talen 0 och 4 på <span class="nb"><span class="m">x</span>-axeln</span> hör inte hemma här.</p>
+    <p style="margin-bottom:4px"><span class="del">c)</span> En primitiv funktion till <span class="m">16 − y^{4}</span> är <span class="m">16y − \frac{y^{5}}{5}</span>. Sätt sedan in gränserna:</p>
+    <div class="harled tat">
+      <div class="v mb">V</div><div class="e mb">=</div><div class="h mb">π\int{0}{2}(16 − y^{4})\,dy</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">π\ev{16y − \frac{y^{5}}{5}}{0}{2}</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">π\pp{16 ⋅ 2 − \frac{2^{5}}{5}} − π\pp{16 ⋅ 0 − \frac{0^{5}}{5}}</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">π\pp{\frac{160}{5} − \frac{32}{5}} = \frac{128π}{5}</div>
+    </div>
+  </section>
+
+  <!-- ============ 4 FRÅGA ============ -->
+  <section data-step="4" data-nav="Visa svar steg 4">
+    <div class="rubrik"><h2>Steg 4</h2><h3>Rörformeln: ett tunt rör</h3><div class="strecket"></div></div>
+    <p>Nu delar vi restkroppen på ett annat sätt, i tunna rör som står runt <span class="nb"><span class="m">y</span>-axeln</span>, ungefär som årsringarna i en trädstam. Rita ett rör i din figur från steg 1. Där syns det som en smal, lodrät remsa på avståndet <span class="m">x</span> från <span class="nb"><span class="m">y</span>-axeln</span>. Remsans bredd, alltså rörets tjocklek, kallar vi <span class="m">dx</span>.</p>
+    <p><span class="del">a)</span> Hur högt är röret?</p>
+    <p><span class="del">b)</span> Tänk dig att du klipper upp röret med en sax, rakt uppifrån och ned, och rullar ut det till en platta. Hur lång, hur hög och hur tjock blir plattan?</p>
+    <p><span class="del">c)</span> Vilken volym har röret?</p>
+    <div class="ledtrad"><div><i>Ledtråd till b):</i> Plattans längd är lika med rörets omkrets.</div></div>
+  </section>
+
+  <!-- ============ 4 SVAR ============ -->
+  <section data-step="4" data-nav="Vidare till b) och c)" data-figur="vanster" data-fig="ror">
+    <div class="rubrik svar"><h2>Svar steg 4</h2><div class="strecket"></div></div>
+    <p>I din figur är röret en smal, lodrät remsa. När remsan snurrar runt <span class="nb"><span class="m">y</span>-axeln</span> blir den ett rör, som i den undre figuren.</p>
+    <p><span class="del">a)</span> Remsan går från <span class="nb"><span class="m">x</span>-axeln</span> upp till kurvan. På avståndet <span class="m">x</span> från <span class="nb"><span class="m">y</span>-axeln</span> är kurvans höjd <span class="m">\sqrt{x}</span>, så röret är <span class="m">\sqrt{x}</span> högt.</p>
+    <p>Dra i reglaget och se hur röret blir högre och vidare ju längre ut det ligger.</p>
+  </section>
+
+  <section data-step="4" data-nav="Vidare till steg 5" data-figur="vanster" data-fig="rulla">
+    <div class="rubrik svar"><h2>Svar steg 4, forts.</h2><div class="strecket"></div></div>
+    <p><span class="del">b)</span> Utrullat blir röret en tunn platta. Den är lika lång som rörets omkrets. En cirkel med radien <span class="m">x</span> har omkretsen <span class="m">2πx</span>, så plattan är <span class="m">2πx</span> lång. Den har höjden <span class="m">\sqrt{x}</span> och tjockleken <span class="m">dx</span>. Dra i reglaget för att rulla ut röret.</p>
+    <p style="margin-bottom:6px"><span class="del">c)</span> Volymen är längd gånger höjd gånger tjocklek:</p>
+    <div class="blockm mb">dV = 2πx ⋅ \sqrt{x} ⋅ dx</div>
+    <p class="liten">Rörets utsida är lite längre än insidan, men skillnaden försvinner när <span class="m">dx</span> blir litet.</p>
+  </section>
+
+  <!-- ============ 5 FRÅGA ============ -->
+  <section data-step="5" data-nav="Visa svar steg 5">
+    <div class="rubrik"><h2>Steg 5</h2><h3>Rörformeln: volymen</h3><div class="strecket"></div></div>
+    <p>Restkroppen består av rör, från de minsta närmast <span class="nb"><span class="m">y</span>-axeln</span> till de största längst ut.</p>
+    <p><span class="del">a)</span> Skriv en integral som lägger ihop alla rör. Vilka gränser får integralen?</p>
+    <p><span class="del">b)</span> Beräkna volymen. Blir det samma svar som i steg 3?</p>
+    <div class="ledtrad"><div><i>Ledtråd till b):</i> Skriv <span class="m">x\sqrt{x}</span> som en potens av <span class="m">x</span> innan du tar fram en primitiv funktion.</div></div>
+  </section>
+
+  <!-- ============ 5 SVAR ============ -->
+  <section data-step="5" data-nav="Vidare till uträkningen" data-figur="vanster" data-fig="rorMan">
+    <div class="rubrik svar"><h2>Svar steg 5</h2><div class="strecket"></div></div>
+    <p><span class="del">a)</span> Ett rör har volymen <span class="m">2πx ⋅ \sqrt{x} ⋅ dx</span>. Rören har radier från <span class="m">x = 0</span> vid <span class="nb"><span class="m">y</span>-axeln</span> till <span class="m">x = 4</span> vid cylinderns vägg, så gränserna är <span class="nb"><span class="m">x</span>-värden</span>:</p>
+    <div class="blockm mb">V = \int{0}{4}2πx\sqrt{x}\,dx = 2π\int{0}{4}x\sqrt{x}\,dx</div>
+    <p style="margin-bottom:4px"><span class="del">b)</span> Skriv först om <span class="m">x\sqrt{x}</span> som en potens av <span class="m">x</span>. Eftersom <span class="m">\sqrt{x} = x^{\frac{1}{2}}</span> blir</p>
+    <div class="blockm mb">x\sqrt{x} = x^{1} ⋅ x^{\frac{1}{2}} = x^{\frac{3}{2}}</div>
+    <p style="margin-bottom:4px">En primitiv funktion får vi genom att öka exponenten med 1 och dela med den nya exponenten:</p>
+    <div class="blockm mb">\frac{x^{\frac{5}{2}}}{\frac{5}{2}} = \frac{2}{5}x^{\frac{5}{2}}</div>
+  </section>
+
+  <section data-step="5" data-nav="Steg 6 (frivilligt)" data-hopp="Hoppa till sammanfattningen" data-figur="vanster" data-fig="rorMan">
+    <div class="rubrik svar"><h2>Svar steg 5, forts.</h2><div class="strecket"></div></div>
+    <div class="harled">
+      <div class="v mb">V</div><div class="e mb">=</div><div class="h mb">2π\int{0}{4}x^{\frac{3}{2}}\,dx</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">2π\ev{\frac{2}{5}x^{\frac{5}{2}}}{0}{4}</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">2π ⋅ \frac{2}{5} ⋅ 4^{\frac{5}{2}} − 0</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">2π ⋅ \frac{2}{5} ⋅ 32 = \frac{128π}{5}</div>
+    </div>
+    <p class="liten">Potensen räknas ut med roten först: <span class="m">4^{\frac{5}{2}} = \p{\sqrt{4}}^{5} = 2^{5} = 32</span>.</p>
+    <p>Det blir samma volym som med skivorna i steg 3. Den här gången behövde kurvan aldrig skrivas om som <span class="m">x = y^{2}</span>.</p>
+  </section>
+
+  <!-- ============ 6 FRÅGA ============ -->
+  <section data-step="6" data-nav="Visa svar steg 6" data-hopp="Hoppa till sammanfattningen">
+    <div class="rubrik"><h2>Steg 6, frivilligt</h2><h3>Tratten</h3><div class="strecket"></div></div>
+    <p><span class="del">a)</span> Beräkna trattens volym. Du väljer själv om du använder skivor eller rör. Rita först en skiva och ett rör i trattens del av din figur, och fundera på vilket som ger den enklaste integralen.</p>
+    <p><span class="del">b)</span> Räkna ut arean av trattens del och av restkroppens del i din figur. Jämför med volymerna. Varför blir förhållandet inte detsamma?</p>
+    <div class="ledtrad"><div><i>Ledtråd till a):</i> Var börjar och slutar skivan? Var börjar och slutar röret?</div></div>
+  </section>
+
+<!-- ============ 6 SVAR A ============ -->
+  <section data-step="6" data-nav="Vidare till b)" data-figur="vanster" data-fig="tratt">
+    <div class="rubrik svar"><h2>Svar steg 6</h2><div class="strecket"></div></div>
+    <p style="margin-bottom:2px"><span class="del">a)</span> <b>Skivor.</b> Skivan på höjden <span class="m">y</span> är en hel cirkel med radien <span class="m">y^{2}</span>, utan hål.</p>
+    <div class="harled tat">
+      <div class="v mb">V</div><div class="e mb">=</div><div class="h mb">π\int{0}{2}(y^{2})^{2}\,dy = π\ev{\frac{y^{5}}{5}}{0}{2} = \frac{32π}{5}</div>
+    </div>
+    <p style="margin-bottom:2px"><b>Rör.</b> Röret på avståndet <span class="m">x</span> går från kurvan upp till locket och har höjden <span class="m">2 − \sqrt{x}</span>.</p>
+    <div class="harled tat">
+      <div class="v mb">V</div><div class="e mb">=</div><div class="h mb">2π\int{0}{4}x\p{2 − \sqrt{x}}\,dx</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">2π\ev{x^{2} − \frac{2}{5}x^{\frac{5}{2}}}{0}{4} = \frac{32π}{5}</div>
+    </div>
+    <p class="liten">Det går också att ta cylindern minus restkroppen: <span class="m">32π − \frac{128π}{5} = \frac{32π}{5}</span>. För tratten är skivorna enklast, för restkroppen var rören enklast.</p>
+  </section>
+
+  <!-- ============ 6 SVAR B ============ -->
+  <section data-step="6" data-nav="Sammanfattning" data-figur="vanster" data-fig="medel">
+    <div class="rubrik svar"><h2>Svar steg 6, forts.</h2><div class="strecket"></div></div>
+    <p style="margin-bottom:8px"><span class="del">b)</span> Trattens del är det som blir kvar av rektangeln, som har arean 8.</p>
+    <table class="kompakt" style="margin-bottom:20px">
+      <tr><th></th><th>Area</th><th>Volym</th></tr>
+      <tr><td>Restkroppen</td><td><span class="m">\int{0}{4}\sqrt{x}\,dx = \frac{16}{3}</span></td><td><span class="m">\frac{128π}{5}</span></td></tr>
+      <tr><td>Tratten</td><td><span class="m">8 − \frac{16}{3} = \frac{8}{3}</span></td><td><span class="m">\frac{32π}{5}</span></td></tr>
+      <tr><td>Förhållande</td><td>2 : 1</td><td>4 : 1</td></tr>
+    </table>
+    <p>Skillnaden kommer från faktorn <span class="m">2πx</span> i rörformeln. En liten bit av rektangeln sveper runt en cirkel med längden <span class="m">2πx</span>, så en bit långt ut ger mer volym än en lika stor bit nära axeln. Restkroppens del ligger i genomsnitt dubbelt så långt ut som trattens, 2.4 mot 1.2, där punkterna i figuren sitter. Dubbelt så stor area som sveper dubbelt så lång väg ger fyra gånger så stor volym.</p>
+    <p class="liten">Medelavståndet är rörintegralen utan <span class="m">2π</span>, delad med arean.</p>  </section>
+
+  <!-- ============ SAMMANFATTNING ============ -->
+  <section data-step="9" data-nav="Börja om" data-figur="vanster" data-fig="sammanf">
+    <div class="rubrik"><h2>Sammanfattning</h2><div class="strecket"></div></div>
+    <table>
+      <tr><th></th><th>Skivor</th><th>Rör</th></tr>
+      <tr><td>Bitarna</td><td>vågräta skivor</td><td>lodräta rör runt <span class="nb"><span class="m">y</span>-axeln</span></td></tr>
+      <tr><td>Volym</td><td><span class="m">π\int{c}{d}(R^{2} − r^{2})\,dy</span></td><td><span class="m">2π\int{a}{b}x ⋅ h(x)\,dx</span></td></tr>
+      <tr><td>Radierna</td><td>skrivs med <span class="m">y</span></td><td>radien är <span class="m">x</span></td></tr>
+      <tr><td>Gränserna</td><td>på <span class="nb"><span class="m">y</span>-axeln</span></td><td>på <span class="nb"><span class="m">x</span>-axeln</span></td></tr>
+    </table>
+    <p class="liten" style="margin-top:22px">Här är <span class="m">R</span> och <span class="m">r</span> skivans yttre och inre radie och <span class="m">h(x)</span> rörets höjd. Rita alltid en skiva eller ett rör i figuren innan du ställer upp integralen: figuren visar var de börjar och slutar.</p>
+    <p class="liten">Välj den metod som ger den enklaste integralen. Går det inte att skriva om kurvan så att <span class="m">x</span> uttrycks med <span class="m">y</span>, eller har skivan ett hål, är rören ofta enklast.</p>
+  </section>
+
+  </div>
+  <div id="tal"></div>
+  <nav class="nav">
+    <button id="hopp" type="button"></button>
+    <button id="prev" type="button">◀ Tillbaka</button>
+    <button id="next" type="button">Nästa ▶</button>
+  </nav>
+</div>
+<script>
+(function(){
+"use strict";
+const NS='http://www.w3.org/2000/svg', XH='http://www.w3.org/1999/xhtml';
+
+/* ================= matematik ================= */
+function kursiv(c){
+  if(c==='h') return 'ℎ';
+  const k=c.charCodeAt(0);
+  if(k>=97&&k<=122) return String.fromCodePoint(0x1D44E+k-97);
+  if(k>=65&&k<=90)  return String.fromCodePoint(0x1D434+k-65);
+  return c;
+}
+// \frac{a}{b}  \sqrt{a}  x^{2}  \int{a}{b}  \ev{F}{a}{b} = [F] från a till b
+// \p{…} något högre parenteser, \pp{…} parenteser runt bråk, \t{text} upprätt,
+// \, tunt mellanrum, \rod{…} \bla{…} \sand{…} färger
+function M(s){
+  let i=0, ut='', forra='';
+  function grupp(){
+    if(s[i]==='{'){
+      let d=0; const st=i+1;
+      for(;i<s.length;i++){
+        if(s[i]==='{') d++;
+        else if(s[i]==='}' && --d===0){ const g=s.slice(st,i); i++; return g; }
+      }
+      return '';
+    }
+    return s[i++]||'';
+  }
+  while(i<s.length){
+    const c=s[i];
+    if(c===' '||c==='\n'){ i++; continue; }
+    if(c==='\\'){
+      const m=/^\\([a-zA-Z]+|,)/.exec(s.slice(i)); const k=m[1]; i+=k.length+1;
+      if(k==='frac'){ const a=grupp(), b=grupp();
+        ut+='<span class="frac"><span class="num">'+M(a)+'</span><span class="den">'+M(b)+'</span></span>'; }
+      else if(k==='sqrt'){ ut+='<span class="sq"><span class="rad">√</span><span class="rc">'+M(grupp())+'</span></span>'; }
+      else if(k==='int'){ const a=grupp(), b=grupp();
+        ut+='<span class="ig"></span><span class="lim"><span class="lo">'+M(b)+'</span><span class="lu">'+M(a)+'</span></span>'; }
+      else if(k==='ev'){ const F=grupp(), a=grupp(), b=grupp();
+        ut+='<span class="kl"></span>'+M(F)+'<span class="kl"></span><span class="lim lim2"><span class="lo">'+M(b)+'</span><span class="lu">'+M(a)+'</span></span>'; }
+      else if(k==='p'){ ut+=''+M(grupp())+''; }
+      else if(k==='pp'){ ut+=''+M(grupp())+''; }
+      else if(k==='t'){ ut+='<span class="tx">'+grupp()+'</span>'; }
+      else if(k===','){ ut+='<span class="tsp"></span>'; }
+      else if(k==='q'){ ut+='<span class="qsp"></span>'; }
+      else if(k==='ruta'){ ut+='<span class="lucka"></span>'; }
+      else { ut+='<span class="t-'+k+'">'+M(grupp())+'</span>'; }
+      forra='atom'; continue;
+    }
+    if(c==='^'||c==='_'){ i++; ut+='<span class="'+(c==='^'?'sup':'sub')+'">'+M(grupp())+'</span>'; forra='atom'; continue; }
+    i++;
+    if(/[a-zA-Z]/.test(c)){ ut+=kursiv(c); forra='atom'; continue; }
+    if(c==='π'){ ut+='𝜋'; forra='atom'; continue; }
+    if('=≈→≤≥:'.indexOf(c)>=0){ ut+='<span class="rel">'+c+'</span>'; forra='op'; continue; }
+    if('+−·⋅-'.indexOf(c)>=0){
+      const t=(c==='·'||c==='⋅')?'⋅':(c==='-'?'−':c);
+      ut+=(forra===''||forra==='op')?t:'<span class="bin">'+t+'</span>'; forra='op'; continue;
+    }
+    if(c==='('||c==='['){ ut+=c; forra='op'; continue; }
+    if(c===','){ ut+=',<span class="tsp"></span>'; forra='op'; continue; }
+    ut+=c; forra='atom';
+  }
+  return ut;
+}
+document.querySelectorAll('.m,.mb').forEach(e=>{
+  if(e.children.length===0 && e.textContent.trim()) e.innerHTML=M(e.textContent.trim());
+});
+
+/* ================= 3D ================= */
+// Kameran 7° över horisontalplanet: man ser lite av ovansidan, som när man ritar själv.
+const E=7*Math.PI/180, CE=Math.cos(E), SE=Math.sin(E);
+const VV=[0,SE,CE];
+const LJ=(()=>{const v=[-0.35,0.8,0.6],l=Math.hypot(...v);return v.map(a=>a/l);})();
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function newell(P){
+  let x=0,y=0,z=0;
+  for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length];
+    x+=(a[1]-b[1])*(a[2]+b[2]); y+=(a[2]-b[2])*(a[0]+b[0]); z+=(a[0]-b[0])*(a[1]+b[1]); }
+  const l=Math.hypot(x,y,z)||1; return [x/l,y/l,z/l];
+}
+function Vy(cx,cy,S){
+  return {S, p:P=>[cx+P[0]*S, cy-(P[1]*CE-P[2]*SE)*S], q:P=>P[2]*CE+P[1]*SE};
+}
+function el(n,a,p){ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; }
+const sti=(vy,L)=>'M'+L.map(P=>vy.p(P).map(v=>v.toFixed(1)).join(' ')).join('L');
+
+// poly: {P, farg, n?, dir?, cull?, ljus?, mjuk?}. Ritas bakifrån och fram.
+function rendera(g, vy, polys){
+  const lista=[];
+  for(const p of polys){
+    let n=p.n||newell(p.P);
+    if(p.dir && dot(n,p.dir)<0) n=n.map(a=>-a);
+    const vis=dot(n,VV);
+    if(p.cull && vis<=1e-4) continue;
+    let k=1;
+    if(p.ljus!==false){ const nn=vis<0?n.map(a=>-a):n, l=Math.max(0,dot(nn,LJ));
+      k=p.mjuk?0.86+0.14*l:0.72+0.28*l; }
+    let d=0; for(const P of p.P) d+=vy.q(P); d/=p.P.length;
+    lista.push({p,k,d});
+  }
+  lista.sort((a,b)=>a.d-b.d);
+  for(const o of lista){
+    const f='rgb('+o.p.farg.map(v=>Math.round(v*o.k)).join(',')+')';
+    el('path',{d:sti(vy,o.p.P)+'Z', fill:f, stroke:f, 'stroke-width':0.8, 'stroke-linejoin':'round'},g);
+  }
+}
+function linjer(g,vy,L,farg,w,sluten){
+  for(const l of L) el('path',{d:sti(vy,l)+(sluten?'Z':''),fill:'none',stroke:farg,'stroke-width':w,
+    'stroke-linejoin':'round','stroke-linecap':'round'},g);
+}
+// ett element: ytor sorterade inbördes, sedan dess konturer ovanpå
+function ritaEl(g,vy,e){
+  rendera(g,vy,e.polys);
+  linjer(g,vy,e.oppna||[],e.lf,e.lw||1.3,false);
+  linjer(g,vy,e.slutna||[],e.lf,e.lw||1.3,true);
+}
+const cyl=(r,th,Y)=>[r*Math.cos(th),Y,r*Math.sin(th)];
+function rotYta(prof, th0, th1, nt, farg, dirF, opt){
+  const ut=[];
+  for(let j=0;j<prof.length-1;j++) for(let i=0;i<nt;i++){
+    const a=th0+(th1-th0)*i/nt, b=th0+(th1-th0)*(i+1)/nt;
+    const [r0,y0]=prof[j], [r1,y1]=prof[j+1];
+    ut.push(Object.assign({P:[cyl(r0,a,y0),cyl(r0,b,y0),cyl(r1,b,y1),cyl(r1,a,y1)],
+      farg, dir:dirF((r0+r1)/2,(y0+y1)/2,(a+b)/2), cull:true}, opt||{}));
+  }
+  return ut;
+}
+const ut_=(th)=>[Math.cos(th),0,Math.sin(th)], in_=(th)=>[-Math.cos(th),0,-Math.sin(th)];
+const UPP=[0,1,0], FRAM=[0,0,1];
+const PI=Math.PI, BAK0=PI, BAK1=2*PI;
+function bage(r,Y,th0,th1,n){ const ut=[]; for(let i=0;i<=n;i++) ut.push(cyl(r,th0+(th1-th0)*i/n,Y)); return ut; }
+const bak=(r,Y)=>bage(r,Y,BAK0,BAK1,64);
+const spegel=L=>L.map(P=>[-P[0],P[1],P[2]]);
+const lyftL=(L,h)=>L.map(P=>[P[0],P[1]+h,P[2]]);
+function kurvbit(s0,s1,n){ const ut=[]; n=n||30; for(let i=0;i<=n;i++){ const s=s0+(s1-s0)*i/n; ut.push([s*s,s,0]); } return ut; }
+const dirGrop=(r,Y,th)=>{ const k=1/(2*Math.sqrt(Math.max(r,1e-3))); return [-Math.cos(th)*k,1,-Math.sin(th)*k]; };
+
+const FARG={
+  rest:{yta:[234,188,118], snitt:[246,214,166], lf:'#1d1d1b'},
+  tratt:{yta:[150,188,236], snitt:[198,218,244], lf:'#1d1d1b'},
+  A:{topp:[208,72,64], vagg:[196,66,58], snitt:[232,128,112], lf:'#5c1512'},
+  B:{topp:[246,184,176], vagg:[236,170,162], snitt:[252,214,208], lf:'#5c1512'},
+  spok:'#b8b0a0', spokT:'#a9b6c8'
+};
+
+// Restkroppen, bakre halvan: {rmin ≤ r ≤ 4, 0 ≤ y ≤ min(√r, ym)}. Snittytan i z = 0.
+function restDel(o,f,L){
+  const rmin=o.rmin||0, ym=(o.ymax===undefined)?2:o.ymax; L=L||0;
+  const polys=[], oppna=[], slutna=[];
+  const r1=Math.min(4,ym*ym);
+  if(r1>rmin+1e-6){
+    const s0=Math.sqrt(rmin), s1=Math.sqrt(r1), prof=[];
+    for(let i=0;i<=24;i++){ const s=s0+(s1-s0)*i/24; prof.push([s*s,s]); }
+    polys.push(...rotYta(prof,BAK0,BAK1,40,f.yta,dirGrop));
+  }
+  if(ym<2-1e-6){
+    const a=Math.max(rmin,ym*ym);
+    polys.push({P:bak(4,ym).concat(bak(a,ym).reverse()),farg:f.snitt,n:UPP,ljus:false});
+    oppna.push(bak(a,ym));
+  }
+  if(rmin>0){
+    const h=Math.min(Math.sqrt(rmin),ym);
+    polys.push(...rotYta([[rmin,0],[rmin,h]],BAK0,BAK1,40,f.yta,(r,Y,th)=>in_(th),{mjuk:true}));
+    oppna.push(bak(rmin,0));
+  }
+  oppna.push(bak(4,ym));
+  const hog=[[rmin,0,0],[4,0,0],[4,ym,0]];
+  if(ym<2) hog.push([ym*ym,ym,0]);
+  hog.push(...kurvbit(Math.min(ym,2),Math.sqrt(rmin)));
+  for(const sida of [hog,spegel(hog)]){ polys.push({P:sida,farg:f.snitt,n:FRAM,ljus:false}); slutna.push(sida); }
+  const e={polys,oppna,slutna,lf:f.lf};
+  return lyftEl(e,L);
+}
+// Tratten, bakre halvan: {rmin ≤ r ≤ y², y ≤ ym}
+function trattDel(o,f,L){
+  const rmin=o.rmin||0, ym=(o.ymax===undefined)?2:o.ymax; L=L||0;
+  const polys=[], oppna=[], slutna=[], R=ym*ym;
+  polys.push({P:bak(R,ym).concat(rmin>0?bak(rmin,ym).reverse():[[0,ym,0]]),farg:f.yta,n:UPP,ljus:false});
+  oppna.push(bak(R,ym));
+  if(rmin>0){
+    polys.push(...rotYta([[rmin,Math.sqrt(rmin)],[rmin,ym]],BAK0,BAK1,40,f.yta,(r,Y,th)=>in_(th),{mjuk:true}));
+    oppna.push(bak(rmin,ym));
+    const hog=kurvbit(Math.sqrt(rmin),ym).concat([[rmin,ym,0]]);
+    for(const sida of [hog,spegel(hog)]){ polys.push({P:sida,farg:f.snitt,n:FRAM,ljus:false}); slutna.push(sida); }
+  } else {
+    const hel=kurvbit(0,ym).concat(spegel(kurvbit(ym,0)));
+    polys.push({P:hel,farg:f.snitt,n:FRAM,ljus:false}); slutna.push(hel);
+  }
+  return lyftEl({polys,oppna,slutna,lf:f.lf},L);
+}
+function lyftEl(e,L){
+  if(!L) return e;
+  e.polys.forEach(p=>p.P=lyftL(p.P,L)); e.oppna=e.oppna.map(l=>lyftL(l,L)); e.slutna=e.slutna.map(l=>lyftL(l,L));
+  return e;
+}
+// Skiva (halv cirkelring) mellan y0 och y1. Innerradien går från a0 nertill till a1 upptill.
+function skiva(a0,a1,b0,b1,y0,y1,s){
+  const polys=[], oppna=[], slutna=[], b=b1;
+  polys.push({P:bak(b,y1).concat(a1>0.005?bak(a1,y1).reverse():[[0,y1,0]]),farg:s.topp,n:UPP,ljus:false});
+  oppna.push(bak(b,y1));
+  if(a1>0.005){
+    polys.push(...rotYta([[a0,y0],[a1,y1]],BAK0,BAK1,40,s.vagg,(r,Y,th)=>in_(th),{mjuk:true}));
+    oppna.push(bak(a1,y1)); oppna.push(bak(a0,y0));
+  }
+  const h=[[a0,y0,0],[b0,y0,0],[b1,y1,0],[a1,y1,0]];
+  for(const sida of [h,spegel(h)]){ polys.push({P:sida,farg:s.snitt,n:FRAM,ljus:false}); slutna.push(sida); }
+  return {polys,oppna,slutna,lf:s.lf,lw:1.1};
+}
+// Rör med innerradien x och tjockleken t, från yb(r) till yt(r)
+function ror(x,t,yb,yt,s){
+  const polys=[], oppna=[], slutna=[], n=40, x1=x+t;
+  polys.push(...rotYta([[x,yb(x)],[x,yt(x)]],BAK0,BAK1,n,s.vagg,(r,Y,th)=>in_(th),{mjuk:true}));
+  polys.push({P:bak(x1,yt(x1)).concat(bak(x,yt(x)).reverse()),farg:s.topp,n:UPP,ljus:false});
+  oppna.push(bak(x,yt(x)),bak(x1,yt(x1)),bak(x,yb(x)));
+  const h=[[x,yb(x),0],[x1,yb(x1),0],[x1,yt(x1),0],[x,yt(x),0]];
+  for(const sida of [h,spegel(h)]){ polys.push({P:sida,farg:s.snitt,n:FRAM,ljus:false}); slutna.push(sida); }
+  return {polys,oppna,slutna,lf:s.lf,lw:1.1};
+}
+// Ljusa konturer av hela kroppen, för det som är bortskuret
+function spokRest(g,vy){
+  const hog=[[0,0,0],[4,0,0],[4,2,0]].concat(kurvbit(2,0));
+  linjer(g,vy,[hog,spegel(hog)],FARG.spok,1.2,true);
+  linjer(g,vy,[bak(4,2)],FARG.spok,1.2,false);
+}
+function spokTratt(g,vy){
+  const hel=kurvbit(0,2).concat(spegel(kurvbit(2,0)));
+  linjer(g,vy,[hel],FARG.spokT,1.2,true);
+  linjer(g,vy,[bak(4,2)],FARG.spokT,1.2,false);
+}
+function ritaKurva(g,vy){
+  linjer(g,vy,[kurvbit(0,2,40),spegel(kurvbit(0,2,40))],'#1d1d1b',1.8,false);
+}
+/* ================= figurhjälp ================= */
+function svgNy(plats,w,h){ const s=el('svg',{viewBox:'0 0 '+w+' '+h,xmlns:NS}); plats.appendChild(s); return s; }
+function tom(g){ while(g.firstChild) g.removeChild(g.firstChild); }
+// etikett: tex med M(), ank 'c' | 'l' | 'r'
+function etikett(g,x,y,tex,o){
+  o=o||{}; const fs=o.fs||24, W=600, H=120, ank=o.ank||'c';
+  const fx= ank==='l'?x: ank==='r'?x-W : x-W/2;
+  const fo=el('foreignObject',{x:fx,y:y-H/2,width:W,height:H},g);
+  const d=document.createElementNS(XH,'div');
+  d.className='fo'+(o.ord?' ord':'');
+  d.style.justifyContent= ank==='l'?'flex-start': ank==='r'?'flex-end':'center';
+  d.style.fontSize=fs+'px'; d.style.color=o.farg||'#1d1d1b';
+  if(o.ord) d.textContent=tex; else d.innerHTML='<span class="mb">'+M(tex)+'</span>';
+  fo.appendChild(d); return fo;
+}
+function vid(A,B,d){ const u=enh(A,B); return [(A[0]+B[0])/2-u[1]*d,(A[1]+B[1])/2+u[0]*d]; }
+function hull(g,P,u,farg,L,W){
+  L=L||8; W=W||5.5; const n=[-u[1],u[0]];
+  el('path',{d:'M'+(P[0]-L*u[0]+W*n[0])+' '+(P[1]-L*u[1]+W*n[1])+'L'+P[0]+' '+P[1]+'L'+(P[0]-L*u[0]-W*n[0])+' '+(P[1]-L*u[1]-W*n[1]),
+    fill:'none',stroke:farg,'stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+}
+function enh(A,B){ const dx=B[0]-A[0], dy=B[1]-A[1], l=Math.hypot(dx,dy)||1; return [dx/l,dy/l]; }
+// mått: prickad linje med hullingar i båda ändar
+function matt(g,A,B,farg){
+  farg=farg||'#1d1d1b';
+  el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],class:'prickad',stroke:farg},g);
+  const u=enh(A,B); hull(g,B,u,farg); hull(g,A,[-u[0],-u[1]],farg);
+}
+function pil(g,A,B,farg,klass){
+  el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:farg,'stroke-width':1.6,'stroke-linecap':'round',class:klass||''},g);
+  hull(g,B,enh(A,B),farg,9,6);
+}
+// y-axeln som rotationsaxel och x-axeln längs snittytans underkant
+function axlar(g,vy,ytop,o){
+  o=o||{};
+  ytop=Math.max(ytop,(o.topp||2)+4*SE/CE+0.55);
+  const A=vy.p([0,-0.35,0]), B=vy.p([0,ytop,0]);
+  el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1]+9,class:'prickad',stroke:'#1d1d1b'},g);
+  hull(g,B,[0,-1],'#1d1d1b',9,6);
+  etikett(g,B[0]+14,B[1]+6,'y',{ank:'l',fs:24});
+  if(o.x!==false){
+    const C=vy.p([0,0,0]), D=vy.p([4.75,0,0]);
+    pil(g,C,D,'#1d1d1b');
+    etikett(g,D[0]+4,D[1]+18,'x',{ank:'l',fs:24});
+    const F=vy.p([4,0,0]);
+    el('line',{x1:F[0],y1:F[1],x2:F[0],y2:F[1]+7,stroke:'#1d1d1b','stroke-width':1.6},g);
+    etikett(g,F[0],F[1]+22,'4',{fs:21});
+  }
+}
+function reglage(plats,text,min,max,steg,start,fmt,cb){
+  const r=document.createElement('div'); r.className='reglage';
+  const l=document.createElement('label'); l.textContent=text;
+  const inp=document.createElement('input'); inp.type='range'; inp.min=min; inp.max=max; inp.step=steg; inp.value=start;
+  const v=document.createElement('span'); v.className='varde';
+  r.append(l,inp,v); plats.appendChild(r);
+  const upd=()=>{ const x=+inp.value; v.innerHTML=fmt?'<span class="m">'+M(fmt(x))+'</span>':''; cb(x); };
+  inp.addEventListener('input',upd); upd();
+  return inp;
+}
+const tal=(v,d)=>v.toFixed(d);
+
+/* ================= streckritning i 3D ================= */
+// Kropparna ritas som man ritar för hand: genomskinliga, synliga kanter heldragna och
+// skymda kanter streckade. Trattytans kontur är den verkliga konturen sedd snett uppifrån,
+// alltså linjen där ytan vänder sig bort från betraktaren. Den möter varje ring som en
+// tangent, en bit framför ringens ytterpunkter.
+const STIL={
+  kant:'#1d1d1b', streck:'6 5',
+  rest:{kropp:[236,196,136], ka:0.5, ring:'#9c7a48', omr:'rgb(236,192,124)'},
+  tratt:{kropp:[150,186,236], ka:0.6, ring:'#4f6f9e', omr:'rgb(150,186,236)'},
+  rod:{fyll:'rgb(214,64,56)', topp:'rgb(226,104,92)', lf:'#8f1d18'},
+  rosa:{fyll:'rgb(240,150,140)', topp:'rgb(248,188,180)', lf:'#8f1d18'}
+};
+const TE=Math.tan(E);
+// vinkeln (räknad från sidan mot betraktaren) där trattytan på höjden Y vänder sig bort
+const thS=Y=>Math.asin(Math.min(1,2*Y*TE));
+function Rit(g,cx,cy,S){
+  const p=(x,Y)=>[cx+x*S, cy-Y*CE*S];
+  const pc=(r,Y,th)=>[cx+r*Math.cos(th)*S, cy-(Y*CE-r*Math.sin(th)*SE)*S];   // th>0 framåt
+  const f=v=>v.toFixed(1);
+  const P=(x,Y)=>f(p(x,Y)[0])+' '+f(p(x,Y)[1]);
+  const Pc=(r,Y,th)=>{ const q=pc(r,Y,th); return f(q[0])+' '+f(q[1]); };
+  // båge från vinkeln a till b (polygon), utan M
+  const bage=(r,Y,a,b,n)=>{ n=n||Math.max(8,Math.ceil(Math.abs(b-a)*20)); let d=''; for(let i=1;i<=n;i++) d+='L'+Pc(r,Y,a+(b-a)*i/n); return d; };
+  const svg=g.ownerSVGElement||g;
+  const toning=(rgb,r)=>{
+    let defs=svg.querySelector('defs'); if(!defs){ defs=el('defs',{}); svg.insertBefore(defs,svg.firstChild); }
+    const id='ton'+(Rit.n=(Rit.n||0)+1);
+    const lg=el('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:p(-r,0)[0],y1:0,x2:p(r,0)[0],y2:0},defs);
+    [[0,0.62],[0.12,0.8],[0.38,1.04],[0.7,0.9],[0.92,0.7],[1,0.6]].forEach(([o,k])=>
+      el('stop',{offset:o,'stop-color':'rgb('+rgb.map(v=>Math.min(255,Math.round(v*k))).join(',')+')'},lg));
+    return 'url(#'+id+')';
+  };
+  const R={
+    p, pc, P, Pc, bage, toning, S,
+    yta(d,farg,op){ el('path',{d,fill:farg,'fill-opacity':op,stroke:'none','fill-rule':'evenodd'},g); },
+    linje(d,o){ o=o||{}; const a={d,fill:'none',stroke:o.farg||STIL.kant,'stroke-width':o.w||1.6,'stroke-linecap':'round','stroke-linejoin':'round'};
+      if(o.streck) a['stroke-dasharray']=STIL.streck; el('path',a,g); },
+    ellips(r,Y){ return 'M'+Pc(r,Y,PI)+bage(r,Y,PI,-PI)+'Z'; },
+    fram(r,Y){ return 'M'+Pc(r,Y,PI)+bage(r,Y,PI,0); },
+    bak(r,Y){ return 'M'+Pc(r,Y,PI)+bage(r,Y,-PI,0).replace(/^L/,'L'); },
+    // trattytans kontur på sidan sg (1 höger, −1 vänster), från spetsen upp till höjden Y1
+    kontur(sg,L,Y1,upp){
+      const pts=[]; for(let i=0;i<=48;i++){ const Y=Y1*i/48, r=Y*Y, t=thS(Y);
+        pts.push(Pc(r,Y+L, sg>0?t:PI-t)); }
+      if(upp===false) pts.reverse();
+      return pts;
+    }
+  };
+  R.bak=(r,Y)=>'M'+Pc(r,Y,PI)+bage(r,Y,-PI,0);
+  return R;
+}
+const RINGHOJD=[0.55,0.95,1.35,1.72];
+// restkroppen: cylinder med en trattformad grop
+function ritaRest(R,o){
+  o=o||{};
+  const K=STIL.rest;
+  const kropp='M'+R.Pc(4,0,PI)+R.bage(4,0,PI,0)+'L'+R.Pc(4,2,0)+R.bage(4,2,0,-PI)+'Z';
+  R.yta(kropp,R.toning(K.kropp,4),o.ka===undefined?K.ka:o.ka);
+}
+function kanterRest(R,o){
+  o=o||{};
+  if(o.ringar!==false) for(const Y of RINGHOJD){ const r=Y*Y, t=thS(Y);
+    R.linje('M'+R.Pc(r,Y,t)+R.bage(r,Y,t,-PI-t),{farg:STIL.rest.ring,w:0.9});
+    R.linje('M'+R.Pc(r,Y,t)+R.bage(r,Y,t,PI-t),{farg:STIL.rest.ring,w:0.8,streck:true}); }
+  R.linje(R.bak(4,0),{streck:true,w:1.3});
+  R.linje(R.fram(4,0));
+  R.linje('M'+R.P(-4,0)+'L'+R.P(-4,2)); R.linje('M'+R.P(4,0)+'L'+R.P(4,2));
+  R.linje(R.ellips(4,2));
+  if(o.grop!==false) for(const sg of [1,-1]) R.linje('M'+R.kontur(sg,0,2).join('L'));
+}
+function ritaTratt(R,L,o){
+  o=o||{}; L=L||0;
+  const K=STIL.tratt, t2=thS(2);
+  const h=R.kontur(1,L,2), v=R.kontur(-1,L,2,false);
+  const kropp='M'+h.join('L')+R.bage(4,2+L,t2,-PI-t2)+'L'+v.join('L')+'Z';
+  R.yta(kropp,R.toning(K.kropp,4),o.ka===undefined?K.ka:o.ka);
+}
+function kanterTratt(R,L,o){
+  o=o||{}; L=L||0;
+  if(o.ringar!==false) for(const Y of RINGHOJD){ const r=Y*Y, t=thS(Y);
+    R.linje('M'+R.Pc(r,Y+L,t)+R.bage(r,Y+L,t,PI-t),{farg:STIL.tratt.ring,w:0.9});
+    R.linje('M'+R.Pc(r,Y+L,t)+R.bage(r,Y+L,t,-PI-t),{farg:STIL.tratt.ring,w:0.8,streck:true}); }
+  for(const sg of [1,-1]) R.linje('M'+R.kontur(sg,L,2).join('L'));
+  R.linje(R.ellips(4,2+L));
+}
+// skiva mellan y0 och y1: yttre radien b, hål med radien a (a = 0 ger hel skiva)
+function ritaSkiva(R,a,b,y0,y1,s,o){
+  o=o||{};
+  const op=o.op||1, k={farg:s.lf,w:o.lw||1.2};
+  if(a>0.01) R.yta('M'+R.Pc(a,y1,PI)+R.bage(a,y1,-PI,0)+'L'+R.Pc(a,y0,0)+R.bage(a,y0,0,-PI)+'Z',s.fyll,0.7*op);
+  R.yta('M'+R.Pc(b,y1,PI)+R.bage(b,y1,PI,0)+'L'+R.Pc(b,y0,0)+R.bage(b,y0,0,PI)+'Z',s.fyll,0.85*op);
+  R.yta(R.ellips(b,y1)+(a>0.01?R.ellips(a,y1):''),s.topp,o.toppOp===undefined?0.8:o.toppOp);
+  if(o.skymd!==false) R.linje(R.bak(b,y0),Object.assign({streck:true},k,{w:1}));
+  R.linje(R.fram(b,y0),k);
+  R.linje('M'+R.P(-b,y0)+'L'+R.P(-b,y1),k); R.linje('M'+R.P(b,y0)+'L'+R.P(b,y1),k);
+  R.linje(R.ellips(b,y1),k);
+  if(a>0.01){ R.linje(R.ellips(a,y1),k); R.linje(R.bak(a,y0),k);
+    if(op<1){ R.linje('M'+R.P(-a,y0)+'L'+R.P(-a,y1),Object.assign({},k,{w:0.9})); R.linje('M'+R.P(a,y0)+'L'+R.P(a,y1),Object.assign({},k,{w:0.9})); } }
+}
+// båge med pilspets i slutet, spetsen riktad längs bågens tangent
+function pilBage(g,R,r,Y,a,b,farg){
+  R.linje('M'+R.Pc(r,Y,a)+R.bage(r,Y,a,b),{farg,w:2.2});
+  const P=R.pc(r,Y,b), Q=R.pc(r,Y,b-(b-a)*0.02);
+  hull(g,P,enh(Q,P),farg,10,6);
+}
+// rör med innerradien x och ytterradien x + t, från yb till yt
+function ritaRor(R,x,t,yb,yt,s,o){
+  o=o||{};
+  const u=x+t, op=o.op||1, lw=o.lw||1.2;
+  if(x>0.01) R.yta('M'+R.Pc(x,yt,PI)+R.bage(x,yt,-PI,0)+'L'+R.Pc(x,yb,0)+R.bage(x,yb,0,-PI)+'Z',s.fyll,0.7*op);
+  R.yta('M'+R.Pc(u,yt,PI)+R.bage(u,yt,PI,0)+'L'+R.Pc(u,yb,0)+R.bage(u,yb,0,PI)+'Z',s.fyll,0.85*op);
+  R.yta(R.ellips(u,yt)+(x>0.01?R.ellips(x,yt):''),s.topp,0.85);
+  const k={farg:s.lf,w:lw};
+  if(o.skymd!==false) R.linje(R.bak(u,yb),Object.assign({streck:true},k,{w:1}));
+  R.linje(R.fram(u,yb),k); if(x>0.01) R.linje(R.bak(x,yb),k);
+  R.linje('M'+R.P(-u,yb)+'L'+R.P(-u,yt),k); R.linje('M'+R.P(u,yb)+'L'+R.P(u,yt),k);
+  R.linje(R.ellips(u,yt),k); if(x>0.01) R.linje(R.ellips(x,yt),k);
+}
+// rotationsaxeln
+function axelY(g,R,topp,botten){
+  const A=R.p(0,botten===undefined?-0.25-4*SE/CE:botten), B=R.p(0,topp);
+  el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1]+9,class:'prickad',stroke:'#1d1d1b'},g);
+  hull(g,B,[0,-1],'#1d1d1b',9,6);
+  etikett(g,B[0]+14,B[1]+6,'y',{ank:'l',fs:22});
+}
+
+/* ================= elevens figur i 2D ================= */
+function Plan(g,ox,oy,S){
+  const p=(x,y)=>[ox+x*S, oy-y*S];
+  const P=(x,y)=>p(x,y).map(v=>v.toFixed(1)).join(' ');
+  const kurva=(s0,s1)=>{ let d=''; for(let i=0;i<=40;i++){ const s=s0+(s1-s0)*i/40; d+='L'+P(s*s,s); } return d; };
+  const Q={p,P,S,
+    yta(d,farg,op){ el('path',{d,fill:farg,'fill-opacity':op===undefined?1:op,stroke:'none'},g); },
+    rest(farg,op){ Q.yta('M'+P(0,0)+'L'+P(4,0)+'L'+P(4,2)+kurva(2,0)+'Z',farg||STIL.rest.omr,op); },
+    tratt(farg,op){ Q.yta('M'+P(0,0)+kurva(0,2)+'L'+P(0,2)+'Z',farg||STIL.tratt.omr,op); },
+    rekt(x0,y0,x1,y1,farg,lf){ el('path',{d:'M'+P(x0,y0)+'L'+P(x1,y0)+'L'+P(x1,y1)+'L'+P(x0,y1)+'Z',fill:farg,stroke:lf||'none','stroke-width':1.1,'stroke-linejoin':'round'},g); },
+    ram(){
+      // axlar, kurvan och rektangelns två andra sidor
+      pil(g,p(0,0),p(4.7,0),'#1d1d1b'); pil(g,p(0,0),p(0,2.55),'#1d1d1b');
+      etikett(g,p(4.7,0)[0]+6,p(4.7,0)[1]+14,'x',{ank:'l',fs:20});
+      etikett(g,p(0,2.55)[0]+12,p(0,2.55)[1]+4,'y',{ank:'l',fs:20});
+      el('path',{d:'M'+P(4,0)+'L'+P(4,2)+'L'+P(0,2),fill:'none',stroke:'#1d1d1b','stroke-width':1.4},g);
+      el('path',{d:'M'+P(0,0)+kurva(0,2),fill:'none',stroke:'#1d1d1b','stroke-width':2},g);
+      etikett(g,p(4,0)[0],p(4,0)[1]+15,'4',{fs:18}); etikett(g,p(0,2)[0]-12,p(0,2)[1],'2',{ank:'r',fs:18});
+    }
+  };
+  return Q;
+}
+function rubrik(g,x,y,text){ etikett(g,x,y,text,{ank:'l',fs:17,ord:true,farg:'#8a8880'}); }
+/* ================= figurerna ================= */
+// De flesta svarssidor har två delar: överst elevens egen figur i xy-planet, där skivan
+// är en vågrät remsa och röret en lodrät remsa, och under den kroppen i 3D.
+const FIG={};
+const roten=Math.sqrt;
+const ROD='rgb(214,64,56)', ROSA='rgb(240,150,140)', RODK='#8f1d18';
+const TOPP3=2+4*SE/CE+0.45;
+
+FIG.titel=function(plats){
+  const s=svgNy(plats,640,290), g=el('g',{},s), R=Rit(g,320,215,50); s.style.width='100%';
+  ritaRest(R,{ka:0.55}); ritaTratt(R,0,{ka:0.65});
+  kanterRest(R,{ringar:false,grop:false}); kanterTratt(R,0);
+  axelY(g,R,TOPP3+0.2);
+  const yp=2+4*SE/CE+0.15, rr=0.9;
+  pilBage(g,R,rr,yp,PI-0.35,0.45,'#5a8c3c');
+  const T=R.p(-1.6,1.55), Tl=R.p(-4.6,2.75);
+  el('line',{x1:Tl[0]+4,y1:Tl[1]+4,x2:T[0],y2:T[1],stroke:'#1f5aa8','stroke-width':1.2},g);
+  etikett(g,Tl[0],Tl[1],'tratten',{ank:'r',fs:20,ord:true,farg:'#1f5aa8'});
+  const B=R.p(-2.6,-0.95); etikett(g,B[0],B[1],'restkroppen',{fs:20,ord:true,farg:'#8a5a14'});
+  const H0=R.p(4.45,0), H1=R.p(4.45,2); matt(g,H0,H1); etikett(g,H0[0]+10,(H0[1]+H1[1])/2,'2',{ank:'l',fs:20});
+  const r0=R.p(0,-0.82), r1=R.p(4,-0.82); matt(g,r0,r1); etikett(g,(r0[0]+r1[0])/2,r0[1]+15,'4',{fs:20});
+};
+
+FIG.isar=function(plats){
+  const s=svgNy(plats,640,600), g0=el('g',{},s), g=el('g',{},s);
+  rubrik(g0,20,18,'I din figur');
+  const Q=Plan(g0,235,170,58);
+  Q.rest(); Q.tratt(); Q.ram();
+  etikett(g0,Q.p(0.75,1.45)[0],Q.p(0.75,1.45)[1],'T',{fs:24,farg:'#1f5aa8'});
+  etikett(g0,Q.p(2.9,0.65)[0],Q.p(2.9,0.65)[1],'R',{fs:24,farg:'#8a5a14'});
+  const K=Q.p(2.3,roten(2.3)); etikett(g0,K[0]+14,K[1]-14,'y = \\sqrt{x}',{ank:'r',fs:18});
+  rubrik(g0,20,222,'Kropparna');
+  reglage(plats,'Lyft ut tratten',0,2.2,0.02,1.2,null,L=>{
+    tom(g); const R=Rit(g,320,520,56);
+    ritaRest(R); ritaTratt(R,L);
+    kanterRest(R,{ringar:L>0.25,grop:true}); kanterTratt(R,L);
+    axelY(g,R,TOPP3+L);
+    const B=R.p(-2.4,-0.95); etikett(g,B[0],B[1],'restkroppen',{fs:19,ord:true,farg:'#8a5a14'});
+    const T=R.p(-4.1,2+L); etikett(g,T[0]-8,T[1],'tratten',{ank:'r',fs:19,ord:true,farg:'#1f5aa8'});
+  });
+};
+
+// skivan: remsan i planet och ringen i 3D
+function skivPlan(Q,g,y,t,o){
+  o=o||{};
+  const y0=y-t/2, y1=y+t/2, r=y*y;
+  Q.rekt(r,y0,4,y1,ROD,RODK);
+  if(o.matt===false) return;
+  if(r>0.3){ const A=Q.p(0,y1+0.2), B=Q.p(r,y1+0.2); matt(g,A,B); etikett(g,(A[0]+B[0])/2,A[1]-14,'y^{2}',{fs:19}); }
+  const C=Q.p(0,y0-0.2), D=Q.p(4,y0-0.2);
+  if(y0>0.32){ matt(g,C,D); etikett(g,(C[0]+D[0])/2+30,C[1]+14,'4',{fs:19}); }
+  if(y>0.3){ const H0=Q.p(-0.35,0), H1=Q.p(-0.35,y); matt(g,H0,H1); etikett(g,H0[0]-10,(H0[1]+H1[1])/2,'y',{ank:'r',fs:19}); }
+  const P=Q.p(4.08,Math.max(y,0.3)); etikett(g,P[0],P[1],'dy',{ank:'l',fs:19,farg:'#a8231f'});
+}
+FIG.bricka=function(plats){
+  const s=svgNy(plats,640,520), g=el('g',{},s), t=0.16;
+  reglage(plats,'Skivans höjd',0.08,1.92,0.01,1.2,v=>'y = '+tal(v,2),y=>{
+    tom(g);
+    rubrik(g,20,18,'I din figur');
+    const Q=Plan(g,235,180,62); Q.rest(); skivPlan(Q,g,y,t); Q.ram();
+    rubrik(g,20,240,'Kroppen');
+    const R=Rit(g,320,455,58);
+    ritaRest(R); kanterRest(R);
+    ritaSkiva(R,y*y,4,y-t/2,y+t/2,STIL.rod);
+    axelY(g,R,TOPP3);
+  });
+};
+
+FIG.brickor=function(plats){
+  const s=svgNy(plats,640,520), g=el('g',{},s);
+  reglage(plats,'Antal skivor',3,20,1,6,v=>String(v),N=>{
+    tom(g);
+    rubrik(g,20,18,'I din figur');
+    const Q=Plan(g,235,180,62), dy=2/N;
+    Q.rest(STIL.rest.omr,0.35);
+    for(let i=0;i<N;i++){ const ym=(i+0.5)*dy; Q.rekt(ym*ym,i*dy,4,(i+1)*dy,i%2?ROSA:ROD,RODK); }
+    Q.ram();
+    rubrik(g,20,240,'Kroppen');
+    const R=Rit(g,320,455,58);
+    ritaRest(R,{ka:0.3}); kanterRest(R,{ringar:false,grop:false});
+    for(let i=0;i<N;i++){ const ym=(i+0.5)*dy;
+      ritaSkiva(R,ym*ym,4,i*dy,(i+1)*dy,i%2?STIL.rosa:STIL.rod,{skymd:false,op:0.4,toppOp:0.12,lw:N>10?0.8:1.1}); }
+    // gropens kontur ovanpå, så att man ser att skivorna bygger en cylinder med ett trattformat hål
+    for(const sg of [1,-1]) R.linje('M'+R.kontur(sg,0,2).join('L'),{w:2});
+    R.linje(R.ellips(4,2),{w:1.6});
+    axelY(g,R,TOPP3);
+  });
+};
+
+// röret: remsan i planet och röret i 3D
+function rorPlan(Q,g,x,t,yb,yt,o){
+  o=o||{};
+  Q.rekt(x,yb,x+t,yt,ROD,RODK);
+  if(o.matt===false) return;
+  if(x>0.3){ const A=Q.p(0,-0.28), B=Q.p(x,-0.28); matt(g,A,B); etikett(g,(A[0]+B[0])/2,A[1]+14,'x',{fs:19}); }
+  const P=Q.p(x+t/2,yt+0.22); etikett(g,P[0],P[1],'dx',{fs:19,farg:'#a8231f'});
+}
+FIG.ror=function(plats){
+  const s=svgNy(plats,640,520), g=el('g',{},s), t=0.2;
+  reglage(plats,'Rörets avstånd till axeln',0,3.8,0.01,1.5,v=>'x = '+tal(v,2),x=>{
+    tom(g);
+    const h=roten(x+t/2);
+    rubrik(g,20,18,'I din figur');
+    const Q=Plan(g,235,180,62); Q.rest(); rorPlan(Q,g,x,t,0,h); Q.ram();
+    if(h>0.35){ const C=Q.p(x+t+0.18,0), D=Q.p(x+t+0.18,h); matt(g,C,D); etikett(g,C[0]+8,(C[1]+D[1])/2,'\\sqrt{x}',{ank:'l',fs:19}); }
+    rubrik(g,20,240,'Kroppen');
+    const R=Rit(g,320,455,58);
+    ritaRest(R); kanterRest(R);
+    ritaRor(R,x,t,0,h,STIL.rod);
+    axelY(g,R,TOPP3);
+  });
+};
+
+FIG.rulla=function(plats){
+  const s=svgNy(plats,640,380), g0=el('g',{},s), g=el('g',{},s);
+  const x0=1.5, h0=roten(x0);
+  const vy2=Vy(320,220,56), R=x0, T=0.13, h=roten(x0);
+  reglage(plats,'Rulla ut röret',0,1,0.01,0,null,u=>{
+    tom(g);
+    const k=(1-u)/R, n=72, pol=[];
+    const pkt=(sb,off,Y)=>{
+      let X,Z,nx,nz;
+      if(k<1e-4){ X=sb; Z=R; nx=0; nz=1; }
+      else { const f=k*sb; X=Math.sin(f)/k; Z=R-1/k+Math.cos(f)/k; nx=Math.sin(f); nz=Math.cos(f); }
+      return [X+off*nx,Y,Z+off*nz];
+    };
+    const nrm=sb=>{ const a=pkt(sb,1,0), b=pkt(sb,0,0); return [a[0]-b[0],0,a[2]-b[2]]; };
+    const sb=i=>-PI*R+2*PI*R*i/n;
+    for(let i=0;i<n;i++){
+      const a=sb(i), b=sb(i+1), nn=nrm((a+b)/2);
+      pol.push({P:[pkt(a,T/2,0),pkt(b,T/2,0),pkt(b,T/2,h),pkt(a,T/2,h)],farg:FARG.A.vagg,dir:nn,cull:true,mjuk:true});
+      pol.push({P:[pkt(a,-T/2,0),pkt(b,-T/2,0),pkt(b,-T/2,h),pkt(a,-T/2,h)],farg:[176,58,52],dir:nn.map(v=>-v),cull:true,mjuk:true});
+      pol.push({P:[pkt(a,-T/2,h),pkt(b,-T/2,h),pkt(b,T/2,h),pkt(a,T/2,h)],farg:FARG.A.topp,n:UPP,ljus:false});
+    }
+    for(const e of [-PI*R,PI*R]) pol.push({P:[pkt(e,-T/2,0),pkt(e,T/2,0),pkt(e,T/2,h),pkt(e,-T/2,h)],farg:FARG.A.snitt,ljus:false});
+    rendera(g,vy2,pol);
+    // konturer: överkanterna och den synliga delen av underkanten
+    const topp=[], inne=[]; for(let i=0;i<=n;i++){ topp.push(pkt(sb(i),T/2,h)); inne.push(pkt(sb(i),-T/2,h)); }
+    linjer(g,vy2,[topp,inne],FARG.A.lf,1.1,false);
+    let bit=[]; const bitar=[];
+    for(let i=0;i<=n;i++){ const nn=nrm(sb(i)); if(dot(nn,VV)>0) bit.push(pkt(sb(i),T/2,0)); else if(bit.length){ bitar.push(bit); bit=[]; } }
+    if(bit.length) bitar.push(bit);
+    linjer(g,vy2,bitar,FARG.A.lf,1.1,false);
+    if(u<0.04){
+      const O=vy2.p([0,h,0]), Q=vy2.p(cyl(R,-0.12*PI,h));
+      el('line',{x1:O[0],y1:O[1],x2:Q[0],y2:Q[1],stroke:'#1d1d1b','stroke-width':1.6},g);
+      el('circle',{cx:O[0],cy:O[1],r:2.6,fill:'#1d1d1b'},g);
+      const ex=vid(O,Q,-14); etikett(g,ex[0],ex[1],'x',{fs:22});
+    }
+    if(u>0.97){
+      const L0=vy2.p([-PI*R,0,R]), L1=vy2.p([PI*R,0,R]);
+      matt(g,[L0[0],L0[1]+16],[L1[0],L1[1]+16]); etikett(g,(L0[0]+L1[0])/2,L0[1]+36,'2πx',{fs:23});
+      const H1=vy2.p([-PI*R,h,R]);
+      matt(g,[L0[0]-16,L0[1]],[H1[0]-16,H1[1]]); etikett(g,L0[0]-26,(L0[1]+H1[1])/2,'\\sqrt{x}',{ank:'r',fs:22});
+      const D=vy2.p([PI*R-0.6,h,R]); etikett(g,D[0],D[1]-20,'dx',{fs:22,farg:'#a8231f'});
+    }
+  });
+};
+
+FIG.rorMan=function(plats){
+  const s=svgNy(plats,640,520), g=el('g',{},s);
+  reglage(plats,'Antal rör',3,20,1,6,v=>String(v),N=>{
+    tom(g);
+    rubrik(g,20,18,'I din figur');
+    const Q=Plan(g,235,180,62), dx=4/N;
+    Q.rest(STIL.rest.omr,0.35);
+    for(let i=0;i<N;i++) Q.rekt(i*dx,0,(i+1)*dx,roten((i+0.5)*dx),i%2?ROSA:ROD,RODK);
+    Q.ram();
+    rubrik(g,20,240,'Kroppen');
+    const R=Rit(g,320,455,58);
+    ritaRest(R,{ka:0.3}); kanterRest(R,{ringar:false,grop:false});
+    for(let i=N-1;i>=0;i--) ritaRor(R,i*dx,dx,0,roten((i+0.5)*dx),i%2?STIL.rosa:STIL.rod,{skymd:false,op:0.45,lw:N>10?0.8:1.1});
+    axelY(g,R,TOPP3);
+  });
+};
+
+FIG.tratt=function(plats){
+  const s=svgNy(plats,640,470), g1=el('g',{},s), g2=el('g',{},s), t=0.15;
+  reglage(plats,'Skivans höjd',0.075,1.925,0.005,1.3,v=>'y = '+tal(v,2),y=>{
+    tom(g1);
+    rubrik(g1,10,18,'Skivor');
+    const Q=Plan(g1,70,175,48); Q.tratt(); 
+    Q.rekt(0,y-t/2,y*y,y+t/2,ROD,RODK); Q.ram();
+    if(y*y>0.35){ const A=Q.p(0,y+t/2+0.2), B=Q.p(y*y,y+t/2+0.2); matt(g1,A,B); etikett(g1,(A[0]+B[0])/2,A[1]-13,'y^{2}',{fs:17}); }
+    const R=Rit(g1,160,430,36);
+    ritaTratt(R,0); kanterTratt(R,0,{ringar:false});
+    ritaSkiva(R,0,y*y,y-t/2,y+t/2,STIL.rod);
+    axelY(g1,R,TOPP3);
+  });
+  reglage(plats,'Rörets avstånd till axeln',0,3.85,0.01,1.3,v=>'x = '+tal(v,2),x=>{
+    tom(g2);
+    rubrik(g2,330,18,'Rör');
+    const Q=Plan(g2,390,175,48); Q.tratt();
+    const yb=roten(x+t/2); Q.rekt(x,yb,x+t,2,ROD,RODK); Q.ram();
+    if(2-yb>0.35){ const C=Q.p(x+t+0.16,yb), D=Q.p(x+t+0.16,2); matt(g2,C,D); etikett(g2,C[0]+8,C[1]+(D[1]-C[1])*0.7,'2 − \\sqrt{x}',{ank:'l',fs:17}); }
+    const R=Rit(g2,480,430,36);
+    ritaTratt(R,0); kanterTratt(R,0,{ringar:false});
+    ritaRor(R,x,t,yb,2,STIL.rod);
+    axelY(g2,R,TOPP3);
+  });
+};
+
+FIG.medel=function(plats){
+  const s=svgNy(plats,640,520), g=el('g',{},s);
+  rubrik(g,20,18,'I din figur');
+  const Q=Plan(g,235,180,62); Q.rest(); Q.tratt(); Q.ram();
+  const fall=[{x:2.4,y:0.75,f:'#9a6418',t:'2.4'},{x:1.2,y:1.5,f:'#1f5aa8',t:'1.2'}];
+  for(const o of fall){ const P=Q.p(o.x,o.y); el('circle',{cx:P[0],cy:P[1],r:5.5,fill:o.f,stroke:'#fff','stroke-width':1.5},g);
+    const A=Q.p(0,o.y), B=Q.p(o.x,o.y); el('line',{x1:A[0],y1:A[1],x2:B[0]-7,y2:B[1],class:'prickad',stroke:o.f},g);
+    etikett(g,(A[0]+B[0])/2,A[1]+(o.x>2?14:-13),o.t,{fs:18,farg:o.f}); }
+  rubrik(g,20,240,'Vägen som punkterna sveper');
+  const R=Rit(g,320,455,58);
+  ritaRest(R,{ka:0.35}); ritaTratt(R,0,{ka:0.4}); kanterRest(R,{ringar:false,grop:false}); kanterTratt(R,0,{ringar:false});
+  axelY(g,R,TOPP3);
+  for(const o of fall){
+    R.linje(R.ellips(o.x,o.y),{farg:o.f,w:2.4});
+    const P=R.pc(o.x,o.y,PI/2); el('circle',{cx:P[0],cy:P[1],r:5.5,fill:o.f,stroke:'#fff','stroke-width':1.5},g);
+  }
+};
+
+FIG.sammanf=function(plats){
+  const s=svgNy(plats,640,470), g=el('g',{},s), t=0.16;
+  rubrik(g,10,18,'Skivor');
+  let Q=Plan(g,70,175,48); Q.rest(); Q.rekt(1.44,1.12,4,1.28,ROD,RODK); Q.ram();
+  let R=Rit(g,160,430,36); ritaRest(R); kanterRest(R,{ringar:false}); ritaSkiva(R,1.44,4,1.12,1.28,STIL.rod); axelY(g,R,TOPP3);
+  rubrik(g,330,18,'Rör');
+  Q=Plan(g,390,175,48); Q.rest(); Q.rekt(2.6,0,2.8,roten(2.7),ROD,RODK); Q.ram();
+  R=Rit(g,480,430,36); ritaRest(R); kanterRest(R,{ringar:false}); ritaRor(R,2.6,0.2,0,roten(2.7),STIL.rod); axelY(g,R,TOPP3);
+};
+
+/* ================= motorn ================= */
+const stage=document.getElementById('stage'), deck=document.getElementById('deck'),
+      rail=document.getElementById('rail'), bNext=document.getElementById('next'),
+      bPrev=document.getElementById('prev'), bHopp=document.getElementById('hopp'),
+      talEl=document.getElementById('tal'),
+      slides=Array.from(deck.querySelectorAll('section'));
+
+slides.forEach(sl=>{
+  sl.classList.add('slide');
+  const sida=sl.dataset.figur; if(!sida) return;
+  const kol=document.createElement('div'); kol.className='textkol';
+  while(sl.firstChild) kol.appendChild(sl.firstChild);
+  const plats=document.createElement('div'); plats.className='figurplats';
+  sl.classList.add('tva'); if(sida==='hoger') sl.classList.add('hoger');
+  sl.append(plats,kol);
+  const f=FIG[sl.dataset.fig]; if(f) f(plats); else console.warn('Ingen figur',sl.dataset.fig);
+});
+document.querySelectorAll('[data-titelfig]').forEach(d=>FIG[d.dataset.titelfig](d));
+
+const steg=[];
+slides.forEach((sl,i)=>{
+  const s=sl.dataset.step||'0';
+  let rad=steg.find(r=>r.step===s); if(!rad){rad={step:s,index:[]};steg.push(rad);}
+  rad.index.push(i);
+});
+steg.forEach(rad=>{
+  const row=document.createElement('div'); row.className='railrow'; row.dataset.step=rad.step;
+  const num=document.createElement('div'); num.className='railnum';
+  num.textContent = rad.step==='0' ? '·' : (+rad.step>=9 ? '✓' : rad.step);
+  row.appendChild(num);
+  const dots=document.createElement('div'); dots.className='raildots';
+  rad.index.forEach(i=>{
+    const d=document.createElement('div'); d.className='dot'; d.dataset.i=i;
+    d.title='Sida '+(i+1); d.addEventListener('click',()=>visa(i)); dots.appendChild(d);
+  });
+  row.appendChild(dots); rail.appendChild(row);
+});
+const label=document.createElement('div'); label.className='raillabel';
+label.textContent='steg'; rail.appendChild(label);
+
+const sammanf=slides.findIndex(sl=>sl.dataset.step==='9');
+let n=0;
+function visa(i){
+  n=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((sl,k)=>sl.classList.toggle('on',k===n));
+  rail.querySelectorAll('.dot').forEach(d=>{
+    const k=+d.dataset.i; d.classList.toggle('now',k===n); d.classList.toggle('done',k<n);
+  });
+  rail.querySelectorAll('.railrow').forEach(r=>r.classList.toggle('active',r.dataset.step===(slides[n].dataset.step||'0')));
+  bPrev.disabled=(n===0);
+  bNext.textContent=(slides[n].dataset.nav||'Nästa')+' ▶';
+  const h=slides[n].dataset.hopp;
+  bHopp.classList.toggle('syns',!!h); bHopp.textContent=h||'';
+  talEl.textContent='Sida '+(n+1)+' av '+slides.length;
+}
+bNext.addEventListener('click',()=>visa(n===slides.length-1?0:n+1));
+bPrev.addEventListener('click',()=>visa(n-1));
+bHopp.addEventListener('click',()=>visa(sammanf));
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();bNext.click();}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault(); if(n>0) visa(n-1);}
+});
+function passa(){
+  const s=Math.min(window.innerWidth/1600, window.innerHeight/900);
+  stage.style.transform='scale('+s+')';
+  stage.style.margin=(900*s-900)/2+'px '+(1600*s-1600)/2+'px';
+}
+window.addEventListener('resize',passa); passa();
+const start=+(location.hash.slice(1))||0;
+visa(start);
+window.__visa=visa;
+})();
+</script>
+</body>
+</html>
+
