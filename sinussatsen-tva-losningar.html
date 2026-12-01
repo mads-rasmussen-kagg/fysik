@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinussatsen: en triangel eller två?</title>
+<!--
+  sinussatsen-tva-losningar.html
+
+  Varför sinussatsen ibland ger två trianglar. Vinkeln A och sidan b är
+  givna och ligger fast. Sidan a sitter i hörnet C och kan vridas runt det,
+  så alla lägen för hörnet B ligger på en cirkel med centrum i C (prickad).
+  B hamnar där cirkeln skär vinkelns undre ben. Reglaget för a ger de fyra
+  fallen i tur och ordning:
+    a < h       ingen skärning, ingen triangel (sin(B) > 1)
+    a = h       tangering, en rätvinklig triangel (reglaget snäpper dit)
+    h < a < b   två skärningar, två trianglar, B och 180° − B
+    a ≥ b       den andra skärningen B2 hamnar i eller bakom A. Den ligger
+                kvar som en röd ihålig punkt med prickad sida till C och
+                samma röda båge som förut, så att det syns att det är B2
+                som blivit för stor: A + B2 ≥ 180°. Figuren får gå ut i
+                scenens vänstermarginal för att B2 ska synas längre bort.
+  Rutan "Fördjupning: varför har vinklarna samma sinusvärde?" markerar att CB1 och CB2 är
+  lika långa, så att triangeln CB1B2 är likbent med basvinklarna v, och att
+  den trubbiga vinkeln vid B2 är 180° − v.
+
+  Ett enda blad i klickuppgifternas utseende (pappersfärgad scen, grön
+  rubrik, Provbankens figurstil med prickade hjälplinjer), men utan steg.
+  Scenen är 1600 x 900 och skalas som en enhet. Matten sätts i en inbäddad
+  delmängd av Latin Modern Math (GUST Font License), bokstäverna som
+  Unicodes matematikkursiv. Blå = triangeln med B1 (den spetsiga vinkeln),
+  röd = triangeln med B2 (den trubbiga).
+-->
+<style>
+@font-face{font-family:"LMM";src:url(data:font/woff2;base64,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) format("woff2")}
+:root{
+  --rod:#c81e28; --bla:#145ab4; --ram:#5a8c3c; --papper:#fbfaf6;
+  --blackish:#1d1d1b; --gra:#6b6b66; --ljusgra:#eceae2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#dcdad2}
+body{display:flex;align-items:center;justify-content:center;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--blackish);
+  -webkit-font-smoothing:antialiased}
+#stage{width:1600px;height:900px;flex:none;transform-origin:center center;
+  background:var(--papper);box-shadow:0 10px 40px rgba(0,0,0,.25);
+  display:grid;grid-template-columns:820px 1fr;gap:56px;
+  padding:58px 74px 58px 62px;overflow:hidden;position:relative;
+  -webkit-user-select:none;user-select:none}
+
+h2{font-size:20px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ram)}
+h3{font-size:40px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:4px}
+.rubrik{margin-bottom:28px}
+.rubrik .strecket{height:3px;background:var(--ram);margin-top:16px}
+p{font-size:22px;line-height:1.5;margin-bottom:18px}
+p.liten{font-size:19px;line-height:1.5;color:#4a4a46}
+b{font-weight:700}
+
+/* matematik i Latin Modern */
+.m{font-family:"LMM","Latin Modern Math","Cambria Math",serif;font-style:normal;white-space:nowrap;font-size:1.12em;line-height:1}
+.m .rel{margin:0 .28em 0 .34em}
+.m .bin{margin:0 .22em}
+.m .sub{font-size:.71em;vertical-align:-.3em}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .1em;line-height:1.12}
+.frac .num{border-bottom:.045em solid currentColor;padding:0 .14em .05em}
+.frac .den{padding:.06em .14em 0}
+.t-bla{color:var(--bla)}
+.t-rod{color:var(--rod)}
+
+/* vänster: figur och reglage */
+.figkol{display:flex;flex-direction:column;align-self:start}
+#fig{width:820px;height:524px;display:block;margin-bottom:14px;overflow:visible}
+#fig text{font-family:"LMM","Latin Modern Math",serif}
+#fig .halo{stroke:var(--papper);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}
+#fig .prickad{fill:none;stroke-width:2;stroke-linecap:round;stroke-dasharray:0.01 5}
+.reglage{display:flex;align-items:center;gap:18px;font-size:21px;color:#4a4a46;margin:0 0 0 22px;width:760px;height:52px}
+.reglage label{white-space:nowrap;width:150px}
+.reglage input{flex:1;accent-color:var(--ram);height:30px;touch-action:manipulation;cursor:pointer}
+.reglage .varde{width:150px;text-align:left;white-space:nowrap;color:var(--blackish)}
+.reglage .varde .m{font-size:1.2em}
+
+/* höger: text */
+.textkol{display:flex;flex-direction:column}
+.lage{background:var(--ljusgra);border-left:5px solid var(--ram);padding:14px 24px 16px;margin:4px 0 20px}
+.lage .titel{font-size:24px;font-weight:700;margin-bottom:4px}
+.lage .villkor{font-size:20px;color:#3f3e3a}
+.harled{font-size:27px;font-family:"LMM",serif;display:grid;
+  grid-template-columns:minmax(0,1fr) max-content max-content max-content minmax(0,1fr);
+  gap:16px 0;align-items:center;margin:4px 0 14px}
+.harled .v{grid-column:2;text-align:right}
+.harled .e{grid-column:3;padding:0 .3em}
+.harled .h{grid-column:4;text-align:left}
+.harled .rel{margin:0 .28em 0 .34em}
+.harled .bin{margin:0 .22em}
+#svar{min-height:96px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;
+  font-size:27px;text-align:center}
+#svar .m{font-size:27px}
+#svar .summa{font-size:20px;color:#3f3e3a}
+#svar .summa .m{font-size:22px}
+#svar p.liten{text-align:left;margin:0}
+.varfor{margin-top:14px;border-top:1px solid #dedbd0;padding-top:16px}
+button.vaxel{font-family:inherit;font-size:21px;color:var(--blackish);background:transparent;border:none;
+  display:inline-flex;align-items:center;cursor:pointer;padding:4px 0;touch-action:manipulation;text-align:left}
+button.vaxel::before{content:"";width:24px;height:24px;margin-right:14px;border:2.3px solid var(--blackish);
+  border-radius:4px;box-sizing:border-box;flex:none;background:#fff}
+button.vaxel.pa::before{background:var(--ram) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center/17px no-repeat;border-color:var(--ram)}
+#forklaring{margin-top:12px;font-size:20px;line-height:1.5;color:#3f3e3a}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="figkol">
+    <svg id="fig" viewBox="0 0 820 524" aria-label="Triangeln med sidan a som vrids runt hörnet C"></svg>
+    <div class="reglage"><label for="glidA">Vinkeln <span class="m" id="lA"></span></label>
+      <input type="range" id="glidA" min="25" max="70" step="1" value="35"><span class="varde" id="vA"></span></div>
+    <div class="reglage"><label for="glida">Sidan <span class="m" id="la"></span></label>
+      <input type="range" id="glida" min="1" max="7.5" step="0.1" value="4.0"><span class="varde" id="va"></span></div>
+  </div>
+
+  <div class="textkol">
+    <div class="rubrik"><h2>Sinussatsen</h2><h3>En triangel eller två?</h3><div class="strecket"></div></div>
+    <p id="intro"></p>
+    <div class="lage"><div class="titel" id="lageTitel"></div><div class="villkor" id="lageVillkor"></div></div>
+    <div class="harled" id="harled"></div>
+    <div id="svar"></div>
+    <div class="varfor">
+      <button class="vaxel" id="knVarfor">Fördjupning: varför har vinklarna samma sinusvärde?</button>
+      <div id="forklaring"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var S = 57;              // bildpunkter per cm
+  var B = 6;               // sidan b i cm, ligger fast
+  var AX = 80, BY = 470;  // hörnet A i figuren; BY är vinkelns undre ben
+  var W = 820;
+  var GR = Math.PI/180;
+  var BLA = "#145ab4", ROD = "#c81e28", SV = "#1d1d1b", GRA = "#8a8880", PAP = "#fbfaf6";
+
+  // ---------- Matte ----------
+  var KOD = {A:0x1D434, B:0x1D435, C:0x1D436, a:0x1D44E, b:0x1D44F, h:0x210E, v:0x1D463};
+  function k(c){ return String.fromCodePoint(KOD[c]); }
+  function rel(c){ return '<span class="rel">' + c + '</span>'; }
+  function op(c){ return '<span class="bin">' + c + '</span>'; }
+  function sub(n){ return '<span class="sub">' + n + '</span>'; }
+  function frac(t, n){ return '<span class="frac"><span class="num">' + t + '</span><span class="den">' + n + '</span></span>'; }
+  function sin(x){ return "sin(" + x + ")"; }
+  function m(s, kl){ return '<span class="m' + (kl ? " " + kl : "") + '">' + s + '</span>'; }
+  function f1(x){ return x.toFixed(1); }
+  function grad(x){ return f1(x) + "°"; }
+  function grad0(x){ return Math.round(x) + "°"; }
+  var HS = " ";       // hårt mellanslag mellan tal och enhet
+
+  // ---------- Tillstånd ----------
+  var st = {A:35, aRa:4.0, a:4.0, snapp:false, varfor:false};
+  var glidA = document.getElementById("glidA"), glida = document.getElementById("glida");
+
+  // Reglaget för a snäpper till höjden h när det är nära, annars går
+  // tangeringsfallet inte att träffa.
+  function satt(){
+    var h = B*Math.sin(st.A*GR);
+    st.snapp = Math.abs(st.aRa - h) < 0.06;
+    st.a = st.snapp ? h : st.aRa;
+  }
+  glidA.addEventListener("input", function(){ st.A = +glidA.value; satt(); uppdatera(); });
+  glida.addEventListener("input", function(){ st.aRa = +glida.value; satt(); uppdatera(); });
+  document.getElementById("knVarfor").addEventListener("click", function(){ st.varfor = !st.varfor; uppdatera(); });
+
+  // Fallen: 0 ingen triangel, "R" rätvinklig, 2 två trianglar, 1 en triangel (a ≥ b)
+  function geo(){
+    var r = st.A*GR, cx = B*Math.cos(r), h = B*Math.sin(r), a = st.a;
+    var g = {cx:cx, h:h, a:a, fall:0, x1:null, x2:null, d:0};
+    if (st.snapp){ g.fall = "R"; g.x1 = cx; return g; }
+    var d2 = a*a - h*h;
+    if (d2 < 0) return g;
+    g.d = Math.sqrt(d2); g.x1 = cx + g.d; g.x2 = cx - g.d;
+    g.fall = (a < B - 1e-9) ? 2 : 1;
+    return g;
+  }
+
+  // ---------- Figuren ----------
+  var svg = document.getElementById("fig"), mal = svg;
+  function el(n, at, p){
+    var e = document.createElementNS(NS, n);
+    for (var q in at) e.setAttribute(q, at[q]);
+    (p || mal).appendChild(e);
+    return e;
+  }
+  function px(x){ return AX + S*x; }
+  function py(y){ return BY - S*y; }
+  function linje(x1, y1, x2, y2, farg, bredd, kl){
+    var at = {x1:x1, y1:y1, x2:x2, y2:y2, stroke:farg, "stroke-width":bredd, "stroke-linecap":"round"};
+    if (kl) at["class"] = kl;
+    return el("line", at);
+  }
+  // Text med halo i papperets färg; index som tspan. Förankras alltid
+  // till vänster, mitten räknas fram ur en uppskattad bredd.
+  // Etiketter som redan står i figuren, som rutor. En valfri etikett som
+  // skulle krocka med någon av dem ritas inte alls.
+  var rutor = [];
+  function ruta(t, storlek){
+    var x = +t.getAttribute("x"), y = +t.getAttribute("y"), w = t.getComputedTextLength();
+    return {x0:x - 3, x1:x + w + 3, y0:y - 0.72*storlek, y1:y + 0.3*storlek};
+  }
+  // Markeringsstrecken på sidorna a räknas bara för etiketter som inte hör
+  // till sidan själv (h), så att a får stå intill sitt eget streck.
+  function krockar(r, medStreck){
+    return rutor.some(function(q){
+      return (medStreck || !q.streck) && r.x0 < q.x1 && q.x0 < r.x1 && r.y0 < q.y1 && q.y0 < r.y1;
+    });
+  }
+  function valfri(x, y, huvud, farg, storlek, extra, medStreck){
+    var t = text(x, y, huvud, null, farg, storlek, true, true);
+    var r = ruta(t, storlek);
+    if (krockar(r, medStreck) || (extra && !extra(r))){ t.remove(); return null; }
+    rutor.push(r); return t;
+  }
+  // Ligger rutan helt under sidan AC och en bit från A? Då rör den inte AC.
+  function underAC(r){
+    var t = Math.tan(st.A*GR);
+    return r.x0 > AX + 56 && (BY - r.y0) + 6 < (r.x0 - AX)*t;
+  }
+  function text(x, y, huvud, index, farg, storlek, mitt, ejRuta){
+    storlek = storlek || 27;
+    var t = el("text", {x:x, y:y, "font-size":storlek, fill:farg || SV, "class":"halo"});
+    t.appendChild(document.createTextNode(huvud));
+    if (index){
+      var ts = el("tspan", {dy:6, "font-size":storlek*0.7}, t);
+      ts.textContent = index;
+    }
+    if (mitt){
+      var bredd = t.getComputedTextLength();
+      t.setAttribute("x", x - bredd/2);
+    }
+    if (!ejRuta) rutor.push(ruta(t, storlek));
+    return t;
+  }
+  // Båge kring (cx, cy) från vinkeln v0 till v1, i grader moturs som i matematiken
+  function bage(cx, cy, r, v0, v1, farg, bredd){
+    var n = Math.max(2, Math.ceil(Math.abs(v1 - v0)/3)), d = "";
+    for (var i = 0; i <= n; i++){
+      var v = (v0 + (v1 - v0)*i/n)*GR;
+      d += (i ? "L" : "M") + (cx + r*Math.cos(v)).toFixed(2) + " " + (cy - r*Math.sin(v)).toFixed(2);
+    }
+    return el("path", {d:d, fill:"none", stroke:farg, "stroke-width":bredd || 1.6, "stroke-linecap":"round"});
+  }
+  function riktning(x0, y0, x1, y1){ return Math.atan2(y0 - y1, x1 - x0)/GR; }   // bildkoordinater in, matematisk vinkel ut
+  function polar(cx, cy, r, v){ return [cx + r*Math.cos(v*GR), cy - r*Math.sin(v*GR)]; }
+  function streck(x0, y0, x1, y1, farg){
+    // markering för lika långa sträckor, mitt på sträckan och vinkelrätt mot den
+    var mx = (x0 + x1)/2, my = (y0 + y1)/2, L = Math.hypot(x1 - x0, y1 - y0);
+    var nx = -(y1 - y0)/L, ny = (x1 - x0)/L;
+    linje(mx - 8*nx, my - 8*ny, mx + 8*nx, my + 8*ny, farg, 2.1);
+    rutor.push({x0:mx - 10, x1:mx + 10, y0:my - 10, y1:my + 10, streck:true});
+  }
+
+  function rita(g){
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    rutor = [];
+    // Figuren får gå ut i scenens marginal till vänster och uppåt, men inte
+    // in i textspalten eller ned i reglagen.
+    var kl = el("clipPath", {id:"klipp"}, el("defs", {}, svg));
+    el("rect", {x:-62, y:-58, width:882, height:582}, kl);
+    mal = el("g", {"clip-path":"url(#klipp)"}, svg);
+    var Cx = px(g.cx), Cy = py(g.h), F = Cx;        // F: höjdens fotpunkt (x)
+    var b1 = g.x1 !== null ? px(g.x1) : null, b2 = (g.fall === 2) ? px(g.x2) : null;
+    // bR: den röda punkten B2, både i triangeln och bakom A (fall 1)
+    var bR = (g.fall === 2 || g.fall === 1) ? px(g.x2) : null;
+    var synsR = bR !== null && bR > -50;
+
+    // cirkeln: alla ställen sidan a kan nå
+    el("circle", {cx:Cx, cy:Cy, r:g.a*S, "class":"prickad", stroke:GRA});
+
+    // linjen förlängd bakåt till B2 när a ≥ b
+    if (g.fall === 1 && bR < AX - 2) linje(Math.max(bR + 7, -62), BY, AX, BY, SV, 2, "prickad");
+
+    // vinkelns ben och sidan b
+    linje(AX, BY, W - 10, BY, SV, 1.6);
+    linje(AX, BY, Cx, Cy, SV, 2.1);
+    bage(AX, BY, 52, 0, st.A, SV, 1.6);
+
+    // höjden
+    if (g.fall !== "R"){
+      linje(Cx, Cy, F, BY, SV, 2, "prickad");
+      el("path", {d:"M" + (F - 11) + " " + BY + "V" + (BY - 11) + "H" + F, fill:"none", stroke:SV, "stroke-width":1.1});
+    }
+
+    var th1 = b1 !== null ? riktning(b1, BY, Cx, Cy) : 0;   // från B1 mot C, mellan 90° och 180°
+    var th2 = bR !== null ? riktning(bR, BY, Cx, Cy) : 0;   // från B2 mot C, mellan 0° och 90°
+
+    // sidorna a och vinklarna vid B
+    if (b2 !== null){
+      linje(Cx, Cy, b2, BY, ROD, 2.6);
+      bage(b2, BY, 32, th2, 180, ROD, 2);
+    } else if (g.fall === 1){
+      // B2 bakom A: prickad sida, ingen riktig triangel, men samma vinkel
+      linje(Cx, Cy, bR, BY, ROD, 2, "prickad");
+      if (synsR) bage(bR, BY, 32, th2, 180, ROD, 2);
+      else el("path", {d:"M-44 " + (BY - 6.5) + "L-54 " + BY + "L-44 " + (BY + 6.5), fill:"none", stroke:ROD, "stroke-width":2.1, "stroke-linecap":"round", "stroke-linejoin":"round"});
+    }
+    if (b1 !== null){
+      linje(Cx, Cy, b1, BY, BLA, 2.6);
+      if (g.fall === "R") el("path", {d:"M" + (F - 13) + " " + BY + "V" + (BY - 13) + "H" + F, fill:"none", stroke:BLA, "stroke-width":1.6});
+      else bage(b1, BY, 38, th1, 180, BLA, 2);
+    }
+
+    // varför: likbent triangel CB1B2
+    var visaVarfor = st.varfor && (g.fall === 2 || (g.fall === 1 && synsR));
+    if (visaVarfor){
+      streck(Cx, Cy, b1, BY, BLA);
+      streck(Cx, Cy, bR, BY, ROD);
+      bage(bR, BY, 47, 0, th2, SV, 1.6);
+    }
+
+    // punkterna
+    if (g.fall === 1 && synsR) el("circle", {cx:bR, cy:BY, r:6, fill:PAP, stroke:ROD, "stroke-width":2.2});
+    el("circle", {cx:AX, cy:BY, r:3.5, fill:SV});
+    el("circle", {cx:Cx, cy:Cy, r:3.5, fill:SV});
+    if (b2 !== null) el("circle", {cx:b2, cy:BY, r:4.5, fill:ROD});
+    if (b1 !== null) el("circle", {cx:b1, cy:BY, r:4.5, fill:BLA});
+
+    // etiketter
+    // A flyttar åt höger om B2 ligger strax bakom A, så att de inte trängs
+    var nara = g.fall === 1 && synsR && bR < AX - 2 && AX - bR < 64;
+    text(nara ? AX + 18 : AX - 6, BY + 36, k("A"), null, SV, 28, true);
+    text(Cx - 4, Cy - 18, k("C"), null, SV, 28, true);
+    var r = st.A*GR;
+    text(px(g.cx/2) - 20*Math.sin(r), py(g.h/2) - 20*Math.cos(r) + 9, k("b"), null, SV, 27, true);
+
+    if (g.fall === 2){
+      var c2 = b2, c1 = b1;
+      if (c1 - c2 < 50){ var mm = (c1 + c2)/2; c2 = mm - 25; c1 = mm + 25; }
+      if (c2 < AX + 40){ c1 += AX + 40 - c2; c2 = AX + 40; }
+      text(c2, BY + 36, k("B"), "2", ROD, 28, true);
+      text(c1, BY + 36, k("B"), "1", BLA, 28, true);
+    } else if (g.fall === 1){
+      text(b1, BY + 36, k("B"), "1", BLA, 28, true);
+      var cR = Math.max(bR, -36);
+      if (bR >= AX - 2) cR = AX + 38;
+      else if (nara) cR = Math.min(cR, AX - 32);
+      text(cR, BY + 36, k("B"), "2", ROD, 28, true);
+    } else if (b1 !== null){
+      text(b1, BY + 36, k("B"), null, BLA, 28, true);
+    }
+
+    // sidan a: etiketten på den sida som vetter bort från triangeln
+    function aEtikett(bx, farg, utat){
+      var ux = bx - Cx, uy = BY - Cy, L = Math.hypot(ux, uy); ux /= L; uy /= L;
+      var nx = utat ? uy : -uy, ny = utat ? -ux : ux;
+      var mx = (Cx + bx)/2, my = (Cy + BY)/2;
+      if (utat){ text(mx + 20*nx, my + 20*ny + 9, k("a"), null, farg, 27, true); return; }
+      // den röda: helst mellan CB2 och AC, annars på andra sidan benet,
+      // mellan CB2 och höjden
+      if (valfri(mx + 20*nx, my + 20*ny + 9, k("a"), farg, 27, underAC)) return;
+      valfri(mx - 20*nx, my - 20*ny + 9, k("a"), farg, 27, function(r){ return r.x1 < F - 4; });
+    }
+    // h: så högt upp längs höjden som det får plats mellan höjden och benet
+    // bredvid (avståndet växer nedåt), först till höger och sedan till vänster
+    function hEtikett(){
+      var mat = text(0, 0, k("h"), null, SV, 27, false, true), w = mat.getComputedTextLength();
+      mat.remove();
+      var dS = (g.fall === 2 || g.fall === 1) ? g.d*S : 1e9, sidor = g.fall === 2 ? [1, -1] : [1];
+      for (var i = 0; i < sidor.length; i++){
+        for (var t = 0.55; t <= 0.9001; t += 0.05){
+          var y = Cy + t*(BY - Cy) + 9;
+          if (t*dS < w + 12 || y + 8 > BY - 14) continue;
+          if (valfri(F + sidor[i]*(6 + w/2), y, k("h"), SV, 27, null, true)) return;
+        }
+      }
+    }
+    if (g.fall === "R"){
+      text(F + 18, (Cy + BY)/2 + 9, k("a"), null, BLA, 27, true);
+      text(F - 30, (Cy + BY)/2 + 9, k("h"), null, SV, 27, true);
+    } else if (b1 !== null) aEtikett(b1, BLA, true);
+
+    // varför: vinkeletiketterna, var och en bara om den får plats
+    if (visaVarfor && g.fall === 1){
+      // B2 bakom A: 180° − v ute i den öppna vinkeln till vänster om B2
+      var q = polar(bR, BY, 62, (th2 + 180)/2);
+      valfri(q[0], q[1] + 8, "180°\u2009−\u2009" + k("v"), ROD, 21, function(r){ return r.x0 > -58; });
+      var p1 = polar(b1, BY, 59, (th1 + 180)/2);
+      valfri(p1[0], p1[1] + 8, k("v"), BLA, 26);
+      p1 = polar(bR, BY, 64, th2/2);
+      valfri(p1[0], p1[1] + 8, k("v"), SV, 26);
+    }
+    // B2 bakom A utan förklaringen: gradtalet vid den röda bågen, så att det
+    // syns att det är B2 som är för stor
+    if (!visaVarfor && g.fall === 1 && synsR){
+      var qv = polar(bR, BY, 60, (th2 + 180)/2);
+      valfri(qv[0], qv[1] + 8, f1(180 - th2) + "°", ROD, 22, function(r){ return r.x0 > -58; });
+    }
+    if (visaVarfor && g.fall === 2){
+      // 180° − v i kilen mellan AC och CB2, ovanför den röda bågen
+      var etk = "180°\u2009−\u2009" + k("v");
+      var t180 = text(0, 0, etk, null, ROD, 21, false, true);
+      var w180 = t180.getComputedTextLength();
+      t180.remove();
+      var tA = Math.tan(st.A*GR), t2 = Math.tan(th2*GR);
+      for (var yb = 34; yb <= 94; yb += 4){
+        var yt = yb + 22, L = AX + yt/tA + 5, R = b2 + yb/t2 - 6;
+        if (R - L >= w180 && valfri((L + R)/2, BY - yb - 7, etk, ROD, 21)) break;
+      }
+      var p = polar(b1, BY, 59, (th1 + 180)/2);
+      valfri(p[0], p[1] + 8, k("v"), BLA, 26);
+      p = polar(b2, BY, 64, th2/2);
+      valfri(p[0], p[1] + 8, k("v"), SV, 26);
+    }
+
+    if (g.fall !== "R") hEtikett();
+    if (b2 !== null) aEtikett(b2, ROD, false);
+  }
+
+  // ---------- Texten ----------
+  var intro = document.getElementById("intro");
+  intro.innerHTML = "Vinkeln " + m(k("A")) + " och sidorna " + m(k("a")) + " och " + m(k("b") + rel("=") + "6.0" + HS + "cm") +
+    " är kända. Sidan " + m(k("a")) + " sitter fast i hörnet " + m(k("C")) + " och kan vridas runt det. Hörnet " + m(k("B")) +
+    " hamnar där den prickade cirkeln skär den undre linjen.";
+  document.getElementById("lA").innerHTML = k("A");
+  document.getElementById("la").innerHTML = k("a");
+
+  var harled = document.getElementById("harled");
+  harled.innerHTML =
+    '<div class="v">' + frac(sin(k("B")), k("b")) + '</div><div class="e">=</div><div class="h">' + frac(sin(k("A")), k("a")) + '</div>' +
+    '<div class="v">' + sin(k("B")) + '</div><div class="e">=</div><div class="h" id="hSin"></div>';
+
+  function uppdatera(){
+    var g = geo(), h = g.h;
+    document.getElementById("vA").innerHTML = m(grad0(st.A));
+    document.getElementById("va").innerHTML = m(f1(st.a) + HS + "cm") +
+      (st.snapp ? '<span style="color:var(--gra)"> = </span>' + m(k("h")) : "");
+
+    var titel, villkor;
+    if (g.fall === 0){ titel = "Ingen triangel"; villkor = m(k("a") + rel("&lt;") + k("h")) + ", sidan når inte ned till linjen."; }
+    else if (g.fall === "R"){ titel = "En rätvinklig triangel"; villkor = m(k("a") + rel("=") + k("h")) + ", sidan når precis ned till linjen."; }
+    else if (g.fall === 2){ titel = "Två trianglar"; villkor = m(k("h") + rel("&lt;") + k("a") + rel("&lt;") + k("b")) + ", cirkeln skär linjen två gånger."; }
+    else if (Math.abs(st.a - B) < 1e-9){ titel = "En triangel"; villkor = m(k("a") + rel("=") + k("b")) + ", så " + m(k("B") + sub(2)) + " hamnar i " + m(k("A")) + " och duger inte."; }
+    else { titel = "En triangel"; villkor = m(k("a") + rel("&gt;") + k("b")) + ", så " + m(k("B") + sub(2)) + " hamnar bakom " + m(k("A")) + " och duger inte."; }
+    document.getElementById("lageTitel").textContent = titel;
+    document.getElementById("lageVillkor").innerHTML = villkor;
+
+    var s = B*Math.sin(st.A*GR)/st.a;
+    var hSin = document.getElementById("hSin");
+    var uttr = frac(k("b") + op("⋅") + sin(k("A")), k("a"));
+    hSin.innerHTML = g.fall === "R" ? uttr + rel("=") + "1" : uttr + rel("≈") + s.toFixed(3);
+
+    var svar = document.getElementById("svar"), vB = Math.asin(Math.min(1, s))/GR;
+    if (g.fall === 0){
+      svar.innerHTML = '<p class="liten">Ingen vinkel har ett sinusvärde som är större än 1.</p>';
+    } else if (g.fall === "R"){
+      svar.innerHTML = '<div>' + m(k("B") + rel("=") + "90°", "t-bla") + '</div>';
+    } else if (g.fall === 2){
+      svar.innerHTML = '<div>' + m(k("B") + sub(1) + rel("≈") + grad(vB), "t-bla") + '</div>' +
+        '<div>' + m(k("B") + sub(2) + rel("≈") + "180°" + op("−") + grad(vB) + rel("=") + grad(180 - vB), "t-rod") + '</div>';
+    } else {
+      var lika = Math.abs(st.a - B) < 1e-9;
+      svar.innerHTML = '<div>' + m(k("B") + sub(1) + rel("≈") + grad(vB), "t-bla") + '</div>' +
+        '<div>' + m(k("B") + sub(2) + rel("≈") + "180°" + op("−") + grad(vB) + rel("=") + grad(180 - vB), "t-rod") + '</div>' +
+        '<div class="summa">' + m(k("A") + op("+") + k("B") + sub(2) + (lika ? rel("=") + "180°" : rel("≈") + grad(st.A + 180 - vB) + rel("&gt;") + "180°")) +
+        ', så vinkeln ' + m(k("C")) + ' får ingen plats.</div>';
+    }
+
+    document.getElementById("knVarfor").classList.toggle("pa", st.varfor);
+    var fk = document.getElementById("forklaring");
+    if (!st.varfor) fk.innerHTML = "";
+    else if (g.fall !== 2 && g.fall !== 1) fk.innerHTML = "Dra i " + m(k("a")) + " tills cirkeln skär linjen två gånger.";
+    else fk.innerHTML = m(k("C") + k("B") + sub(1)) + " och " + m(k("C") + k("B") + sub(2)) + " är båda lika långa som " + m(k("a")) +
+      ", så triangeln " + m(k("C") + k("B") + sub(1) + k("B") + sub(2)) + " är likbent och har två lika stora vinklar " + m(k("v")) +
+      ". Den trubbiga vinkeln vid " + m(k("B") + sub(2)) + " blir därför " + m("180°" + op("−") + k("v")) + ", och " +
+      m(sin("180°" + op("−") + k("v")) + rel("=") + sin(k("v"))) + ".";
+
+    rita(g);
+  }
+
+  // ---------- Skalning ----------
+  var stage = document.getElementById("stage");
+  function passa(){
+    var sk = Math.min(window.innerWidth/1600, window.innerHeight/900);
+    stage.style.transform = "scale(" + sk + ")";
+    stage.style.margin = (900*sk - 900)/2 + "px " + (1600*sk - 1600)/2 + "px";
+  }
+  window.addEventListener("resize", passa);
+  passa();
+  satt();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(uppdatera);
+  uppdatera();
+})();
+</script>
+</body>
+</html>
