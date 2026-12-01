@@ -24,6 +24,9 @@
   lika långa, så att triangeln CB1B2 är likbent med basvinklarna v, och att
   den trubbiga vinkeln vid B2 är 180° − v.
 
+  Under reglagen står hela sinussatsen i en ram, som stöd för den som
+  vill ha formeln framför sig.
+
   Ett enda blad i klickuppgifternas utseende (pappersfärgad scen, grön
   rubrik, Provbankens figurstil med prickade hjälplinjer), men utan steg.
   Scenen är 1600 x 900 och skalas som en enhet. Matten sätts i en inbäddad
@@ -68,7 +71,7 @@ b{font-weight:700}
 .t-rod{color:var(--rod)}
 
 /* vänster: figur och reglage */
-.figkol{display:flex;flex-direction:column;align-self:start}
+.figkol{display:flex;flex-direction:column;align-self:start;margin-top:-36px}
 #fig{width:820px;height:524px;display:block;margin-bottom:14px;overflow:visible}
 #fig text{font-family:"LMM","Latin Modern Math",serif}
 #fig .halo{stroke:var(--papper);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}
@@ -104,6 +107,9 @@ button.vaxel{font-family:inherit;font-size:21px;color:var(--blackish);background
 button.vaxel::before{content:"";width:24px;height:24px;margin-right:14px;border:2.3px solid var(--blackish);
   border-radius:4px;box-sizing:border-box;flex:none;background:#fff}
 button.vaxel.pa::before{background:var(--ram) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center/17px no-repeat;border-color:var(--ram)}
+.formel{align-self:center;margin-top:50px;border:1.6px solid var(--blackish);background:#fff;padding:14px 26px 10px;font-family:"LMM",serif;font-size:22px;
+  display:flex;align-items:center;line-height:1}
+.formel .rel{margin:0 .28em 0 .34em}
 #forklaring{margin-top:12px;font-size:20px;line-height:1.5;color:#3f3e3a}
 </style>
 </head>
@@ -116,6 +122,7 @@ button.vaxel.pa::before{background:var(--ram) url("data:image/svg+xml,%3Csvg xml
       <input type="range" id="glidA" min="25" max="70" step="1" value="35"><span class="varde" id="vA"></span></div>
     <div class="reglage"><label for="glida">Sidan <span class="m" id="la"></span></label>
       <input type="range" id="glida" min="1" max="7.5" step="0.1" value="4.0"><span class="varde" id="va"></span></div>
+    <div class="formel" id="formel"></div>
   </div>
 
   <div class="textkol">
@@ -421,6 +428,9 @@ button.vaxel.pa::before{background:var(--ram) url("data:image/svg+xml,%3Csvg xml
   intro.innerHTML = "Vinkeln " + m(k("A")) + " och sidorna " + m(k("a")) + " och " + m(k("b") + rel("=") + "6.0" + HS + "cm") +
     " är kända. Sidan " + m(k("a")) + " sitter fast i hörnet " + m(k("C")) + " och kan vridas runt det. Hörnet " + m(k("B")) +
     " hamnar där den prickade cirkeln skär den undre linjen.";
+  // hela sinussatsen i ramen under figuren
+  document.getElementById("formel").innerHTML = frac(sin(k("A")), k("a")) + rel("=") + frac(sin(k("B")), k("b")) +
+    rel("=") + frac(sin(k("C")), String.fromCodePoint(0x1D450));
   document.getElementById("lA").innerHTML = k("A");
   document.getElementById("la").innerHTML = k("a");
 
@@ -469,6 +479,7 @@ button.vaxel.pa::before{background:var(--ram) url("data:image/svg+xml,%3Csvg xml
     var fk = document.getElementById("forklaring");
     if (!st.varfor) fk.innerHTML = "";
     else if (g.fall !== 2 && g.fall !== 1) fk.innerHTML = "Dra i " + m(k("a")) + " tills cirkeln skär linjen två gånger.";
+    else if (g.fall === 1 && px(g.x2) <= -50) fk.innerHTML = "Dra i " + m(k("a")) + " eller " + m(k("A")) + " så att " + m(k("B") + sub(2)) + " hamnar inom bilden.";
     else fk.innerHTML = m(k("C") + k("B") + sub(1)) + " och " + m(k("C") + k("B") + sub(2)) + " är båda lika långa som " + m(k("a")) +
       ", så triangeln " + m(k("C") + k("B") + sub(1) + k("B") + sub(2)) + " är likbent och har två lika stora vinklar " + m(k("v")) +
       ". Den trubbiga vinkeln vid " + m(k("B") + sub(2)) + " blir därför " + m("180°" + op("−") + k("v")) + ", och " +
