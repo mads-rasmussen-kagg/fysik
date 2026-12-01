@@ -53,7 +53,7 @@ body{display:flex;align-items:center;justify-content:center;
 
 h2{font-size:20px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ram)}
 h3{font-size:40px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:4px}
-.rubrik{margin-bottom:28px}
+.rubrik{margin-bottom:24px}
 .rubrik .strecket{height:3px;background:var(--ram);margin-top:16px}
 p{font-size:22px;line-height:1.5;margin-bottom:18px}
 p.liten{font-size:19px;line-height:1.5;color:#4a4a46}
@@ -84,18 +84,18 @@ b{font-weight:700}
 
 /* höger: text */
 .textkol{display:flex;flex-direction:column}
-.lage{background:var(--ljusgra);border-left:5px solid var(--ram);padding:14px 24px 16px;margin:4px 0 20px}
+.lage{background:var(--ljusgra);border-left:5px solid var(--ram);padding:12px 24px 14px;margin:0 0 14px}
 .lage .titel{font-size:24px;font-weight:700;margin-bottom:4px}
 .lage .villkor{font-size:20px;color:#3f3e3a}
 .harled{font-size:27px;font-family:"LMM",serif;display:grid;
   grid-template-columns:minmax(0,1fr) max-content max-content max-content minmax(0,1fr);
-  gap:16px 0;align-items:center;margin:4px 0 14px}
+  gap:10px 0;align-items:center;margin:0 0 8px}
 .harled .v{grid-column:2;text-align:right}
 .harled .e{grid-column:3;padding:0 .3em}
 .harled .h{grid-column:4;text-align:left}
 .harled .rel{margin:0 .28em 0 .34em}
 .harled .bin{margin:0 .22em}
-#svar{min-height:96px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;
+#svar{min-height:96px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
   font-size:27px;text-align:center}
 #svar .m{font-size:27px}
 #svar .summa{font-size:20px;color:#3f3e3a}
@@ -425,9 +425,10 @@ button.vaxel.pa::before{background:var(--ram) url("data:image/svg+xml,%3Csvg xml
 
   // ---------- Texten ----------
   var intro = document.getElementById("intro");
-  intro.innerHTML = "Vinkeln " + m(k("A")) + " och sidorna " + m(k("a")) + " och " + m(k("b") + rel("=") + "6.0" + HS + "cm") +
-    " är kända. Sidan " + m(k("a")) + " sitter fast i hörnet " + m(k("C")) + " och kan vridas runt det. Hörnet " + m(k("B")) +
-    " hamnar där den prickade cirkeln skär den undre linjen.";
+  intro.innerHTML = "Vinkeln " + m(k("A")) + " och sidorna " + m(k("a")) + " och " + m(k("b")) + " är kända. Vinkeln " + m(k("A")) +
+    " och sidan " + m(k("a")) + " kan varieras, medan " + m(k("b") + rel("=") + "6.0" + HS + "cm") + " är konstant. Sidan " + m(k("a")) +
+    " är fäst i " + m(k("C")) + " och kan vridas runt det, och " + m(k("B")) +
+    " hamnar där den prickade cirkeln skär linjen.";
   // hela sinussatsen i ramen under figuren
   document.getElementById("formel").innerHTML = frac(sin(k("A")), k("a")) + rel("=") + frac(sin(k("B")), k("b")) +
     rel("=") + frac(sin(k("C")), String.fromCodePoint(0x1D450));
