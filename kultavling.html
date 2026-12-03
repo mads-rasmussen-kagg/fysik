@@ -18,13 +18,6 @@
     --c3:#5b8038;
     --radius:8px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#1b1a19; --panel:#232221; --text:#eceae6;
-      --muted:#a39e96; --line:#3d3b38; --accent:#e08a52; --track:#9a948d;
-      --c1:#e08a52; --c2:#68a6cd; --c3:#8ab55e;
-    }
-  }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
   body{
@@ -33,6 +26,14 @@
     padding:32px 20px 64px;
   }
   main{max-width:900px;margin:0 auto}
+
+  /* Bred skärm: hela demon är en scen med fast bredd som skalas som en enhet
+     till fönstret, så att den fyller projektorbilden i stället för att ligga
+     som en liten ö mitt på skärmen. Text, knappar och figur behåller sina
+     proportioner. Under brytpunkten gäller den vanliga flytande layouten. */
+  body.fit{padding:0;min-height:100vh;display:flex}
+  body.fit #scen{margin:auto;flex:none}
+  body.fit main{width:1160px;max-width:none;margin:0;transform-origin:0 0}
   h1{font-size:24px;font-weight:600;margin:0 0 4px;letter-spacing:-0.01em}
   .sub{color:var(--muted);font-size:14px;margin:0 0 24px}
   p{margin:0 0 12px}
@@ -144,6 +145,7 @@
 </style>
 </head>
 <body>
+<div id="scen">
 <main>
 
   <h1>Vilken kula kommer först?</h1>
@@ -191,6 +193,7 @@
   </div>
 
 </main>
+</div>
 
 <script>
 (function(){
@@ -538,11 +541,39 @@ function readVars(){
 }
 readVars();
 
+
+/* ================= scenen =================
+   ZOOM är scenens skala. Figuren ritas i scenens egna koordinater (W, Hc), men
+   canvasens pixelbuffert görs ZOOM gånger större så att den blir skarp, och
+   pekarens läge delas med ZOOM. Skalan räknas bara om när fönstret ändras, så
+   att demon inte hoppar i storlek när innehållet byts. */
+var ZOOM = 1, BRYT = 1080, mainEl = document.querySelector('main'), scen = document.getElementById('scen');
+function fitPage(){
+  mainEl.style.transform = ''; scen.style.width = ''; scen.style.height = '';
+  var fit = window.innerWidth >= BRYT;
+  document.body.classList.toggle('fit', fit);
+  ZOOM = 1;
+  if(!fit) return;
+  sizeCanvas();
+  var mw = mainEl.offsetWidth, mh = mainEl.offsetHeight, pad = 24;
+  ZOOM = Math.min((window.innerWidth-2*pad)/mw, (window.innerHeight-2*pad)/mh);
+  ZOOM = Math.max(0.75, Math.min(2.5, ZOOM));
+  mainEl.style.transform = 'scale(' + ZOOM + ')';
+  fitBox();
+}
+function fitBox(){
+  if(!document.body.classList.contains('fit')) return;
+  scen.style.width = mainEl.offsetWidth*ZOOM + 'px';
+  scen.style.height = mainEl.offsetHeight*ZOOM + 'px';
+}
+if(window.ResizeObserver) new ResizeObserver(fitBox).observe(mainEl);
+
+function sizeCanvas(){ W = cv.clientWidth; Hc = cv.clientHeight; }
 function resize(){
-  var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
-  W = r.width; Hc = r.height;
-  cv.width = Math.round(W*dpr); cv.height = Math.round(Hc*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+  sizeCanvas();
+  var k = (window.devicePixelRatio||1)*ZOOM;
+  cv.width = Math.round(W*k); cv.height = Math.round(Hc*k);
+  ctx.setTransform(k,0,0,k,0,0);
   var mL=14, mR=14, mT=6, mB=6, gap=12, top=20, bot=8;
   laneH = (Hc - mT - mB - 2*gap)/3;
   SC = Math.min((W-mL-mR)/L, (laneH - top - bot)/H);
@@ -938,7 +969,7 @@ document.querySelectorAll('#speed button').forEach(function(b){
    i figuren inte räknas som en gissning. */
 cv.addEventListener('click', function(e){
   if(view === 'vt'){ setCursor(e); return; }
-  var r = cv.getBoundingClientRect(), y = e.clientY - r.top, i;
+  var r = cv.getBoundingClientRect(), y = (e.clientY - r.top)/ZOOM, i;
   for(i=0;i<3;i++){
     if(Math.abs(y - (laneY[i] - H*SC/2)) < laneH/2){ setGuess(i); return; }
   }
@@ -948,7 +979,7 @@ cv.addEventListener('click', function(e){
 function setCursor(e){
   var r = cv.getBoundingClientRect(), LO = vtLayout(), tEnd = 0;
   lanes.forEach(function(l){ tEnd = Math.max(tEnd, l.ft); });
-  var t = (e.clientX - r.left - LO.x0)/(LO.x1 - LO.x0)*LO.tMax;
+  var t = ((e.clientX - r.left)/ZOOM - LO.x0)/(LO.x1 - LO.x0)*LO.tMax;
   tCursor = Math.max(0, Math.min(tEnd, t));
   draw();
 }
@@ -981,13 +1012,11 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 
-if(window.matchMedia){
-  var mq = window.matchMedia('(prefers-color-scheme: dark)');
-  if(mq.addEventListener) mq.addEventListener('change', function(){ readVars(); draw(); });
-}
-window.addEventListener('resize', resize);
+window.addEventListener('resize', function(){ fitPage(); resize(); });
 
 loadSet(0, false);
+fitPage();
+resize();
 requestAnimationFrame(frame);
 })();
 </script>

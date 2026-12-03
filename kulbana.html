@@ -15,12 +15,6 @@
     --track:#8a8580;
     --radius:8px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#1b1a19; --panel:#232221; --text:#eceae6;
-      --muted:#a39e96; --line:#3d3b38; --accent:#e08a52; --track:#9a948d;
-    }
-  }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
   body{
@@ -29,6 +23,14 @@
     padding:32px 20px 64px;
   }
   main{max-width:880px;margin:0 auto}
+
+  /* Bred skärm: hela demon är en scen med fast bredd som skalas som en enhet
+     till fönstret, så att den fyller projektorbilden i stället för att ligga
+     som en liten ö mitt på skärmen. Text, knappar och figur behåller sina
+     proportioner. Under brytpunkten gäller den vanliga flytande layouten. */
+  body.fit{padding:0;min-height:100vh;display:flex}
+  body.fit #scen{margin:auto;flex:none}
+  body.fit main{width:880px;max-width:none;margin:0;transform-origin:0 0}
   h1{font-size:24px;font-weight:600;margin:0 0 4px;letter-spacing:-0.01em}
   .sub{color:var(--muted);font-size:14px;margin:0 0 24px}
   p{margin:0 0 12px}
@@ -69,7 +71,8 @@
   .sl b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;min-width:52px}
   .lbl{font-size:12.5px;color:var(--muted)}
 
-  #cv{width:100%;aspect-ratio:2.95/1;max-height:330px;display:block;touch-action:none;cursor:pointer}
+  /* höjden sätts i resize(): den följer av bredden så att banan fyller rutan */
+  #cv{width:100%;height:200px;display:block;touch-action:none;cursor:pointer}
 
   /* --- avläsningar --- */
   .read{display:flex;flex-wrap:wrap;gap:0;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
@@ -81,6 +84,7 @@
 </style>
 </head>
 <body>
+<div id="scen">
 <main>
 
   <h1>Kulbanan</h1>
@@ -130,6 +134,7 @@
   </div>
 
 </main>
+</div>
 
 <script>
 (function(){
@@ -496,14 +501,48 @@ function readVars(){
 }
 readVars();
 
+
+/* ================= scenen =================
+   ZOOM är scenens skala. Figuren ritas i scenens egna koordinater (W, Hc), men
+   canvasens pixelbuffert görs ZOOM gånger större så att den blir skarp, och
+   pekarens läge delas med ZOOM. Skalan räknas bara om när fönstret ändras, så
+   att demon inte hoppar i storlek när innehållet byts. */
+var ZOOM = 1, BRYT = 900, mainEl = document.querySelector('main'), scen = document.getElementById('scen');
+function fitPage(){
+  mainEl.style.transform = ''; scen.style.width = ''; scen.style.height = '';
+  var fit = window.innerWidth >= BRYT;
+  document.body.classList.toggle('fit', fit);
+  ZOOM = 1;
+  if(!fit) return;
+  sizeCanvas();
+  var mw = mainEl.offsetWidth, mh = mainEl.offsetHeight, pad = 24;
+  ZOOM = Math.min((window.innerWidth-2*pad)/mw, (window.innerHeight-2*pad)/mh);
+  ZOOM = Math.max(0.75, Math.min(2.5, ZOOM));
+  mainEl.style.transform = 'scale(' + ZOOM + ')';
+  fitBox();
+}
+function fitBox(){
+  if(!document.body.classList.contains('fit')) return;
+  scen.style.width = mainEl.offsetWidth*ZOOM + 'px';
+  scen.style.height = mainEl.offsetHeight*ZOOM + 'px';
+}
+if(window.ResizeObserver) new ResizeObserver(fitBox).observe(mainEl);
+
+/* Figurens höjd följer av bredden: banan fyller rutan i x-led, och rutan är
+   precis så hög som banan plus marginalerna, utan tomrum ovanför. */
+var mL=44, mR=14, mT=16, mB=26;
+function sizeCanvas(){
+  W = cv.clientWidth;
+  SC = (W-mL-mR)/L;
+  Hc = Math.round(mT + mB + (HT+2*R)*SC);
+  cv.style.height = Hc + 'px';
+}
 function resize(){
-  var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
-  W = r.width; Hc = r.height;
-  cv.width = W*dpr; cv.height = Hc*dpr;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  var mL=44, mR=14, mT=16, mB=26;
-  SC = Math.min((W-mL-mR)/L, (Hc-mT-mB)/(HT+2*R));
-  OX = mL + ((W-mL-mR) - L*SC)/2;
+  sizeCanvas();
+  var k = (window.devicePixelRatio||1)*ZOOM;
+  cv.width = Math.round(W*k); cv.height = Math.round(Hc*k);
+  ctx.setTransform(k,0,0,k,0,0);
+  OX = mL;
   OY = Hc - mB;
   draw();
 }
@@ -677,7 +716,7 @@ document.querySelectorAll('#speed button').forEach(function(b){
 
 function setFromPointer(e){
   var r=cv.getBoundingClientRect();
-  var h=(OY-(e.clientY-r.top))/SC;
+  var h=(OY-(e.clientY-r.top)/ZOOM)/SC;
   h=Math.max(parseFloat(h0El.min), Math.min(parseFloat(h0El.max), h));
   st.h0=h; h0El.value=h; h0v.textContent=num(h,2)+' m';
   reset(); draw();
@@ -712,16 +751,13 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 
-if(window.matchMedia){
-  var mq=window.matchMedia('(prefers-color-scheme: dark)');
-  if(mq.addEventListener) mq.addEventListener('change',function(){ readVars(); draw(); });
-}
-window.addEventListener('resize',resize);
+window.addEventListener('resize',function(){ fitPage(); resize(); });
 
 st.randF = makeRandom();      // bara till knappens ikon tills man klickar
 build(SHAPES[1].f, SHAPES[1].raw);
 reset();
 buildButtons();
+fitPage();
 resize();
 requestAnimationFrame(frame);
 })();
