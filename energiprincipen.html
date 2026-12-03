@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energiprincipen</title>
+<!--
+  energiprincipen.html  (byggs av kallor/energiprincipen/build.py ur mall.html)
+
+  Sex fristående, undersökande modeller kring energins bevarande i mekaniska
+  system, Fysik 1. Inga frågor och inga spärrar: man drar, släpper och ser hur
+  systemet beter sig. Alla sidor nås direkt från progressionsvisaren.
+
+    1 Studsbollen            (byggd)
+    2 Pendeln med spiken     (byggd)
+    3 Två backar             (byggd)
+    4 Vikten som drar vagnen (byggd)
+    5 Planeten               (byggd)
+    6 Kärnan som delas       (byggd)
+    7 Sammanfattning         (byggd): Varifrån kom energin?, en kedja från
+      solen till värmen i mattan och kudden på sida 4, utan matematik. Har inget kort på framsidan
+      och rubriken "Sammanfattning" i stället för "Demo 7".
+
+  Tidigare sidor som tagits bort ligger kvar som källor i den här mappen:
+  inbromsningen (broms-sida-gammal.js, broms-sektion-gammal.html) och dra
+  upp lådan (lada-sida-gammal.js, lada-sektion-gammal.html).
+
+  Först kommer en framsida med en kort introduktion och ett kort per sida
+  (ikon, namn och en rad ur sektionens data-kort) som hoppar direkt dit.
+
+  RAMEN
+  Klickuppgiftsmallens scen (1600 x 900, skalas som en enhet), progressions-
+  visare och navigering, men utan svarsspärrar. Höger- och vänsterpil på
+  tangentbordet bläddrar mellan sidorna (inte när ett reglage har fokus).
+  Varje sida är en <section data-demo="NAMN" data-titel="..." data-meny="...">;
+  data-meny är det korta namnet under pricken i menyn till vänster. Demon för en
+  sida registreras i DEMO[NAMN] = {init(sektion), aktiv(bool)}. aktiv(false)
+  pausar sidan när man lämnar den, så att inget räknar i bakgrunden.
+  Knapparna "Om modellen" och "Uppgifter" i rubrikraden fäller ut en panel
+  över kontrollspalten. Innehållet hämtas ur <template class="info"> och
+  <template class="uppgifter"> i sidans sektion; saknas mallen syns inte
+  knappen. "Om modellen" har samma fyra delar på varje sida, med små
+  rubriker (h5): Frågan, Räkningen, Ett exempel och Vad modellen förenklar.
+  Formler skrivs med Unicodes kursiva matematikbokstäver i typsnittet LMM
+  (span.m i löptext, div.formel för egen rad, .formel.rader för likheter
+  under varandra, .brak för bråk, .rot efter √ för rotens streck, sup och sub).
+  Texten ska rymmas utan att panelen behöver rullas. Ifyllt på alla sidor.
+  Knappen Uppgifter syns inte, eftersom ingen sida har någon mall för
+  uppgifter (platshållarna togs bort 2026-12-03). Läggs en sådan mall till
+  i en sektion kommer knappen tillbaka på den sidan.
+
+  ENERGISTAPLARNA (gemensamma för alla sidor)
+  Tre staplar bredvid varandra som alla står på golvet: lägesenergi (ljusblå),
+  rörelseenergi (korallrosa) och värme (ljus sand). En tidigare version
+  staplade dem på varandra, men då förskjuts rörelseenergins fält uppåt och
+  nedåt och läses som rörelse. Ett mörkt streck över läges- och
+  rörelsestapeln är den mekaniska energin, och båda staplarnas ramar når upp
+  dit, så det som saknas i den ena står i den andra. Den streckade linjen
+  över alla tre är energin från början. Inga siffror.
+  På sida 1 bokförs energin som en höjd i samma skala som scenen, så
+  lägesenergins överkant står exakt i höjd med bollens underkant, och
+  energin från början står i höjd med starthöjden. Det som kan nås efter en
+  studs är därför den mekaniska energins nivå.
+
+  SIDA 1, STUDSBOLLEN
+  Fritt fall med g = 9.82, h räknas från bollens underkant. I studsen byts
+  hastigheten mot -e gånger hastigheten (studstal e), så höjden efter en studs
+  blir e^2 gånger höjden före. e: perfekt boll 1, superboll 0.90,
+  basketboll 0.80, tennisboll 0.73, lerklump 0. Luftmotstånd (valfritt) är
+  kvadratiskt, a = -g - k v|v| med k = g/12^2, alltså gränshastighet 12 m/s,
+  något överdrivet så att förlusten syns på 2 m men inte tar över (från
+  1.6 m försvinner ungefär 10 % i första fallet; med 7 m/s var det 26 %). Integreras med
+  mittpunktsmetoden i steg om 1 ms; utan luftmotstånd är den exakt.
+  Bollen läggs till vila när nästa studs skulle bli lägre än 2 mm.
+  Värmen ritas som starthöjden minus läges- och rörelseenergi, så summan av
+  de tre staplarna är exakt konstant.
+  Under figuren står en kort text om den valda bollen: hur stor andel av den
+  mekaniska energin den tappar i varje studs (1 - e^2, avrundat: 19, 36 och
+  47 %), var energin tar vägen och varför förlusten krymper för varje studs. Med luftmotstånd
+  läggs en mening till.
+
+  SIDA 2, PENDELN MED SPIKEN
+  Snöret är 1 m långt, och kulan dras ut högst 48 grader. En spik på
+  lodlinjen under upphängningen kan dras mellan 0.30 och 0.85 m ned. Snöret
+  ligger kvar på den sida av spiken där kulan släpptes: passerar kulan
+  lodlinjen åt andra hållet fångas snöret och kulan svänger runt spiken med
+  radien 1 m minus spikens djup, och när den kommer tillbaka släpper spiken.
+  Vid bytet bevaras farten, så vinkelhastigheten skalas med radiekvoten.
+  Starthöjden får aldrig vara större än den korta radien (med 3 cm marginal),
+  annars skulle snöret slakna; därför stoppas både kulan och spiken mot den
+  gränsen när man drar. Luftmotstånd som på sida 1 men svagare (k = 0.05).
+  Energistaplarna har här en egen skala: största möjliga starthöjd ger
+  samma höjd som 2 m på sida 1, så att staplarna blir lika stora där. Basen står i höjd
+  med kulans lägsta läge. Banan kulan kommer att följa visas svagt prickad.
+
+  SIDA 3, TVÅ BACKAR
+  Två pulkor på två banor ovanför varandra, båda från höjden 1 m. Banorna
+  är formade som en skateramp: en rak backe som går över i marken med en
+  mjuk båge (radie 0.7 m), plan mark och vid x = 3 m en quarterpipe med
+  radien 1.15 m som slutar nästan lodrät på 1.12 m. Handtaget sitter där
+  bågen möter marken; backens räta del når marken (tänkt) mellan 0.3 och
+  2.4 m från starten (start 0.5 och 2.0 m). Friktionen är mu gånger
+  mg cos(lutning), utan centripetalbidrag, som i kulbanan: förlusten blir då
+  mu*m*g per meter i sidled i alla lutningar. Utan friktion har pulkorna
+  samma fart i botten; med friktion tappar den flacka backen mer på vägen
+  ned, men båda stannar på samma ställe, H/mu i sidled från starten, om de
+  stannar på den plana marken. Där en pulka stannar dras en lodrät
+  streckad linje genom båda banorna. Är backen så flack att tan(lutning)
+  <= mu kommer pulkan inte i gång. Friktionen ställs med en glidare,
+  kvadratiskt från 0 till 0.4 (mitten ger 0.1), och kan ändras medan
+  pulkorna glider. Stannar båda på den plana marken, alltså mu >= 1/3,
+  stannar de på samma ställe.
+  Energistaplarna i scenens skala, en grupp per bana.
+
+  (TIDIGARE) DRA UPP LÅDAN, borttagen
+  En låda (0.2 m) dras upp på en hylla 1 m upp, längs en ramp vars fot dras
+  mellan 0.6 och 2.0 m från hyllan, eller rakt upp. Man drar i lådan själv;
+  den följer pekaren längs banan och står still medan man drar, så arbetet
+  blir höjdökningen plus mu gånger förflyttningen i sidled (lyftet rakt upp
+  har ingen friktion). En stapel för arbetet står till vänster om de tre
+  andra och är lika hög som deras summa. Medan man drar visas kraften som
+  en pil (längs rampen mg sin + mu mg cos, i luften mg uppåt, längs golv och
+  hylla mu mg). Rakt upp lyfts lådan fritt med handen: hyllan är en massiv
+  avsats, och släpps lådan faller den rakt ned på det som finns under dess
+  mitt; utanför hyllkanten faller den alltså direkt. Slår lådan i golvet
+  eller väggen blir rörelseenergin värme. Tar man lådan när den står på
+  golvet börjar ett nytt försök (arbetet nollställs). En stöt mot golv,
+  hylla eller vägg sker inte på ett ögonblick: lådan trycks ihop 4 cm med
+  konstant kraft och tiden går 25 gånger långsammare under tiden, så att
+  rörelseenergin syns rinna över i värmen; små värmeslingor stiger från
+  stötstället, och lådan återtar formen utan att studsa. Går en stapel över
+  1.9 m klipps den med ett brottmärke. Lådan ritas vilande på banan i två
+  punkter en lådbredd isär, så att den lägger sig över knäckarna.
+  Friktionen ställs med en glidare (0 till 0.5, kvadratiskt).
+
+  SIDA 6, KÄRNAN SOM DELAS
+  En urankärna (radie 52 bildpunkter, mitt i scenen) ritad som en
+  vätskedroppe: en ellips och två lober som flyter ihop med ett SVG-filter
+  (oskärpa och tröskel), med nukleoner som prickar. Allt ritas i ett
+  koordinatsystem vridet längs diagonalen (-37.5 grader), så att bitarna
+  får lång väg. En långsam neutron flyger in (1.2 s, startpunkten går att
+  dra). Därefter svänger droppen med utslaget e = A(t) sin(wt), 0.6 Hz,
+  där A växer jämnt (som t^1.5) från 5 bildpunkter till nästan det utslag
+  där midjan bildas på tre hela svängningar; positivt e är avlångt, negativt
+  tillplattat. För uran-235 vänder den fjärde avlånga svängningen inte
+  tillbaka utan fortsätter med samma fart och allt snabbare,
+  e = A w (exp(kt) - 1)/k, tills loberna når delningsavståndet; formen går
+  då över utan ryck i två kärnor som behåller farten (den rörelseenergin
+  räknas av från den elektriska lägesenergin), barium-141 och krypton-92 (radier efter
+  A^(1/3)), plus tre neutroner. Uran-238 svänger upp och dör ut på 5 s och
+  skickar ut strålning. Efter delningen stöter bitarna bort varandra längs
+  axeln, tyngdpunkten står still (den lättare biten far fortare), och
+  bortom 110 bildpunkter bromsas de exponentiellt (1.2 per sekund) av materialet runt
+  omkring, med värmeslingor. Staplarna heter Kärnenergi, Rörelse och Värme
+  och visar bråkdelar av den energi som frigörs; under isärflygningen är
+  kärnenergin den elektriska lägesenergin, här (SSC/s)^4 i stället för
+  SSC/s eftersom skalorna är hoptryckta (se koden). Detta är medvetet en
+  bild och inte en beräkning: tidsskalor och svängningens form är valda
+  för att se ut som en vätska.
+
+  SIDA 5, PLANETEN
+  En planet i bana runt solen (bildpunkter, GM vald så att cirkelbanan på
+  80 bildpunkters avstånd tar 2 s), integrerad med språngmetoden i steg
+  som krymper nära solen (0.002 s gånger (r/80)^1.5). Varje startläge har
+  en egen startpunkt till vänster om solen: cirkel (190 bildpunkter bort,
+  cirkelfart rakt upp), ellips (330, 0.75 gånger cirkelfarten), lång ellips
+  (340, 0.5), faller in (340, 0.15) och flyr iväg (340, 1.15 gånger
+  flyktfarten riktad 22 grader förbi solen, så att planeten först kommer in
+  mot solen, svänger runt den och försvinner). Fallet in tar ungefär 3 s.
+  Pilens spets kan dras fritt (fart upp till 1.6 gånger cirkelfarten vid 80
+  bildpunkter, valfri riktning) från det valda startlägets punkt. Banan
+  förutsägs ett varv framåt och visas prickad innan man släpper; under
+  färden ritas spåret och en fartpil.
+  Lägesenergin i gravitationsfältet, -GMm/r, räknas från banans närmaste
+  punkt, så den är noll där och växer utåt; vid krock räknas den från
+  solens yta. Staplarna visar bråkdelar av banans totala energi, så ramen
+  alltid är fylld. Krockar planeten med solen blir rörelseenergin värme på
+  0.6 s. Flyr den ut mer än 900 bildpunkter stoppas förloppet. Förloppet
+  räknas ut i förväg som bilder (120 per sekund) och spelas upp med
+  reglaget Tid (Spelare): en bunden bana är ett varv som upprepas, de andra
+  spelas en gång.
+
+  SIDA 4, VIKTEN SOM DRAR VAGNEN
+  En vikt på 200 g hänger i ett snöre över en trissa och drar en vagn (0.5,
+  1 eller 2 kg, med last som syns) över ett bord. Accelerationen är
+  g(M - mu m)/(m + M); friktionen (0 till 0.15) verkar bara under vagnen.
+  Vikten är lätt jämfört med vagnen så att fallet tar ungefär 1 till 1.5 s; vikten
+  dras mellan 0.3 och 1.4 m över mattan, och vagnen har 0.8 m att rulla
+  vidare på. Vikten landar på en skummatta som trycks
+  ihop 5 cm i verklig tid (värmeslingor stiger), så att vagnen rullar vidare
+  utan uppehåll medan snöret slaknar. Vagnen stannar av friktionen eller mot
+  en skumkudde på stoppklossen; kudden trycks ihop 6 cm och den stöten visas
+  25 gånger långsammare, eftersom inget annat rör sig då. Det är mattan och
+  kudden som trycks ihop, inte vikten eller vagnen.
+  Rörelsestapeln är delad i vagnens och viktens rörelseenergi (två ljusheter
+  av samma färg), med namnet inuti när det får plats. Energin räknas i joule,
+  ramen motsvarar viktens lägesenergi från 1.4 m.
+-->
+<style>
+  /* Delmängd av Latin Modern Math (GUST Font License), inbäddad så att talen
+     ser likadana ut på varje dator och projektor. */
+  @font-face{font-family:"LMM";src:url(data:font/woff2;base64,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) format("woff2")}
+  /* Fyra tecken till ur samma typsnitt (𝜇 𝛼 Δ ⇒) för formlerna i "Om modellen",
+     som en egen liten delmängd med unicode-range, så att lmm.b64 och build.py
+     kan lämnas orörda. Gjord med fontTools ur latinmodern-math.otf, samma
+     vertikala mått som lmm.b64. */
+  @font-face{font-family:"LMM";src:url(data:font/woff2;base64,d09GMk9UVE8AAAXYAAwAAAAACaQAAAWNAAH1gQAAAAAAAAAAAAAAAAAAAAAAAAAADYg+GhYbEBwaBmAAgQwBNgIkAxQEBgWFTgcgG8sIo6KU0AUJ/uKAJ+M1GEJR47Nk1mhUVTRsvh5VAGZR3lB+wEfgETQtKgZnozVCIxcXVy8UDwpaK6sHnoglsGMLZEw0ANrEAa8MANvYRPMd/++cAQp7/OUoyYAlAMhS1uY1hUBHwspTFwA8fd3e7j8xP7PCNG4mSTIor4J6D9LTP/hFIOPe1GWCpf09qzOy79fUJo5IGCJtImRm8y/0wiozSA6hrQQyjoRGEvZUprKszAltq2JtJ0CGaGfBRH/MiiuKyi7BYo9OwmVfUXQnIzB/pD30yz8oVG9CDTZU5qKrWTbIcpeiPDIWNnxoOvfld7zgf5B/91YkR6F3v3Jp1rDmtqSMzo7Fm+27bK4jKXSqvbbI1fK1TaJjBdyoNNoM03QKodf3+NqSuzUFuAHmmx5YV2jh50QLGp2Vz3KwwLDW8ka5fbv6v30AR2XBzJA7AqkVVGZDD5tfbMBy36cWZqdJY+zY64YJp9zfrje3lHO7TmmEQETpdW0ZnbgTJia7rCKc9WpQfRh9inIU/SsqGX3RvccNi93gobB19/+Iuztln8UXcc4LsmRSo99y1MbD21h38B8HigBfx8wTIZsko7ApfHvu/uKT2ReKb1VSRS/qwEGrrUjSV+pKEnM86XT6RWL/k8I5BeM4X63/bMtsj5yrBbdLHh19dPL22avEMZsJqvzYpYvXT989ztNYBFj/R+EDRTQr8ZWZxQXZVcVNuT3hRBJECTIZxZ5hwDLhoSxxPhPnDLNN6ZhozwC7qN50H5XNRandUc65fayk/XWsq/pdHT8RvB83SwNQ4+PH266sO7ZImjzZssWlG2wzbVNs821zFzes+zWrGT3RA42BB1KvFYJUJleHKAazYbYelFL94yPnAVwDhhCDSAh+AZ/YsEiWDhDbPlvmxBVr13JnsRPXC9GC0jjGlfLi3qrwdHwHbKVYgwvYLTwhowQuSp166Kx2svkT/bSgszTgTfT5ky2Pd53BLdA4RCAqoNgnnSQwvDnYL0sMlqL9siAj7LnvMxhxm9ddJsdsO28vdOeNR5euxGHcTUUVEpUEJYHksWF3KdIvCxJCX/o9AcVNXnuJ2BbYB9zpS5gAPPN/GYpIBIQJZtE3sCKL9aTcKjRFoAvZhTEJxPdE5s0CpCM6OiQlNCOwGSCj7kepU6HMYnjIP8EjeuawZ81M71kyy+tQVmaQEWReOC2JYoAkj8gKTgSJkiyKsqyII7LD4RNC3ya+LETR0CHAbPQl0feWpt993lt6gifwNupfKJFjnXt3ggJk1wmEzApvSQk5AZ/ZmQhkAQBDxJEzlIFoDpi5XUIZWqXkIUredj2v43hZPWjuAIflw7rolwHDD6Hn7YU6w1UP7elk0i5KriXHm8eAANrmCnXUIeCABU2m0CxI0FsZWjdtlNID82ZO139OJpHVWPi9t9GB3o2Nx2BZuQSjqP/shuiIuWPpTCVa8lGgV6NsPsLJ0av/kkyb7CfgI7n4B/yoxj2o+VP2inkL0hgAQo8Gb0riF47NJRmfsuh9hmcC0u20d4Ufd4t3HqRafqSVDnowWaUhv6xGTousVkYbrE5Pu6xeRZcpxc23HcVXyVxPg6K8giIEhfzLwDGSYGJqFoJp5FAJEOv2wHzTA9YVtDAwMm0/Oiuf5YAF+Ky1vFFu364+MEOHhSDm2NCYFkiJQrTuduqZ/AgiEdq4eg8gUR0qVi1XRrneWKVhOuMxhs69idYzM8mOylCzMeQ0MBr2NEHvhmjs3N+uN9TrJNIDyshsigYQDE4CE4BB/bqOmwhCJy7uhIxL8mjYCUVwwBFoqRhl5jODsJNhuztbdzF90aNN69DzNRlXeDQKvaJuwk1ZgDVUNBqwMRVIbYfC6G7gR9mo6izAGirlhkfAWckmUhQ=) format("woff2");
+    unicode-range:U+0394,U+21D2,U+1D6FC,U+1D707}
+  :root{
+    --rod:#c81e28; --bla:#145ab4; --ram:#5a8c3c;
+    --papper:#fbfaf6; --blackish:#1d1d1b; --gra:#6b6b66; --ljusgra:#eceae2;
+    --linje:#2b2b28;
+    /* energistaplarnas färger: mjuka, ljusa toner som skiljs åt med blått mot rött
+       och med ljushet (värmen är ljusast), aldrig med rött mot grönt */
+    --lage:#86aedb; --rorelse:#e99a8d; --rorelse2:#f4cdc5; --varme:#e8dcc0; --arbete:#bdb8ab; --stapellinje:#6b6b66; --mekmark:#3a3a37;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#dcdad2}
+  body{display:flex;align-items:center;justify-content:center;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    color:var(--blackish);-webkit-font-smoothing:antialiased}
+  #stage{width:1600px;height:900px;flex:none;transform-origin:center center;
+    background:var(--papper);box-shadow:0 10px 40px rgba(0,0,0,.25);
+    display:grid;grid-template-columns:150px 1fr;overflow:hidden;position:relative;
+    transition:grid-template-columns .25s ease}
+  /* när panelen är öppen glider menyn ut åt vänster och sidan får hela bredden */
+  #stage.menyundan{grid-template-columns:0px 1fr}
+
+  /* ---------- progressionsvisare ---------- */
+  #rail{width:150px;transition:transform .25s ease;background:#f4f2ea;border-right:1px solid #e0ddd2;padding:44px 0;
+    display:flex;flex-direction:column;align-items:center;gap:18px}
+  #stage.menyundan #rail{transform:translateX(-150px)}
+  .railrow{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+  .railnum{font-size:15px;letter-spacing:.09em;color:#9b9a92;font-weight:700}
+  .railrow.active .railnum{color:var(--ram)}
+  .dot{width:11px;height:11px;border-radius:50%;border:1.7px solid #c9c6ba;
+    background:transparent;transition:background .18s,border-color .18s}
+  .dot.done{background:#c9c6ba}
+  .dot.now{background:var(--ram);border-color:var(--ram);transform:scale(1.28)}
+  /* kort namn under varje prick, så att menyn går att navigera i */
+  .railnamn{font-size:13px;line-height:1.25;color:#8d8b84;text-align:center;max-width:128px;margin-top:-1px}
+  .railrow:hover .railnamn{color:var(--ram)}
+  .railrow.active .railnamn{color:var(--ram);font-weight:700}
+  .raillabel{writing-mode:vertical-rl;font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;color:#a8a69c;margin-top:6px}
+
+  /* ---------- sidor ---------- */
+  #deck{position:relative;overflow:hidden}
+  .slide{position:absolute;inset:0;display:none}
+  .slide.on{display:block}
+  .rubrik{position:absolute;left:62px;top:50px;width:1324px}
+  .rubrik h2{font-size:20px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ram)}
+  .rubrik h3{font-size:40px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:4px}
+  .rubrik .strecket{height:3px;background:var(--ram);margin-top:16px}
+  .infoknappar{position:absolute;right:0;bottom:22px;display:flex;gap:12px}
+  .infoknappar button{font-size:18px;padding:9px 16px}
+
+  svg.fig{position:absolute;left:0;top:0;width:1450px;height:900px;pointer-events:none}
+  svg text{fill:var(--blackish)}
+  svg .m{font-family:"LMM","Latin Modern Math","Latin Modern Roman","Cambria Math",serif}
+  svg .h{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  svg .grepp{cursor:grab;touch-action:none;pointer-events:all}
+  svg .grepp.drar{cursor:grabbing}
+
+  /* ---------- kontrollspalten ---------- */
+  /* kontrollspalten: överkant i höjd med figurens rubriker, körknapparna
+     nederst i höjd med figurens baslinje (y = 600), hjälptexten under */
+  .kontroller{position:absolute;left:1000px;top:194px;width:386px;height:406px;display:flex;flex-direction:column}
+  .grupp{margin-bottom:26px}
+  .grupp .namn{font-size:20px;font-weight:700;margin-bottom:10px}
+  .val{display:flex;flex-wrap:wrap;gap:10px}
+  .val button{font-size:18px;padding:9px 15px}
+  .korning{display:flex;gap:14px;margin-top:auto}
+  /* glidare, samma utseende som i dampad-svangning.html */
+  input.glidare{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;margin:2px 0 0;
+    background:transparent;touch-action:manipulation;cursor:pointer}
+  input.glidare::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#d6d3c8}
+  input.glidare::-moz-range-track{height:8px;border-radius:4px;background:#d6d3c8}
+  input.glidare::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;margin-top:-12px;
+    background:var(--blackish);border:5px solid var(--papper);box-shadow:0 0 0 2px var(--blackish)}
+  input.glidare::-moz-range-thumb{width:22px;height:22px;border-radius:50%;
+    background:var(--blackish);border:5px solid var(--papper);box-shadow:0 0 0 2px var(--blackish)}
+  .tal{font-family:"LMM","Latin Modern Math",serif;font-weight:400;font-size:22px}
+  input.glidare:disabled{opacity:.35;cursor:default}
+  /* rubrikrad med små valknappar till höger, t.ex. tempot bredvid Tid */
+  .namnrad{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .namnrad .namn{margin-bottom:0}
+  .val.liten{gap:6px}
+  .val.liten button{font-size:15px;padding:5px 11px}
+  .skala{display:flex;justify-content:space-between;font-size:16px;color:#8d8b84;margin-top:2px}
+  .hjalp{position:absolute;top:100%;left:0;width:100%;font-size:18px;line-height:1.45;color:#77756d;margin-top:18px}
+  /* text under figuren som beskriver det valda fallet, i ledtrådsstil */
+  /* strecket når staplarnas högra kant, raderna hålls kortare */
+  .beskrivning{position:absolute;left:62px;top:670px;width:864px;font-size:20px;line-height:1.5;
+    color:#4a4a46;border-top:1px solid #dedbd0;padding-top:16px}
+  .beskrivning p{max-width:760px;text-wrap:pretty}   /* ingen ensam kort rest på sista raden */
+  .beskrivning b{color:var(--blackish)}
+
+  button{font-family:inherit;font-size:20px;cursor:pointer;touch-action:manipulation;
+    border-radius:6px;border:1.8px solid #c6c3b7;background:#fff;
+    color:var(--blackish);padding:13px 20px;transition:.15s}
+  button:hover:not(:disabled){border-color:var(--ram);color:var(--ram)}
+  button:disabled{opacity:.3;cursor:default}
+  button.vald{border-color:var(--ram);color:var(--ram);background:#f2f5ec;font-weight:700}
+  button.huvud{background:var(--ram);border-color:var(--ram);color:#fff;font-weight:700;padding:13px 30px;min-width:200px}
+  button.huvud:hover:not(:disabled){background:#4c7a31;border-color:#4c7a31;color:#fff}
+
+  /* ---------- platshållarsidor ---------- */
+  .kommer{position:absolute;left:62px;top:200px;width:760px}
+  .kommer p{font-size:25px;line-height:1.5;margin-bottom:19px}
+  .kommer p.liten{font-size:21px;color:#77756d}
+
+  /* ---------- framsidan ---------- */
+  /* allt på framsidan i ett flöde: luften över rubriken (102) är lika stor som
+     luften mellan korten och navigeringsknapparna */
+  .framsida{position:absolute;left:62px;top:102px;width:1324px}
+  .framsida h1{font-size:60px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+  .framsida .undertitel{font-size:28px;color:#55544e;font-family:Georgia,serif;font-style:italic;margin-top:8px}
+  .framsida .titelstreck{height:4px;background:var(--ram);width:180px;margin:22px 0 22px}
+  .framsida p{font-size:23px;line-height:1.5;max-width:900px;margin-bottom:10px;text-wrap:pretty}
+  .framsida p.liten{font-size:19px;color:#6b6b66}
+  .kortrutor{margin-top:64px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .kort{display:grid;grid-template-columns:120px 1fr;grid-template-rows:auto auto 1fr;column-gap:18px;text-align:left;
+    padding:16px 18px;border-radius:8px;background:#fff;border:1.8px solid #dcd8cc;align-items:start}
+  .kort svg{grid-row:1 / span 3;width:120px;height:80px}
+  .kortnr{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ram)}
+  .kortnamn{font-size:21px;font-weight:700;margin-top:2px}
+  .kortrad{font-size:16px;line-height:1.4;color:#6b6b66;margin-top:4px}
+  .kort:hover .kortnamn{color:var(--ram)}
+
+  /* ---------- sammanfattningen: energins väg från solen till mattan och kudden ---------- */
+  .kedja{position:absolute;left:62px;top:196px;width:1324px;display:flex;align-items:flex-start;justify-content:space-between}
+  button.lank{width:164px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 14px;
+    background:transparent;border:1.8px solid transparent;border-radius:10px}
+  button.lank:hover:not(:disabled){border-color:#dcd8cc;color:var(--blackish)}
+  button.lank.vald, button.lank.vald:hover{background:#fff;border-color:var(--ram)}
+  button.lank:disabled{opacity:1;cursor:default}
+  .lank svg{width:132px;height:99px}
+  .lanknamn{font-size:18px;font-weight:700;line-height:1.2}
+  .form{font-size:14px;line-height:1;padding:5px 10px;border-radius:12px;background:#e9e6dc;color:#4a4a46}
+  .form.lage{background:var(--lage)} .form.rorelse{background:var(--rorelse)} .form.varme{background:var(--varme)}
+  .lank.dold .lanknamn, .lank.dold .form{visibility:hidden}
+  .kpil{margin-top:58px;color:#b8b5ac;font-size:26px;flex:none}
+  .kedjetext{position:absolute;left:62px;top:446px;width:900px}
+  .kedjetext h4{font-size:26px;font-weight:700;margin-bottom:8px}
+  .kedjetext p{font-size:23px;line-height:1.5;text-wrap:pretty}
+  .kedjeknappar{position:absolute;left:62px;top:626px;display:flex;gap:14px}
+  .kedjeknappar button{font-size:19px;padding:11px 18px}
+  .kedjeslut{position:absolute;left:62px;top:712px;width:1000px;border-top:1px solid #dedbd0;padding-top:16px;
+    font-size:21px;line-height:1.5;color:#4a4a46;opacity:0;transition:opacity .4s}
+  .kedjeslut.syns{opacity:1}
+  .kedjeslut p{max-width:1000px;text-wrap:pretty}
+
+  /* ---------- utfällbar panel ---------- */
+  /* Menyn till vänster glider undan när panelen öppnas, så sidan blir 1600
+     bred; panelen når då fram till staplarnas högra kant men täcker dem inte */
+  #panel{position:absolute;top:0;right:0;bottom:0;width:660px;z-index:20;
+    background:var(--papper);border-left:1px solid #dedbd0;box-shadow:-12px 0 30px rgba(0,0,0,.08);
+    padding:44px 44px 36px 44px;transform:translateX(105%);transition:transform .25s ease;
+    display:flex;flex-direction:column}
+  #panel.oppen{transform:translateX(0)}
+  #panel .topp{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  #panel h4{font-size:20px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ram)}
+  #panel .stang{font-size:18px;padding:8px 14px}
+  #panelinnehall{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
+  #panelinnehall p{font-size:20px;line-height:1.45;margin-bottom:9px;text-wrap:pretty}
+  /* "Om modellen" har samma fyra delar på varje sida: Frågan, Räkningen,
+     Ett exempel och Vad modellen förenklar */
+  #panelinnehall h5{font-size:15px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+    color:#8d8b84;margin:18px 0 5px}
+  #panelinnehall h5:first-child{margin-top:0}
+  #panelinnehall .nb{white-space:nowrap}   /* tal i grundpotensform bryts inte */
+  #panelinnehall > :last-child{margin-bottom:0}
+  /* formler i samma typsnitt som talen i figurerna */
+  #panelinnehall .m{font-family:"LMM","Latin Modern Math",serif;font-size:1.15em;line-height:1;white-space:nowrap}
+  #panelinnehall .formel{font-family:"LMM","Latin Modern Math",serif;font-size:24px;text-align:center;margin:4px 0 9px}
+  #panelinnehall .formel.rader{display:grid;grid-template-columns:auto auto;justify-content:center;
+    align-items:center;column-gap:.3em;row-gap:10px}
+  #panelinnehall .formel.rader > span:nth-child(odd){text-align:right}
+  #panelinnehall .formel.rader > span:nth-child(even){text-align:left}
+  .brak{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+    font-size:.92em;line-height:1.15;margin:0 .12em}
+  .brak > span:first-child{border-bottom:1.2px solid currentColor;padding:0 .25em .05em}
+  .brak > span:last-child{padding-top:.08em}
+  /* upphöjt och nedsänkt utan att raden växer, och rottecken med streck */
+  #panelinnehall sup, #panelinnehall sub{font-size:.68em;line-height:0;position:relative;vertical-align:baseline}
+  #panelinnehall sup{top:-.48em}
+  #panelinnehall sub{top:.24em}
+  .rot{display:inline-block;position:relative;line-height:1.1;margin-left:.62em;
+    padding:.1em .1em 0 .06em;border-top:1.1px solid currentColor}
+  .rot::before{content:"";position:absolute;left:-.62em;top:-1px;bottom:-.12em;width:.62em;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 100' preserveAspectRatio='none'%3E%3Cpath d='M2 62 L14 55 L32 98 L62 0.6' fill='none' stroke='%231d1d1b' stroke-width='1.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat;background-size:100% 100%}
+  #panelinnehall p.plats{color:#9b9a92;font-style:italic}
+
+  /* ---------- navigering ---------- */
+  .nav{position:absolute;right:64px;bottom:34px;display:flex;align-items:center;gap:14px;z-index:10}
+  .nav button{font-size:18px;padding:11px 18px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <aside id="rail"></aside>
+  <div id="deck">
+
+  <!-- ================= FRAMSIDA ================= -->
+  <section data-demo="framsida" data-meny="Översikt" data-titel="Energiprincipen">
+    <div class="framsida">
+      <h1>Energiprincipen</h1>
+      <div class="undertitel">Sex modeller att leka med</div>
+      <div class="titelstreck"></div>
+      <p>Energi kan inte skapas och inte försvinna, den kan bara byta form. I modellerna kan du släppa, dra och sätta fart på saker och se hur energin flyttar mellan lägesenergi, rörelseenergi och värme.</p>
+      <div class="kortrutor"></div>
+    </div>
+  </section>
+
+  <!-- ================= 1 STUDSBOLLEN ================= -->
+  <section data-demo="studs" data-meny="Studsbollen" data-titel="Studsbollen" data-kort="En boll som studsar och tappar energi i varje studs.">
+    <template class="info">
+      <h5>Frågan</h5>
+      <p>Hur fort slår bollen i golvet, och hur högt studsar den?</p>
+      <h5>Räkningen</h5>
+      <p>Vid golvet har all lägesenergi blivit rörelseenergi:</p>
+      <div class="formel"><span>𝑚𝑔ℎ = <span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span></span> ⇒ <span>𝑣 = <span class="rot">2𝑔ℎ</span></span></div>
+      <p>Massan tar ut sig själv. I studsen krymper farten till <span class="m">𝑒𝑣</span>, där <span class="m">𝑒</span> är bollens studstal. På väg upp blir rörelseenergin lägesenergi igen, tills den är slut:</p>
+      <div class="formel rader">
+        <span>𝑚𝑔ℎ<sub>efter</sub></span><span>= <span class="brak"><span>𝑚(𝑒𝑣)<sup>2</sup></span><span>2</span></span></span>
+        <span>ℎ<sub>efter</sub></span><span>= 𝑒<sup>2</sup> ⋅ <span class="brak"><span>𝑣<sup>2</sup></span><span>2𝑔</span></span> = 𝑒<sup>2</sup>ℎ</span>
+      </div>
+      <p>Bråket <span class="m"><span class="brak"><span>𝑣<sup>2</sup></span><span>2𝑔</span></span></span> är starthöjden <span class="m">ℎ</span>, enligt den första räkningen.</p>
+      <h5>Ett exempel</h5>
+      <p>En basketboll (<span class="m">𝑒 = 0.80</span>) släpps från 1.6 m:</p>
+      <div class="formel rader">
+        <span>𝑣</span><span>= <span class="rot">2 ⋅ 9.82 ⋅ 1.6</span> m/s ≈ 5.6 m/s</span>
+        <span>ℎ<sub>efter</sub></span><span>= 0.80<sup>2</sup> ⋅ 1.6 m ≈ 1.0 m</span>
+      </div>
+      <h5>Vad modellen förenklar</h5>
+      <p>Studsen tar ingen tid, och studstalet är detsamma vid alla farter. Luftmotståndet är överdrivet så att det syns.</p>
+    </template>
+    <svg class="fig" viewBox="0 0 1450 900" aria-label="Studsande boll och energistapel"></svg>
+    <div class="kontroller">
+      <div class="grupp">
+        <div class="namn">Boll</div>
+        <div class="val" data-val="boll"></div>
+      </div>
+      <div class="grupp">
+        <div class="namn">Luftmotstånd</div>
+        <div class="val" data-val="luft"></div>
+      </div>
+      <div class="grupp">
+        <div class="namn">Tempo</div>
+        <div class="val" data-val="tempo"></div>
+      </div>
+      <div class="korning">
+        <button class="huvud" data-knapp="huvud">Släpp bollen</button>
+        <button data-knapp="omstart">Börja om</button>
+      </div>
+      <div class="hjalp">Dra bollen uppåt eller nedåt och släpp den.</div>
+    </div>
+    <div class="beskrivning"></div>
+  </section>
+
+  <!-- ================= 2–6 PLATSHÅLLARE ================= -->
+  <!-- ================= 2 PENDELN MED SPIKEN ================= -->
+  <section data-demo="pendel" data-meny="Pendeln" data-titel="Pendeln med spiken" data-kort="En spik fångar snöret, men kulan vänder på samma höjd.">
+    <template class="info">
+      <h5>Frågan</h5>
+      <p>Spiken tvingar kulan in i en snävare båge. Hur kan den ändra vägen utan att ändra hur högt kulan når?</p>
+      <h5>Räkningen</h5>
+      <p>Snöret drar hela tiden vinkelrätt mot kulans rörelse, och en sådan kraft utför inget arbete. Varken snöret eller spiken kan alltså ge eller ta energi, och då gäller hela vägen</p>
+      <div class="formel">𝑚𝑔ℎ + <span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span> = konstant</div>
+      <p>Kulan vänder när rörelseenergin är slut, alltså när all energi är lägesenergi igen. Det sker på starthöjden, vilken väg kulan än tar dit.</p>
+      <h5>Ett exempel</h5>
+      <p>Kulan släpps 0.30 m över sitt lägsta läge, och längst ned är farten</p>
+      <div class="formel">𝑣 = <span class="rot">2 ⋅ 9.82 ⋅ 0.30</span> m/s ≈ 2.4 m/s</div>
+      <p>Med spiken 0.60 m ned blir bågens radie 0.40 m, men kulan vänder ändå 0.30 m över det lägsta läget.</p>
+      <h5>Vad modellen förenklar</h5>
+      <p>Kulan är en punkt, och snöret töjer sig inte. Spiken är så tunn att snöret byter båge på ett ögonblick, men i verkligheten tar varje sådant ryck lite energi.</p>
+    </template>
+    <svg class="fig" viewBox="0 0 1450 900" aria-label="Pendel med en spik som fångar snöret, och energistapel"></svg>
+    <div class="kontroller">
+      <div class="grupp">
+        <div class="namn">Spik</div>
+        <div class="val" data-val="spik"></div>
+      </div>
+      <div class="grupp">
+        <div class="namn">Luftmotstånd</div>
+        <div class="val" data-val="luft"></div>
+      </div>
+      <div class="grupp">
+        <div class="namn">Tempo</div>
+        <div class="val" data-val="tempo"></div>
+      </div>
+      <div class="korning">
+        <button class="huvud" data-knapp="huvud">Släpp kulan</button>
+        <button data-knapp="omstart">Börja om</button>
+      </div>
+      <div class="hjalp">Dra kulan åt sidan och släpp den. Spiken går att dra uppåt och nedåt.</div>
+    </div>
+    <div class="beskrivning"></div>
+  </section>
+  <!-- ================= 3 TVÅ BACKAR ================= -->
+  <section data-demo="backar" data-meny="Två backar" data-titel="Två backar" data-kort="Två pulkor från samma höjd, i en brant och en flack backe.">
+    <template class="info">
+      <h5>Frågan</h5>
+      <p>Med friktion ger den branta backen mer fart på vägen ned. Varför stannar ändå båda pulkorna på samma ställe när friktionen är stor?</p>
+      <h5>Räkningen</h5>
+      <p>Friktionskraften <span class="m">𝐹</span> utför ett arbete på pulkan när den glider sträckan <span class="m">𝑠</span> längs backen:</p>
+      <div class="formel">𝑊 = 𝐹 ⋅ 𝑠 = 𝜇𝑚𝑔 cos 𝛼 ⋅ 𝑠 = 𝜇𝑚𝑔 Δ𝑥</div>
+      <p>Här är <span class="m">𝑠 cos 𝛼</span> sträckan i sidled, <span class="m">Δ𝑥</span>, så lutningen tar ut sig själv. Friktionens arbete blir värme, och det beror bara på sträckan i sidled.</p>
+      <h5>Ett exempel</h5>
+      <p>Med största friktionen, <span class="m">𝜇 = 0.4</span>, stannar pulkan när friktionens arbete är lika stort som lägesenergin:</p>
+      <div class="formel rader">
+        <span>𝑚𝑔ℎ</span><span>= 𝜇𝑚𝑔 Δ𝑥</span>
+        <span>Δ𝑥</span><span>= <span class="brak"><span>ℎ</span><span>𝜇</span></span> = <span class="brak"><span>1 m</span><span>0.4</span></span> = 2.5 m</span>
+      </div>
+      <p>Det gäller båda pulkorna oavsett massa. Den streckade linjen visar var de stannar.</p>
+      <h5>Vad modellen förenklar</h5>
+      <p>Friktionen räknas som om backen vore rak överallt, men i bågen blir den egentligen lite större. Pulkorna är punkter, och luftmotstånd finns inte med.</p>
+    </template>
+    <svg class="fig" viewBox="0 0 1450 900" aria-label="Två pulkor i backar med samma höjd men olika lutning, och energistaplar för var och en"></svg>
+    <div class="kontroller">
+      <div class="grupp">
+        <div class="namn">Friktion</div>
+        <input type="range" class="glidare" min="0" max="1000" value="0" data-glid="friktion" aria-label="Friktion">
+        <div class="skala"><span>ingen</span><span>mycket</span></div>
+      </div>
+      <div class="grupp">
+        <div class="namn">Tempo</div>
+        <div class="val" data-val="tempo"></div>
+      </div>
+      <div class="korning">
+        <button class="huvud" data-knapp="huvud">Släpp pulkorna</button>
+        <button data-knapp="omstart">Börja om</button>
+      </div>
+      <div class="hjalp">Dra i backarnas fot för att göra dem brantare eller flackare.</div>
+    </div>
+    <div class="beskrivning"></div>
+  </section>
+
+  <!-- ================= 4 VIKTEN SOM DRAR VAGNEN ================= -->
+  <section data-demo="vagn" data-meny="Vagnen" data-titel="Vikten som drar vagnen" data-kort="En fallande vikt sätter fart på både sig själv och en vagn.">
+    <template class="info">
+      <h5>Frågan</h5>
+      <p>Hur stor del av viktens lägesenergi hamnar i vagnen?</p>
+      <h5>Räkningen</h5>
+      <p>Snöret ger vikten (<span class="m">𝑚</span>) och vagnen (<span class="m">𝑀</span>) samma fart <span class="m">𝑣</span>. Utan friktion blir viktens lägesenergi rörelseenergi hos båda:</p>
+      <div class="formel">𝑚𝑔ℎ = <span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span> + <span class="brak"><span>𝑀𝑣<sup>2</sup></span><span>2</span></span></div>
+      <p>Vagnens andel är dess rörelseenergi delad med all rörelseenergi. Bråket kan förkortas med <span class="m"><span class="brak"><span>𝑣<sup>2</sup></span><span>2</span></span></span>:</p>
+      <div class="formel">andel = <span class="brak"><span><span class="brak"><span>𝑀𝑣<sup>2</sup></span><span>2</span></span></span><span><span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span> + <span class="brak"><span>𝑀𝑣<sup>2</sup></span><span>2</span></span></span></span> = <span class="brak"><span>𝑀</span><span>𝑚 + 𝑀</span></span></div>
+      <h5>Ett exempel</h5>
+      <p>Vikten (0.2 kg) faller 1.0 m och drar vagnen på 1 kg:</p>
+      <div class="formel rader">
+        <span>𝑚𝑔ℎ</span><span>= 0.2 ⋅ 9.82 ⋅ 1.0 J ≈ 1.96 J</span>
+        <span>andel</span><span>= <span class="brak"><span>1</span><span>0.2 + 1</span></span> = <span class="brak"><span>1</span><span>1.2</span></span> ≈ 0.83</span>
+        <span>vagnens energi</span><span>≈ 0.83 ⋅ 1.96 J ≈ 1.6 J</span>
+      </div>
+      <p>Vikten får resten, 0.3 J, som blir värme i mattan.</p>
+      <h5>Vad modellen förenklar</h5>
+      <p>Snöret och trissan väger ingenting och har ingen friktion.</p>
+    </template>
+    <svg class="fig" viewBox="0 0 1450 900" aria-label="En vikt som hänger över en trissa och drar en vagn över ett bord, och energistaplar"></svg>
+    <div class="kontroller">
+      <div class="grupp">
+        <div class="namn">Vagn</div>
+        <div class="val" data-val="vagn"></div>
+      </div>
+      <div class="grupp">
+        <div class="namn">Friktion</div>
+        <input type="range" class="glidare" min="0" max="1000" value="0" data-glid="friktion" aria-label="Friktion">
+        <div class="skala"><span>ingen</span><span>mycket</span></div>
+      </div>
+      <div class="grupp">
+        <div class="namn">Tempo</div>
+        <div class="val" data-val="tempo"></div>
+      </div>
+      <div class="korning">
+        <button class="huvud" data-knapp="huvud">Släpp vikten</button>
+        <button data-knapp="omstart">Börja om</button>
+      </div>
+      <div class="hjalp">Dra vikten uppåt eller nedåt och släpp den.</div>
+    </div>
+    <div class="beskrivning"></div>
+  </section>
+
+  <!-- ================= 5 PLANETEN ================= -->
+  <section data-demo="planet" data-meny="Planeten" data-titel="Planeten" data-kort="En planet i en elliptisk bana runt solen.">
+    <template class="info">
+      <h5>Frågan</h5>
+      <p>Varför går planeten fortast när den är närmast solen?</p>
+      <h5>Räkningen</h5>
+      <p>Solens dragningskraft fungerar som tyngdkraften vid marken. På väg in mot solen utför den ett positivt arbete och planeten får fart, och på väg ut bromsas den. Summan av lägesenergi och rörelseenergi är konstant:</p>
+      <div class="formel">𝐸<sub>p</sub> + <span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span> = konstant</div>
+      <p>Kraften blir svagare längre ut, så lägesenergin är inte <span class="m">𝑚𝑔ℎ</span>. Den ökar utåt, men allt långsammare. Var nollan ligger är ett val, eftersom det bara är ändringen som byter form.</p>
+      <h5>Ett exempel</h5>
+      <p>Jorden går 30.3 km/s när den är närmast solen i januari och 29.3 km/s när den är längst bort i juli. För varje kilogram av jorden skiljer rörelseenergin</p>
+      <div class="formel"><span class="brak"><span>30 300<sup>2</sup> − 29 300<sup>2</sup></span><span>2</span></span> J ≈ 3.0 ⋅ 10<sup>7</sup> J</div>
+      <p>Lika mycket lägesenergi vinner varje kilogram på vägen ut.</p>
+      <h5>Vad modellen förenklar</h5>
+      <p>Solen står still, och planeten påverkas bara av solen. Avstånd och tider är inte i skala, och ett varv tar några sekunder.</p>
+    </template>
+    <svg class="fig" viewBox="0 0 1450 900" aria-label="En planet i bana runt solen, med fartpil och energistaplar"></svg>
+    <div class="kontroller">
+      <div class="grupp">
+        <div class="namn">Startfart</div>
+        <div class="val" data-val="fart"></div>
+      </div>
+      <div class="grupp">
+        <div class="namnrad"><div class="namn">Tid</div><div class="val liten" data-val="tempo"></div></div>
+        <input type="range" class="glidare" min="0" max="1000" value="0" data-glid="tid" aria-label="Tid">
+      </div>
+      <div class="korning">
+        <button class="huvud" data-knapp="huvud">Släpp planeten</button>
+        <button data-knapp="omstart">Börja om</button>
+      </div>
+      <div class="hjalp">Dra i pilens spets för egen fart och riktning. Med Tid kan du stanna var som helst i banan.</div>
+    </div>
+    <div class="beskrivning"></div>
+  </section>
+
+  <!-- ================= 6 KÄRNAN SOM DELAS ================= -->
+  <section data-demo="karna" data-meny="Kärnan" data-titel="Kärnan som delas" data-kort="En tung atomkärna delas, och kärnenergi blir rörelse och värme.">
+    <template class="info">
+      <h5>Frågan</h5>
+      <p>Var kommer energin ifrån när kärnan delas, och hur mycket är det?</p>
+      <h5>Räkningen</h5>
+      <p>Bitarna efter delningen väger tillsammans lite mindre än urankärnan och neutronen före. Massan som saknas, <span class="m">Δ𝑚</span>, har blivit energi:</p>
+      <div class="formel">𝐸 = Δ𝑚 ⋅ 𝑐<sup>2</sup></div>
+      <p>Nästan all energin blir rörelseenergi hos de två nya kärnorna, som stöter bort varandra eftersom båda är positivt laddade. När de bromsas av atomerna runt omkring blir rörelseenergin värme.</p>
+      <h5>Ett exempel</h5>
+      <p>Vid en delning av uran-235 försvinner ungefär <span class="nb">3.5 ⋅ 10<sup>−28</sup> kg</span>, knappt en tusendel av urankärnans massa:</p>
+      <div class="formel">𝐸 ≈ 3.5 ⋅ 10<sup>−28</sup> ⋅ (3.0 ⋅ 10<sup>8</sup>)<sup>2</sup> J ≈ 3 ⋅ 10<sup>−11</sup> J</div>
+      <p>Det är lite för en kärna, men ett gram uran-235 innehåller <span class="nb">2.6 ⋅ 10<sup>21</sup></span> kärnor. Tillsammans ger de ungefär <span class="nb">8 ⋅ 10<sup>10</sup> J</span>, lika mycket som när man eldar tre ton kol.</p>
+      <h5>Vad modellen förenklar</h5>
+      <p>Svängningen är långsam och tydlig för att synas, men en verklig delning går ofattbart fort. Bitarna är inte alltid barium och krypton, och oftast kommer två eller tre neutroner ut.</p>
+    </template>
+    <svg class="fig" viewBox="0 0 1450 900" aria-label="En urankärna som träffas av en neutron, svänger och delas i två kärnor, och energistaplar"></svg>
+    <div class="kontroller">
+      <div class="grupp">
+        <div class="namn">Kärna</div>
+        <div class="val" data-val="karna"></div>
+      </div>
+      <div class="grupp">
+        <div class="namn">Neutron</div>
+        <div class="val" data-val="neutron"></div>
+      </div>
+      <div class="grupp">
+        <div class="namnrad"><div class="namn">Tid</div><div class="val liten" data-val="tempo"></div></div>
+        <input type="range" class="glidare" min="0" max="1000" value="0" data-glid="tid" aria-label="Tid">
+      </div>
+      <div class="korning">
+        <button class="huvud" data-knapp="huvud">Skjut in neutronen</button>
+        <button data-knapp="omstart">Börja om</button>
+      </div>
+      <div class="hjalp">Dra neutronen dit den ska starta. Med Tid kan du stanna var som helst i förloppet.</div>
+    </div>
+    <div class="beskrivning"></div>
+  </section>
+
+  <!-- ================= 7 SAMMANFATTNING ================= -->
+  <section data-demo="kedja" data-meny="Sammanfattning" data-etikett="Sammanfattning" data-titel="Varifrån kom energin?">
+    <div class="kedja"></div>
+    <div class="kedjetext"><h4></h4><p></p></div>
+    <div class="kedjeknappar">
+      <button data-knapp="bakat">◀ Varifrån kom energin?</button>
+      <button data-knapp="framat">Vart tar den vägen? ▶</button>
+    </div>
+    <div class="kedjeslut"><p>Energin har bytt form många gånger på vägen, från kärnenergi i solen till värme när vikten och vagnen bromsas in. Men den har aldrig skapats och aldrig försvunnit. Det är energiprincipen, och den gäller överallt: i atomkärnor, i studsbollar och i planeternas banor.</p></div>
+  </section>
+
+    <div id="panel" aria-hidden="true">
+      <div class="topp"><h4 id="paneltitel"></h4><button class="stang" id="stang">Stäng ✕</button></div>
+      <div id="panelinnehall"></div>
+    </div>
+  </div><!-- /deck -->
+
+  <nav class="nav">
+    <button id="prev">◀ Föregående</button>
+    <button id="next">Nästa ▶</button>
+  </nav>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var DEMO = {};
+
+  function el(namn, attr, foralder){
+    var e = document.createElementNS(NS, namn);
+    for (var k in attr) e.setAttribute(k, attr[k]);
+    if (foralder) foralder.appendChild(e);
+    return e;
+  }
+  function text(str, attr, foralder){ var t = el("text", attr, foralder); t.textContent = str; return t; }
+  function tom(g){ while (g.firstChild) g.removeChild(g.firstChild); }
+
+  /* Valknappar: en rad knappar där en är vald. */
+  function valrad(div, alternativ, start, vidVal){
+    var knappar = alternativ.map(function(a, i){
+      var b = document.createElement("button");
+      b.textContent = a.namn;
+      b.addEventListener("click", function(){ satt(i); vidVal(alternativ[i], i); });
+      div.appendChild(b);
+      return b;
+    });
+    function satt(i){ knappar.forEach(function(b, k){ b.classList.toggle("vald", k === i); }); }   // -1 avmarkerar alla
+    satt(start);
+    return satt;
+  }
+
+  /* Energistaplar, tre stycken bredvid varandra som alla står på golvet:
+     lägesenergi, rörelseenergi och värme. Allt i "energihöjd" (meter):
+     lägesenergin är h, rörelseenergin v^2/2g, och skala är bildpunkter per meter.
+     Ett mörkt streck tvärs över läges- och rörelsestapeln visar den mekaniska
+     energin, alltså summan av de två; båda staplarnas tunna ram når upp dit, så
+     det som saknas i den ena står i den andra. Den streckade linjen över alla tre
+     är energin från början. När den mekaniska energin sjunker växer värmen lika
+     mycket. Bredd W per stapel, totalt 3W + 12 + 34 = 226 bildpunkter. */
+  function Stapel(g, x, W, golv, skala, hmax, val){
+    val = val || {rubrik:true, forklaring:true};
+    var stat = el("g", {}, g), dyn = el("g", {}, g);
+    var xL = x, xR = x + W + 12, xV = x + 2*W + 46, slut = xV + W;
+    // Med val.arbete står en stapel för arbetet till vänster om de tre: den
+    // energi som har tillförts utifrån. Den är lika hög som summan av de tre.
+    var xA = x - W - 20, start = val.arbete ? xA : x;
+    if (val.arbete) text("Arbete", {x:xA+W/2, y:golv+27, "font-size":W < 60 ? 16 : 18, "text-anchor":"middle", class:"h"}, stat);
+    if (val.rubrik) text("Energi", {x:(start+slut)/2, y:golv-hmax*skala-16, "font-size":21, "font-weight":700, "text-anchor":"middle", class:"h"}, stat);
+    var namn3 = val.etiketter || ["Läge", "Rörelse", "Värme"];
+    [[namn3[0], xL], [namn3[1], xR], [namn3[2], xV]].forEach(function(f){
+      text(f[0], {x:f[1]+W/2, y:golv+27, "font-size":val.etikettStorlek || (W < 60 ? 16 : 18), "text-anchor":"middle", class:"h"}, stat);
+    });
+    var ly = golv + 52, lx = x + 18;
+    if (val.forklaring){
+      el("line", {x1:lx, y1:ly-6, x2:lx+30, y2:ly-6, stroke:"var(--mekmark)", "stroke-width":1.8}, stat);
+      text(val.forklaringText || "Mekanisk energi", {x:lx+40, y:ly, "font-size":17, fill:"#4a4a46", class:"h"}, stat);
+    }
+
+    return function rita(lage, rorelse, total, delar){
+      tom(dyn);
+      // Allt som går över hmax klipps vid hmax och får ett brottmärke, så att
+      // staplarna aldrig växer ut ur scenen.
+      var klippt = [];
+      function k(vv, namn){ if (vv > hmax){ klippt.push(namn); return hmax; } return vv; }
+      var varme0 = Math.max(0, total - lage - rorelse);
+      lage = k(lage, "L"); rorelse = k(rorelse, "R"); var varmeK = k(varme0, "V"); total = k(total, "T");
+      var mek = Math.min(hmax, lage + rorelse), varme = varmeK;
+      var yM = golv - mek*skala, yT = golv - total*skala;
+      // energin från början, tvärs över alla tre
+      el("line", {x1:start-8, y1:yT, x2:slut+8, y2:yT, stroke:"#b8b5ac", "stroke-width":1.3, "stroke-dasharray":"6 6"}, dyn);
+      if (val.arbete){
+        el("rect", {x:xA, y:yT, width:W, height:total*skala, fill:"var(--arbete)"}, dyn);
+        el("rect", {x:xA, y:yT, width:W, height:total*skala, fill:"none", stroke:"var(--stapellinje)", "stroke-width":1.1}, dyn);
+      }
+      // fyllningarna
+      el("rect", {x:xL, y:golv-lage*skala, width:W, height:lage*skala, fill:"var(--lage)"}, dyn);
+      if (delar){
+        // rörelsestapeln delad, nedifrån och upp; namnet inuti när det får plats
+        var yy = golv;
+        delar.forEach(function(dl){
+          var hh = Math.min(dl.v, hmax)*skala; if (yy - hh < golv - rorelse*skala) hh = yy - (golv - rorelse*skala);
+          el("rect", {x:xR, y:yy-hh, width:W, height:hh, fill:dl.fill}, dyn);
+          if (hh > 24) text(dl.namn, {x:xR+W/2, y:yy-hh/2+5, "font-size":14, "text-anchor":"middle", fill:"#4a4a46", class:"h"}, dyn);
+          yy -= hh;
+        });
+        if (delar.length > 1 && rorelse > 0) el("line", {x1:xR, y1:golv-Math.min(delar[0].v,hmax)*skala, x2:xR+W, y2:golv-Math.min(delar[0].v,hmax)*skala, stroke:"var(--papper)", "stroke-width":1.5}, dyn);
+      } else el("rect", {x:xR, y:golv-rorelse*skala, width:W, height:rorelse*skala, fill:"var(--rorelse)"}, dyn);
+      el("rect", {x:xV, y:golv-varme*skala, width:W, height:varme*skala, fill:"var(--varme)"}, dyn);
+      // tunna ramar: läge och rörelse upp till den mekaniska energin, värme upp till totalen
+      var ram = {fill:"none", stroke:"var(--stapellinje)", "stroke-width":1.1};
+      el("rect", Object.assign({x:xL, y:yM, width:W, height:mek*skala}, ram), dyn);
+      el("rect", Object.assign({x:xR, y:yM, width:W, height:mek*skala}, ram), dyn);
+      el("rect", Object.assign({x:xV, y:yT, width:W, height:total*skala}, ram), dyn);
+      // den mekaniska energin
+      el("line", {x1:xL-8, y1:yM, x2:xR+W+8, y2:yM, stroke:"var(--mekmark)", "stroke-width":1.8}, dyn);
+      el("line", {x1:start-8, y1:golv, x2:slut+8, y2:golv, stroke:"var(--stapellinje)", "stroke-width":1.3}, dyn);
+      // brottmärken: två vita snedstreck nära toppen på de klippta staplarna
+      var yb = golv - hmax*skala + 16;
+      klippt.forEach(function(nm){
+        var xs = {L:[xL], R:[xR], V:[xV], T:val.arbete ? [xA] : []}[nm];
+        xs.forEach(function(xx){
+          [0, 7].forEach(function(o){
+            el("line", {x1:xx-3, y1:yb+o+6, x2:xx+W+3, y2:yb+o-6, stroke:"var(--papper)", "stroke-width":3}, dyn);
+          });
+        });
+      });
+    };
+  }
+
+  /* Uppspelning med tidsreglage: förloppet räknas ut i förväg som bilder
+     (FPS per sekund), och reglaget "Tid" går att dra fram och tillbaka.
+     visa(i) ritar bild i. text.start och text.igen är huvudknappens text
+     före första körningen och när förloppet är slut. */
+  function Spelare(sek, visa, text, forbered){
+    // forbered() räknar ut förloppet och ger {n, loopa}; den anropas först när
+    // det behövs, så att reglaget kan dras utan att förloppet först har startats.
+    var glid = sek.querySelector('[data-glid="tid"]'), FPS = 120;
+    var bHuvud = sek.querySelector('[data-knapp="huvud"]');
+    var N = 1, pos = 0, spelar = false, loopa = false, tempo = 1, raf = null, senast = 0, aktiv = false, laddad = false;
+    function slutT(){ return (N - 1)/FPS; }
+    function knapp(){
+      bHuvud.textContent = spelar ? "Paus" : (!laddad || pos === 0 ? text.start : (!loopa && pos >= slutT() ? text.igen : "Fortsätt"));
+    }
+    function ladda(){ if (laddad) return; var r = forbered(); N = Math.max(2, r.n); loopa = r.loopa; laddad = true; glid.max = N - 1; }
+    function visaNu(){ var i = Math.max(0, Math.min(N - 1, Math.round(pos*FPS))); glid.value = i; visa(i); knapp(); }
+    function stoppa(){ if (raf) cancelAnimationFrame(raf); raf = null; }
+    function loop(nu){
+      var dt = Math.min(0.05, (nu - senast)/1000); senast = nu;
+      pos += dt*tempo;
+      if (pos >= slutT()){ if (loopa) pos -= slutT(); else { pos = slutT(); spelar = false; } }
+      visaNu();
+      raf = spelar && aktiv ? requestAnimationFrame(loop) : null;
+    }
+    function spela(){
+      ladda();
+      if (!loopa && pos >= slutT()) pos = 0;
+      if (pos === 0) pos = 1e-9;
+      spelar = true; stoppa(); senast = performance.now(); raf = requestAnimationFrame(loop); knapp();
+    }
+    glid.addEventListener("input", function(){
+      var andel = +glid.value/(+glid.max || 1);
+      ladda();
+      spelar = false; stoppa(); pos = Math.round(andel*(N - 1))/FPS; visaNu();
+    });
+    return {
+      FPS:FPS,
+      tom:function(){ laddad = false; spelar = false; stoppa(); pos = 0; glid.max = 1000; glid.value = 0; knapp(); },
+      spela:spela,
+      paus:function(){ spelar = false; stoppa(); knapp(); },
+      spelar:function(){ return spelar; },
+      tempo:function(f){ tempo = f; },
+      aktiv:function(on){ aktiv = on; if (!on){ spelar = false; stoppa(); } knapp(); },
+      visaNu:visaNu, knapp:knapp
+    };
+  }
+
+  /* =====================================================================
+     SIDA 1  STUDSBOLLEN
+     ===================================================================== */
+  DEMO.studs = function(sek){
+    var svg = sek.querySelector("svg.fig");
+    var G = 9.82, HMAX = 2.0, HMIN = 0.15;
+    var GOLV = 600, S = 190, KOL = 450, R = 24;
+    var BOLLAR = [
+      {namn:"Perfekt boll", e:1.00, typ:"perfekt", en:"En perfekt boll"},
+      {namn:"Superboll",    e:0.90, typ:"super",   en:"En superboll"},
+      {namn:"Basketboll",   e:0.80, typ:"basket",  en:"En basketboll"},
+      {namn:"Tennisboll",   e:0.73, typ:"tennis",  en:"En tennisboll"},
+      {namn:"Lerklump",     e:0.00, typ:"lera",    en:"En lerklump"}
+    ];
+    var LUFT_K = G/144;  // gränshastighet 12 m/s
+    var TEMPO = [{namn:"Normalt", f:1}, {namn:"Långsamt", f:0.2}];
+
+    var boll = BOLLAR[0], k = 0, tempo = 1;
+    var hStart = 1.6, h = hStart, v = 0, E0 = hStart;
+    var lage = "haller", tickar = [], raf = null, senast = 0, aktiv = false;
+
+    /* ---------- statiskt: mätsticka, golv ---------- */
+    var stat = el("g", {}, svg);
+    var sx = 176, sw = 20;
+    el("rect", {x:sx, y:GOLV-HMAX*S, width:sw, height:HMAX*S, fill:"#f3efe4", stroke:"#8d8b84", "stroke-width":1.2}, stat);
+    for (var i = 0; i <= 20; i++){
+      var yy = GOLV - i*0.1*S, lang = i % 5 === 0;
+      el("line", {x1:sx, y1:yy, x2:sx+(lang ? 13 : 7), y2:yy, stroke:"#6b6b66", "stroke-width":lang ? 1.5 : 1}, stat);
+      if (lang) text((i/10).toFixed(i ? 1 : 0), {x:sx-12, y:yy+7, "font-size":22, "text-anchor":"end", class:"m"}, stat);
+    }
+    text("ℎ (m)", {x:sx+sw/2, y:GOLV-HMAX*S-16, "font-size":22, "text-anchor":"middle", class:"m"}, stat);
+
+    var mark = el("g", {stroke:"#9a978f", "stroke-width":1.1}, stat);
+    for (var x = sx+4; x < 630; x += 18) el("line", {x1:x, y1:GOLV+13, x2:x+13, y2:GOLV}, mark);
+    el("line", {x1:sx, y1:GOLV, x2:640, y2:GOLV, stroke:"#4a4a46", "stroke-width":1.8}, stat);
+
+    var scen = el("g", {}, svg);
+    var ritaStapel = Stapel(el("g", {}, svg), 700, 64, GOLV, S, HMAX);
+
+    // Greppytan: hela bollens kolumn, så att den går att ta även på pekskärm.
+    var grepp = el("rect", {x:KOL-90, y:GOLV-HMAX*S-30, width:180, height:HMAX*S+40, fill:"transparent", class:"grepp"}, svg);
+
+    /* ---------- bollen ---------- */
+    function ritaBoll(g, cx, botten, platt){
+      var rx = R*(platt ? 1.45 : 1), ry = R*(platt ? 0.5 : 1), cy = botten - ry;
+      var t = boll.typ;
+      if (t === "lera"){
+        var d = "", n = 14;
+        for (var j = 0; j <= n; j++){
+          var a = j/n*2*Math.PI, f = 1 + 0.06*Math.sin(3*a + 1) + 0.04*Math.cos(5*a);
+          d += (j ? " L " : "M ") + (cx + rx*f*Math.cos(a)).toFixed(1) + " " + (cy + ry*f*Math.sin(a)).toFixed(1);
+        }
+        el("path", {d:d + " Z", fill:"#8b6b4e", stroke:"#4d3a29", "stroke-width":1.6, "stroke-linejoin":"round"}, g);
+        return;
+      }
+      var fill = {perfekt:"#e8e6de", "super":"#5b4a8a", basket:"#d9782b", tennis:"#d4d94a"}[t];
+      el("circle", {cx:cx, cy:cy, r:R, fill:fill, stroke:"var(--linje)", "stroke-width":1.8}, g);
+      if (t === "basket"){
+        var s = {fill:"none", stroke:"#2b2b28", "stroke-width":1.5};
+        el("line", Object.assign({x1:cx-R, y1:cy, x2:cx+R, y2:cy}, s), g);
+        el("line", Object.assign({x1:cx, y1:cy-R, x2:cx, y2:cy+R}, s), g);
+        el("path", Object.assign({d:"M "+(cx-R*0.72)+" "+(cy-R*0.69)+" Q "+(cx-R*0.25)+" "+cy+" "+(cx-R*0.72)+" "+(cy+R*0.69)}, s), g);
+        el("path", Object.assign({d:"M "+(cx+R*0.72)+" "+(cy-R*0.69)+" Q "+(cx+R*0.25)+" "+cy+" "+(cx+R*0.72)+" "+(cy+R*0.69)}, s), g);
+      } else if (t === "tennis"){
+        var s2 = {fill:"none", stroke:"#fbfaf6", "stroke-width":2.2};
+        el("path", Object.assign({d:"M "+(cx-R*0.55)+" "+(cy-R*0.84)+" Q "+(cx+R*0.25)+" "+cy+" "+(cx-R*0.55)+" "+(cy+R*0.84)}, s2), g);
+        el("path", Object.assign({d:"M "+(cx+R*0.55)+" "+(cy-R*0.84)+" Q "+(cx-R*0.25)+" "+cy+" "+(cx+R*0.55)+" "+(cy+R*0.84)}, s2), g);
+      } else if (t === "super"){
+        el("circle", {cx:cx-R*0.35, cy:cy-R*0.38, r:R*0.22, fill:"#fff", opacity:0.55}, g);
+      }
+    }
+
+    /* ---------- ritning ---------- */
+    function rita(){
+      tom(scen);
+      // starthöjden, som också är hela energins nivå
+      var y0 = GOLV - E0*S;
+      el("line", {x1:KOL-80, y1:y0, x2:700, y2:y0, stroke:"#b8b5ac", "stroke-width":1.3, "stroke-dasharray":"6 6"}, scen);
+      // de högsta punkterna efter varje studs
+      tickar.forEach(function(th, i){
+        var op = 0.25 + 0.65*(i + 1)/tickar.length;
+        el("line", {x1:KOL-R-14, y1:GOLV-th*S, x2:KOL+R+14, y2:GOLV-th*S, stroke:"#8d8b84", "stroke-width":1.6, opacity:op.toFixed(2)}, scen);
+      });
+      ritaBoll(scen, KOL, GOLV - h*S, boll.typ === "lera" && lage === "vilar");
+      var ek = v*v/(2*G);
+      ritaStapel(h, ek, E0);
+    }
+
+    /* ---------- fysik ---------- */
+    function acc(vv){ return -G - k*vv*Math.abs(vv); }
+
+    function steg(dt){
+      while (dt > 1e-12 && lage === "gar"){
+        var v1 = v + acc(v)*dt/2, A = acc(v1);
+        var hn = h + v1*dt, vn = v + A*dt;
+        if (hn > 0){
+          if (v > 0 && vn <= 0) { tickar.push(Math.max(h, hn)); if (tickar.length > 10) tickar.shift(); }
+          h = hn; v = vn; return;
+        }
+        // träffar golvet inom steget: tiden till träffen ur ½Aτ² + vτ + h = 0
+        var tau = (-v - Math.sqrt(Math.max(0, v*v - 2*A*h)))/A;
+        tau = Math.min(Math.max(tau, 0), dt);
+        var vi = v + A*tau, vut = -boll.e*vi;
+        h = 0;
+        if (vut*vut/(2*G) < 0.002){ v = 0; lage = "vilar"; return; }
+        v = vut; dt -= tau;
+      }
+    }
+
+    /* ---------- texten under figuren ---------- */
+    var besk = sek.querySelector(".beskrivning");
+    function beskriv(){
+      var t;
+      if (boll.e >= 1){
+        t = "<b>En perfekt boll tappar ingen energi när den studsar</b> och kommer alltid tillbaka till starthöjden. "
+          + "Någon sådan boll finns inte i verkligheten.";
+      } else if (boll.e <= 0){
+        t = "<b>En lerklump tappar all sin mekaniska energi i första studsen.</b> "
+          + "Leran trycks ihop mot golvet och fjädrar inte tillbaka, så energin blir värme i leran och golvet, och lite blir ljud.";
+      } else {
+        var p = Math.round(100*(1 - boll.e*boll.e));
+        t = "<b>" + boll.en + " tappar ungefär " + p + " % av sin mekaniska energi i varje studs.</b> "
+          + "Det händer i det korta ögonblick då bollen trycks ihop mot golvet, och energin blir värme i bollen och golvet, och lite blir ljud. "
+          + "Varje studs tar en andel av det som finns kvar, så den mekaniska energin sjunker mindre och mindre för varje studs.";
+      }
+      if (k > 0) t += " Med luftmotstånd tappar " + (boll.typ === "lera" ? "klumpen" : "bollen") + " dessutom lite energi hela tiden medan den är i luften.";
+      besk.innerHTML = "<p>" + t + "</p>";
+    }
+
+    /* ---------- förlopp ---------- */
+    var bHuvud = sek.querySelector('[data-knapp="huvud"]');
+    var bOm = sek.querySelector('[data-knapp="omstart"]');
+
+    function knappar(){
+      bHuvud.textContent = {haller:"Släpp bollen", gar:"Paus", paus:"Fortsätt", vilar:"Släpp igen"}[lage];
+      bOm.disabled = lage === "haller";
+    }
+    function stoppa(){ if (raf) cancelAnimationFrame(raf); raf = null; }
+    function loop(nu){
+      var dt = Math.min(0.05, (nu - senast)/1000); senast = nu;
+      var n = Math.ceil(dt*tempo/0.001);
+      for (var j = 0; j < n && lage === "gar"; j++) steg(dt*tempo/n);
+      rita(); knappar();
+      raf = lage === "gar" && aktiv ? requestAnimationFrame(loop) : null;
+    }
+    function kor(){ lage = "gar"; knappar(); stoppa(); senast = performance.now(); raf = requestAnimationFrame(loop); }
+    function hall(){ stoppa(); h = hStart; v = 0; E0 = hStart; tickar = []; lage = "haller"; knappar(); rita(); }
+
+    bHuvud.addEventListener("click", function(){
+      if (lage === "haller") kor();
+      else if (lage === "gar"){ stoppa(); lage = "paus"; knappar(); }
+      else if (lage === "paus") kor();
+      else { hall(); kor(); }
+    });
+    bOm.addEventListener("click", hall);
+
+    valrad(sek.querySelector('[data-val="boll"]'), BOLLAR, 0, function(b){ boll = b; beskriv(); hall(); });
+    valrad(sek.querySelector('[data-val="luft"]'), [{namn:"Av", k:0}, {namn:"På", k:LUFT_K}], 0, function(a){ k = a.k; beskriv(); hall(); });
+    valrad(sek.querySelector('[data-val="tempo"]'), TEMPO, 0, function(a){ tempo = a.f; });
+
+    /* ---------- dra i bollen ---------- */
+    var drar = false;
+    function hojdFran(e){
+      var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      var q = p.matrixTransform(svg.getScreenCTM().inverse());
+      return Math.min(HMAX, Math.max(HMIN, (GOLV - q.y - R)/S));
+    }
+    grepp.addEventListener("pointerdown", function(e){
+      e.preventDefault(); stoppa(); drar = true;
+      grepp.setPointerCapture(e.pointerId); grepp.classList.add("drar");
+      hStart = hojdFran(e); hall();
+    });
+    grepp.addEventListener("pointermove", function(e){
+      if (!drar) return;
+      hStart = h = E0 = hojdFran(e); rita();
+    });
+    function slapp(){ if (!drar) return; drar = false; grepp.classList.remove("drar"); kor(); }
+    grepp.addEventListener("pointerup", slapp);
+    grepp.addEventListener("pointercancel", slapp);
+
+    beskriv();
+    hall();
+    return {
+      aktiv: function(on){
+        aktiv = on;
+        if (!on && lage === "gar"){ stoppa(); lage = "paus"; knappar(); }
+        rita();
+      },
+      tillstand: function(){ return {h:h, v:v, E0:E0, lage:lage, tickar:tickar.slice()}; }
+    };
+  };
+
+  /* =====================================================================
+     SIDA 2  PENDELN MED SPIKEN
+     ===================================================================== */
+  DEMO.pendel = function(sek){
+    var svg = sek.querySelector("svg.fig");
+    var G = 9.82, LM = 1.0;                  // snörets längd i meter
+    var PX = 376, PY = 210, SPX = 390;       // upphängning och skala (px per meter)
+    var BOTTEN = PY + LM*SPX;                // kulans mittpunkt i viloläget, y = 600
+    var R = 24, TMAX = 48*Math.PI/180;       // största utslag när man drar kulan
+    var HMAX = LM*(1 - Math.cos(TMAX));
+    var DMIN = 0.30, DMAX = 0.85, MARG = 0.03;
+    var LUFT_K = 0.05;
+    var TEMPO = [{namn:"Normalt", f:1}, {namn:"Långsamt", f:0.25}];
+
+    var spik = true, d = 0.55, k = 0, tempo = 1;
+    var th0 = -40*Math.PI/180;               // startvinkel, negativ = vänster
+    var fas = "lang", vinkel = th0, om = 0, sida = -1, E0 = 0;
+    var lage = "haller", tickar = [], raf = null, senast = 0, aktiv = false;
+
+    function r(){ return LM - d; }
+    function hojd(){ return (fas === "lang" ? LM : r())*(1 - Math.cos(vinkel)); }
+    function fart(){ return (fas === "lang" ? LM : r())*om; }
+    function kulpos(){
+      if (fas === "lang") return [PX + SPX*LM*Math.sin(vinkel), PY + SPX*LM*Math.cos(vinkel)];
+      return [PX + SPX*r()*Math.sin(vinkel), PY + SPX*(d + r()*Math.cos(vinkel))];
+    }
+    // största starthöjd: snöret får inte slakna på andra sidan spiken
+    function hTak(){ return spik ? Math.min(HMAX, r() - MARG) : HMAX; }
+
+    /* ---------- statiskt ---------- */
+    var stat = el("g", {}, svg);
+    var tak = el("g", {stroke:"#9a978f", "stroke-width":1.1}, stat);
+    for (var x = PX-110; x < PX+104; x += 18) el("line", {x1:x, y1:PY, x2:x+13, y2:PY-13}, tak);
+    el("line", {x1:PX-116, y1:PY, x2:PX+116, y2:PY, stroke:"#4a4a46", "stroke-width":1.6}, stat);
+    el("line", {x1:PX, y1:PY, x2:PX, y2:BOTTEN+R+10, stroke:"#c9c6ba", "stroke-width":1.2, "stroke-dasharray":"5 5"}, stat);
+
+    var scen = el("g", {}, svg);
+    var ritaStapel = Stapel(el("g", {}, svg), 700, 64, BOTTEN, 380/HMAX, HMAX);
+
+    // Greppytor: hela scenen för kulan, en cirkel för spiken ovanpå.
+    var grepp = el("rect", {x:62, y:PY+8, width:640, height:BOTTEN-PY+R+20, fill:"transparent", class:"grepp"}, svg);
+    var spikgrepp = el("circle", {cx:PX, cy:PY+d*SPX, r:30, fill:"transparent", class:"grepp", style:"cursor:ns-resize"}, svg);
+
+    /* ---------- ritning ---------- */
+    function bage(cx, cy, rad, a0, a1, attr){
+      var n = 40, dd = "";
+      for (var j = 0; j <= n; j++){
+        var a = a0 + (a1 - a0)*j/n;
+        dd += (j ? " L " : "M ") + (cx + rad*Math.sin(a)).toFixed(1) + " " + (cy + rad*Math.cos(a)).toFixed(1);
+      }
+      return el("path", Object.assign({d:dd, fill:"none"}, attr), scen);
+    }
+
+    function rita(){
+      tom(scen);
+      var ys = BOTTEN - E0*SPX;
+      // starthöjden, tvärs över hela scenen
+      // Stapeln har en egen skala här, så linjen slutar före den.
+      el("line", {x1:70, y1:ys, x2:672, y2:ys, stroke:"#b8b5ac", "stroke-width":1.3, "stroke-dasharray":"6 6"}, scen);
+
+      // banan kulan följer, svagt prickad: lång båge på startsidan, kort på andra
+      var pr = {stroke:"#c9c6ba", "stroke-width":2, "stroke-linecap":"round", "stroke-dasharray":"0.1 7"};
+      var aL = Math.acos(1 - E0/LM);
+      bage(PX, PY, LM*SPX, 0, sida*aL, pr);
+      if (spik){
+        var aK = Math.acos(Math.max(-1, 1 - E0/r()));
+        bage(PX, PY + d*SPX, r()*SPX, 0, -sida*aK, pr);
+      } else bage(PX, PY, LM*SPX, 0, -sida*aL, pr);
+
+      tickar.forEach(function(p, i){
+        var op = 0.25 + 0.65*(i + 1)/tickar.length;
+        el("line", {x1:p[0]-R-14, y1:p[1], x2:p[0]+R+14, y2:p[1], stroke:"#8d8b84", "stroke-width":1.6, opacity:op.toFixed(2)}, scen);
+      });
+
+      var kp = kulpos(), sy = PY + d*SPX;
+      if (fas === "kort"){
+        el("line", {x1:PX, y1:PY, x2:PX, y2:sy, stroke:"var(--linje)", "stroke-width":2.2}, scen);
+        el("line", {x1:PX, y1:sy, x2:kp[0], y2:kp[1], stroke:"var(--linje)", "stroke-width":2.2}, scen);
+      } else el("line", {x1:PX, y1:PY, x2:kp[0], y2:kp[1], stroke:"var(--linje)", "stroke-width":2.2}, scen);
+      el("circle", {cx:PX, cy:PY, r:4, fill:"var(--linje)"}, scen);
+
+      if (spik){
+        if (lage !== "gar"){   // små pilar som visar att spiken går att flytta
+          el("polygon", {points:(PX+22)+","+(sy-16)+" "+(PX+16)+","+(sy-7)+" "+(PX+28)+","+(sy-7), fill:"#a8a69c"}, scen);
+          el("polygon", {points:(PX+22)+","+(sy+16)+" "+(PX+16)+","+(sy+7)+" "+(PX+28)+","+(sy+7), fill:"#a8a69c"}, scen);
+        }
+        el("circle", {cx:PX, cy:sy, r:7, fill:"#4a4a46", stroke:"#1d1d1b", "stroke-width":1.2}, scen);
+      }
+      el("circle", {cx:kp[0], cy:kp[1], r:R, fill:"#e8e6de", stroke:"var(--linje)", "stroke-width":1.8}, scen);
+
+      var v = fart();
+      ritaStapel(hojd(), v*v/(2*G), E0);
+      spikgrepp.setAttribute("cy", sy);
+      spikgrepp.style.display = spik ? "" : "none";
+    }
+
+    /* ---------- fysik ---------- */
+    function alfa(a, w, rad){ return -(G/rad)*Math.sin(a) - k*rad*w*Math.abs(w); }
+
+    function steg(dt){
+      var rad = fas === "lang" ? LM : r();
+      var w1 = om + alfa(vinkel, om, rad)*dt/2, a1 = vinkel + om*dt/2;
+      var an = vinkel + w1*dt, wn = om + alfa(a1, w1, rad)*dt;
+      if (om*wn < 0){
+        var tmp = vinkel; vinkel = an; tickar.push(kulpos()); vinkel = tmp;
+        if (tickar.length > 12) tickar.shift();
+      }
+      vinkel = an; om = wn;
+      // Snöret ligger kvar på startsidans sida av spiken. Passerar kulan lodlinjen
+      // åt andra hållet fångas snöret, och när den kommer tillbaka släpper spiken.
+      if (spik && fas === "lang" && vinkel*sida < 0){
+        fas = "kort"; vinkel = vinkel*LM/r(); om = om*LM/r();
+      } else if (fas === "kort" && vinkel*sida > 0){
+        fas = "lang"; vinkel = vinkel*r()/LM; om = om*r()/LM;
+      }
+    }
+
+    /* ---------- texten under figuren ---------- */
+    var besk = sek.querySelector(".beskrivning");
+    function beskriv(){
+      var t;
+      if (spik){
+        t = "<b>Spiken fångar snöret när kulan passerar lodlinjen.</b> "
+          + "Kulan svänger då upp i en snävare båge, men den vänder ändå på samma höjd som den släpptes från. "
+          + "Spiken ändrar bara vägen och tar ingen energi. Den går inte att flytta så långt ned att kulan skulle nå över den, för då slaknar snöret.";
+      } else {
+        t = "<b>Utan spik svänger kulan i samma båge åt båda hållen</b> och vänder på samma höjd på båda sidor. "
+          + "Rörelseenergin är störst längst ned och noll där kulan vänder.";
+      }
+      if (k > 0) t += " Med luftmotstånd tappar kulan lite energi hela tiden, så den vänder lite lägre för varje sväng.";
+      besk.innerHTML = "<p>" + t + "</p>";
+    }
+
+    /* ---------- förlopp ---------- */
+    var bHuvud = sek.querySelector('[data-knapp="huvud"]');
+    var bOm = sek.querySelector('[data-knapp="omstart"]');
+    function knappar(){
+      bHuvud.textContent = {haller:"Släpp kulan", gar:"Paus", paus:"Fortsätt"}[lage];
+      bOm.disabled = lage === "haller";
+    }
+    function stoppa(){ if (raf) cancelAnimationFrame(raf); raf = null; }
+    function loop(nu){
+      var dt = Math.min(0.05, (nu - senast)/1000); senast = nu;
+      var n = Math.ceil(dt*tempo/0.0005);
+      for (var j = 0; j < n; j++) steg(dt*tempo/n);
+      rita();
+      raf = lage === "gar" && aktiv ? requestAnimationFrame(loop) : null;
+    }
+    function kor(){ sida = th0 < 0 ? -1 : 1; lage = "gar"; knappar(); stoppa(); senast = performance.now(); raf = requestAnimationFrame(loop); }
+    function hall(){
+      stoppa();
+      var tak = hTak();
+      if (LM*(1 - Math.cos(th0)) > tak) th0 = (th0 < 0 ? -1 : 1)*Math.acos(1 - tak/LM);
+      fas = "lang"; vinkel = th0; om = 0; sida = th0 < 0 ? -1 : 1;
+      E0 = LM*(1 - Math.cos(th0)); tickar = []; lage = "haller"; knappar(); rita();
+    }
+
+    bHuvud.addEventListener("click", function(){
+      if (lage === "haller" || lage === "paus") kor();
+      else { stoppa(); lage = "paus"; knappar(); }
+    });
+    bOm.addEventListener("click", hall);
+    valrad(sek.querySelector('[data-val="spik"]'), [{namn:"Med", s:true}, {namn:"Utan", s:false}], 0, function(a){ spik = a.s; beskriv(); hall(); });
+    valrad(sek.querySelector('[data-val="luft"]'), [{namn:"Av", k:0}, {namn:"På", k:LUFT_K}], 0, function(a){ k = a.k; beskriv(); hall(); });
+    valrad(sek.querySelector('[data-val="tempo"]'), TEMPO, 0, function(a){ tempo = a.f; });
+
+    /* ---------- dra i kulan och i spiken ---------- */
+    function punkt(e){
+      var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      return p.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    var drar = null;
+    function vinkelFran(e){
+      var q = punkt(e), a = Math.atan2(q.x - PX, q.y - PY);
+      var amax = Math.acos(1 - hTak()/LM);
+      a = Math.max(-amax, Math.min(amax, a));
+      if (Math.abs(a) < 0.03) a = (a < 0 ? -1 : 1)*0.03;   // aldrig exakt i lodlinjen
+      return a;
+    }
+    function djupFran(e){
+      var q = punkt(e), dd = (q.y - PY)/SPX;
+      var dmax = Math.min(DMAX, LM - E0 - MARG);
+      return Math.max(DMIN, Math.min(dmax, dd));
+    }
+    function borja(e, vad, elem){
+      e.preventDefault(); e.stopPropagation(); stoppa(); drar = vad;
+      elem.setPointerCapture(e.pointerId); elem.classList.add("drar");
+      if (vad === "kula") th0 = vinkelFran(e); else d = djupFran(e);
+      hall();
+    }
+    function flytta(e){
+      if (!drar) return;
+      if (drar === "kula") th0 = vinkelFran(e); else d = djupFran(e);
+      hall();
+    }
+    function slapp(e){
+      if (!drar) return;
+      var var_ = drar; drar = null;
+      grepp.classList.remove("drar"); spikgrepp.classList.remove("drar");
+      if (var_ === "kula") kor();
+    }
+    grepp.addEventListener("pointerdown", function(e){ borja(e, "kula", grepp); });
+    spikgrepp.addEventListener("pointerdown", function(e){ borja(e, "spik", spikgrepp); });
+    [grepp, spikgrepp].forEach(function(g){
+      g.addEventListener("pointermove", flytta);
+      g.addEventListener("pointerup", slapp);
+      g.addEventListener("pointercancel", slapp);
+    });
+
+    beskriv();
+    hall();
+    return {
+      aktiv: function(on){
+        aktiv = on;
+        if (!on && lage === "gar"){ stoppa(); lage = "paus"; knappar(); }
+        rita();
+      },
+      tillstand: function(){ var v = fart(); return {fas:fas, vinkel:vinkel, om:om, E0:E0, h:hojd(), ek:v*v/(2*G), d:d, lage:lage, tickar:tickar.slice()}; }
+    };
+  };
+
+  /* =====================================================================
+     SIDA 3  TVÅ BACKAR
+     ===================================================================== */
+  DEMO.backar = function(sek){
+    var svg = sek.querySelector("svg.fig");
+    var G = 9.82, H = 1.0;                    // starthöjd i meter
+    var X0 = 100, SC = 140;                   // backens övre kant i x, bildpunkter per meter
+    var GOLV = [370, 600];                    // golvet för övre och undre backen
+    // Banorna är formade som en skateramp: rak backe med en mjuk övergång i
+    // botten (radie RHO), plan mark och en quarterpipe (radie RQ) som slutar
+    // nästan lodrät på höjden TOPP.
+    var XQ = 3.0, RQ = 1.15, TOPP = 1.12, E = 0.08, RHO = 0.7;
+    var RMIN = 0.3, RMAX = 2.4;
+    // Glidaren går kvadratiskt, så att de små friktionerna får större del av vägen.
+    var MUMAX = 0.4;
+    function muFranGlid(v){ var u = v/1000; return MUMAX*u*u; }
+    var TEMPO = [{namn:"Normalt", f:1}, {namn:"Långsamt", f:0.25}];
+
+    var mu = 0, tempo = 1, lage = "haller", raf = null, senast = 0, aktiv = false;
+    var spar = [mkSpar(0.5, 0), mkSpar(2.0, 1)];
+
+    /* ---------- banan: rak backe, rundad botten, plan mark, kort uppförsbacke ---------- */
+    function rundat(hornen, rho){
+      // hörnen [x, h] rundas med radien rho; ut kommer en tät punktlista
+      var ut = [hornen[0]];
+      for (var i = 1; i < hornen.length - 1; i++){
+        var A = hornen[i-1], B = hornen[i], C = hornen[i+1];
+        var u1 = norm([A[0]-B[0], A[1]-B[1]]), u2 = norm([C[0]-B[0], C[1]-B[1]]);
+        var fi = Math.acos(Math.max(-1, Math.min(1, u1[0]*u2[0] + u1[1]*u2[1])))/2;
+        var t = rho/Math.tan(fi), bis = norm([u1[0]+u2[0], u1[1]+u2[1]]);
+        var T1 = [B[0]+u1[0]*t, B[1]+u1[1]*t], T2 = [B[0]+u2[0]*t, B[1]+u2[1]*t];
+        var M = [B[0]+bis[0]*rho/Math.sin(fi), B[1]+bis[1]*rho/Math.sin(fi)];
+        var a1 = Math.atan2(T1[1]-M[1], T1[0]-M[0]), a2 = Math.atan2(T2[1]-M[1], T2[0]-M[0]);
+        var da = a2 - a1; if (da > Math.PI) da -= 2*Math.PI; if (da < -Math.PI) da += 2*Math.PI;
+        linje(ut, T1);
+        var n = Math.max(20, Math.ceil(Math.abs(da)*rho/0.005));
+        for (var j = 1; j <= n; j++){ var a = a1 + da*j/n; ut.push([M[0]+rho*Math.cos(a), M[1]+rho*Math.sin(a)]); }
+      }
+      linje(ut, hornen[hornen.length-1]);
+      return ut;
+    }
+    function norm(v){ var l = Math.hypot(v[0], v[1]); return [v[0]/l, v[1]/l]; }
+    function linje(ut, P){   // fyll på med punkter var 5 mm fram till P
+      var A = ut[ut.length-1], n = Math.max(1, Math.ceil(Math.hypot(P[0]-A[0], P[1]-A[1])/0.005));
+      for (var j = 1; j <= n; j++) ut.push([A[0]+(P[0]-A[0])*j/n, A[1]+(P[1]-A[1])*j/n]);
+    }
+    function bygg(sp){
+      var p = rundat([[-E*sp.run, (1+E)*H], [sp.run, 0], [XQ, 0]], RHO);
+      var aMax = Math.acos(1 - TOPP*H/RQ), nq = Math.ceil(aMax*RQ/0.005);
+      for (var j = 1; j <= nq; j++){ var a = aMax*j/nq; p.push([XQ + RQ*Math.sin(a), RQ*(1 - Math.cos(a))]); }
+      var s = [0];
+      for (var i = 1; i < p.length; i++) s.push(s[i-1] + Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]));
+      sp.p = p; sp.s = s; sp.slut = s[s.length-1];
+      sp.s0 = E*Math.hypot(sp.run, H);
+    }
+    // Där övergången i botten möter marken. Där sitter handtaget man drar i.
+    function fotX(run){ var alfa = Math.atan(H/run); return run + RHO*Math.tan(alfa/2); }
+    function mkSpar(run, i){ var sp = {run:run, i:i}; bygg(sp); return sp; }
+    function punkt(sp, s){
+      // läge, höjd och lutning (dx/ds, dh/ds) vid båglängden s
+      var S = sp.s, lo = 0, hi = S.length - 1;
+      s = Math.max(0, Math.min(sp.slut, s));
+      while (hi - lo > 1){ var m = (lo + hi) >> 1; if (S[m] <= s) lo = m; else hi = m; }
+      var A = sp.p[lo], B = sp.p[hi], ds = S[hi] - S[lo], f = ds > 0 ? (s - S[lo])/ds : 0;
+      return {x:A[0] + (B[0]-A[0])*f, h:A[1] + (B[1]-A[1])*f, cx:(B[0]-A[0])/ds, sy:(B[1]-A[1])/ds};
+    }
+
+    /* ---------- statiskt och grupper ---------- */
+    var mark = el("g", {}, svg), scen = el("g", {}, svg);
+    GOLV.forEach(function(gy){
+      var m = el("g", {stroke:"#9a978f", "stroke-width":1.1}, mark);
+      for (var x = X0-30; x < X0 + SC*4.1; x += 18) el("line", {x1:x, y1:gy+13, x2:x+13, y2:gy}, m);
+    });
+    var stapelRita = [
+      Stapel(el("g", {}, svg), 720, 48, GOLV[0], SC, H, {rubrik:true, forklaring:false}),
+      Stapel(el("g", {}, svg), 720, 48, GOLV[1], SC, H, {rubrik:false, forklaring:true})
+    ];
+    var fotgrepp = spar.map(function(sp){
+      return el("circle", {r:28, fill:"transparent", class:"grepp", style:"cursor:ew-resize"}, svg);
+    });
+
+    function px(sp, x){ return X0 + x*SC; }
+    function py(sp, h){ return GOLV[sp.i] - h*SC; }
+
+    function ritaPulka(g, x, y, vinkel){
+      var t = el("g", {transform:"translate("+x.toFixed(1)+" "+y.toFixed(1)+") rotate("+(-vinkel*180/Math.PI).toFixed(2)+")"}, g);
+      el("path", {d:"M -20 -3 L 14 -3 Q 24 -3 24 -13 L 21 -13 Q 21 -6 14 -6 L -20 -6 Z", fill:"#4a4a46"}, t);
+      el("path", {d:"M -19 -6 L -19 -17 Q -19 -20 -16 -20 L 12 -20 Q 15 -20 15 -17 L 15 -6 Z", fill:"#e8e6de", stroke:"var(--linje)", "stroke-width":1.6, "stroke-linejoin":"round"}, t);
+    }
+
+    function rita(){
+      tom(scen);
+      spar.forEach(function(sp){
+        var gy = GOLV[sp.i];
+        // marken under banan
+        var d = "M " + px(sp, sp.p[0][0]).toFixed(1) + " " + gy;
+        sp.p.forEach(function(q){ d += " L " + px(sp, q[0]).toFixed(1) + " " + py(sp, q[1]).toFixed(1); });
+        var xe = px(sp, sp.p[sp.p.length-1][0]);
+        el("path", {d:d + " L " + xe.toFixed(1) + " " + gy + " Z", fill:"#efeadf"}, scen);
+        var ld = "";
+        sp.p.forEach(function(q, k){ ld += (k ? " L " : "M ") + px(sp, q[0]).toFixed(1) + " " + py(sp, q[1]).toFixed(1); });
+        el("path", {d:ld, fill:"none", stroke:"#4a4a46", "stroke-width":1.8, "stroke-linejoin":"round"}, scen);
+        el("line", {x1:X0-34, y1:gy, x2:px(sp, sp.p[0][0]), y2:gy, stroke:"#4a4a46", "stroke-width":1.8}, scen);
+        // starthöjden
+        el("line", {x1:X0-34, y1:py(sp, H), x2:716, y2:py(sp, H), stroke:"#b8b5ac", "stroke-width":1.3, "stroke-dasharray":"6 6"}, scen);
+
+        // backens fot går att dra i sidled
+        var fx = px(sp, fotX(sp.run));
+        if (lage === "haller"){
+          el("polygon", {points:(fx-12)+","+(gy+24)+" "+(fx-4)+","+(gy+19)+" "+(fx-4)+","+(gy+29), fill:"#a8a69c"}, scen);
+          el("polygon", {points:(fx+12)+","+(gy+24)+" "+(fx+4)+","+(gy+19)+" "+(fx+4)+","+(gy+29), fill:"#a8a69c"}, scen);
+        }
+        el("circle", {cx:fx, cy:gy, r:5.5, fill:"var(--papper)", stroke:"#4a4a46", "stroke-width":1.6}, scen);
+        fotgrepp[sp.i].setAttribute("cx", fx); fotgrepp[sp.i].setAttribute("cy", gy);
+        fotgrepp[sp.i].style.display = lage === "haller" ? "" : "none";
+      });
+
+      // var pulkorna stannade: en lodrät linje genom båda backarna
+      spar.forEach(function(sp){
+        if (!sp.stannat || !sp.rortSig) return;
+        var x = px(sp, punkt(sp, sp.lage).x);
+        el("line", {x1:x, y1:GOLV[0]-SC*H-4, x2:x, y2:GOLV[1]+8, stroke:"#8d8b84", "stroke-width":1.3, "stroke-dasharray":"3 5"}, scen);
+      });
+
+      spar.forEach(function(sp){
+        var q = punkt(sp, sp.lage);
+        ritaPulka(scen, px(sp, q.x), py(sp, q.h), Math.atan2(q.sy, q.cx));
+        stapelRita[sp.i](q.h, sp.v*sp.v/(2*G), H);
+      });
+    }
+
+    /* ---------- fysik ---------- */
+    // Friktionen är mu gånger normalkraften mg cos(lutning), utan bidrag från
+    // banans krökning. Förlusten blir då mu*m*g per meter i sidled, i alla lutningar.
+    function acc(sp, s, v, rorelseHall){
+      var q = punkt(sp, s), sg = v !== 0 ? Math.sign(v) : rorelseHall;
+      return -G*q.sy - mu*G*q.cx*sg;
+    }
+    function fastnar(sp, s){ var q = punkt(sp, s); return Math.abs(q.sy) <= mu*q.cx + 1e-9; }
+    function steg(sp, dt){
+      if (sp.stannat) return;
+      var hall = -Math.sign(punkt(sp, sp.lage).sy);
+      var v1 = sp.v + acc(sp, sp.lage, sp.v, hall)*dt/2, s1 = sp.lage + sp.v*dt/2;
+      var a1 = acc(sp, s1, v1, hall), sn = sp.lage + v1*dt, vn = sp.v + a1*dt;
+      sn = Math.max(0, Math.min(sp.slut, sn));
+      if (sp.v !== 0 && Math.sign(vn) !== Math.sign(sp.v)){
+        vn = 0;
+        if (fastnar(sp, sn)) sp.stannat = true;
+      } else if (mu > 0 && Math.abs(vn) < 0.003 && Math.abs(vn) < Math.abs(sp.v) && fastnar(sp, sn)){
+        vn = 0; sp.stannat = true;     // fångar de sista hundradelarna av en inbromsning
+      }
+      sp.lage = sn; sp.v = vn;
+      if (Math.abs(sp.v) > 0.01) sp.rortSig = true;
+    }
+
+    /* ---------- texten under figuren ---------- */
+    var besk = sek.querySelector(".beskrivning");
+    function beskriv(){
+      var t;
+      if (mu === 0){
+        t = "<b>Utan friktion har pulkorna samma fart när de når botten,</b> hur brant backen än är. "
+          + "Båda har förlorat lika mycket lägesenergi och fått lika mycket rörelseenergi. "
+          + "Sedan glider de upp i den andra backen till samma höjd som de startade från.";
+      } else {
+        t = "<b>Med friktion tappar pulkan i den flacka backen mer energi på vägen ned,</b> eftersom den glider längre. "
+          + "Friktionen tar energi hela tiden medan pulkan glider, och energin blir värme i pulkan och underlaget. "
+          + "Titta också på var pulkorna stannar.";
+        if (spar.some(function(sp){ return fastnar(sp, sp.s0); }))
+          t += " Är backen för flack kommer pulkan inte i gång alls.";
+      }
+      besk.innerHTML = "<p>" + t + "</p>";
+    }
+
+    /* ---------- förlopp ---------- */
+    var bHuvud = sek.querySelector('[data-knapp="huvud"]');
+    var bOm = sek.querySelector('[data-knapp="omstart"]');
+    function knappar(){
+      bHuvud.textContent = {haller:"Släpp pulkorna", gar:"Paus", paus:"Fortsätt", vilar:"Släpp igen"}[lage];
+      bOm.disabled = lage === "haller";
+    }
+    function stoppa(){ if (raf) cancelAnimationFrame(raf); raf = null; }
+    function loop(nu){
+      var dt = Math.min(0.05, (nu - senast)/1000); senast = nu;
+      var n = Math.ceil(dt*tempo/0.001);
+      for (var j = 0; j < n; j++) spar.forEach(function(sp){ steg(sp, dt*tempo/n); });
+      if (spar.every(function(sp){ return sp.stannat; })) lage = "vilar";
+      rita(); knappar();
+      raf = lage === "gar" && aktiv ? requestAnimationFrame(loop) : null;
+    }
+    function kor(){
+      spar.forEach(function(sp){ if (sp.v === 0 && fastnar(sp, sp.lage)) sp.stannat = true; });
+      lage = "gar"; knappar(); stoppa(); senast = performance.now(); raf = requestAnimationFrame(loop);
+    }
+    function hall(){
+      stoppa();
+      spar.forEach(function(sp){ bygg(sp); sp.lage = sp.s0; sp.v = 0; sp.stannat = false; sp.rortSig = false; });
+      lage = "haller"; knappar(); beskriv(); rita();
+    }
+    bHuvud.addEventListener("click", function(){
+      if (lage === "haller" || lage === "paus") kor();
+      else if (lage === "gar"){ stoppa(); lage = "paus"; knappar(); }
+      else { hall(); kor(); }
+    });
+    bOm.addEventListener("click", hall);
+    // Friktionen kan ändras medan pulkorna glider. En pulka som redan har
+    // stannat står kvar; vill man se den glida igen trycker man Släpp igen.
+    var glid = sek.querySelector('[data-glid="friktion"]');
+    glid.addEventListener("input", function(){
+      mu = muFranGlid(+glid.value); beskriv();
+      if (lage === "haller") rita();
+    });
+    valrad(sek.querySelector('[data-val="tempo"]'), TEMPO, 0, function(a){ tempo = a.f; });
+
+    /* ---------- dra i backarnas fot ---------- */
+    var drar = null;
+    function runFran(e){
+      var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      var q = p.matrixTransform(svg.getScreenCTM().inverse());
+      var mal = (q.x - X0)/SC, lo = RMIN, hi = RMAX;
+      if (mal <= fotX(lo)) return lo;
+      if (mal >= fotX(hi)) return hi;
+      for (var k = 0; k < 40; k++){ var m = (lo + hi)/2; if (fotX(m) < mal) lo = m; else hi = m; }
+      return (lo + hi)/2;
+    }
+    fotgrepp.forEach(function(g, i){
+      g.addEventListener("pointerdown", function(e){
+        e.preventDefault(); drar = spar[i]; g.setPointerCapture(e.pointerId); g.classList.add("drar");
+        drar.run = runFran(e); hall();
+      });
+      g.addEventListener("pointermove", function(e){ if (!drar) return; drar.run = runFran(e); hall(); });
+      function slapp(){ drar = null; g.classList.remove("drar"); }
+      g.addEventListener("pointerup", slapp);
+      g.addEventListener("pointercancel", slapp);
+    });
+
+    hall();
+    return {
+      aktiv: function(on){
+        aktiv = on;
+        if (!on && lage === "gar"){ stoppa(); lage = "paus"; knappar(); }
+        rita();
+      },
+      tillstand: function(){
+        return spar.map(function(sp){ var q = punkt(sp, sp.lage);
+          return {run:sp.run, x:q.x, h:q.h, ek:sp.v*sp.v/(2*G), varme:H - q.h - sp.v*sp.v/(2*G), stannat:sp.stannat}; });
+      }
+    };
+  };
+
+  /* =====================================================================
+     SIDA 5  PLANETEN
+     ===================================================================== */
+  DEMO.planet = function(sek){
+    var svg = sek.querySelector("svg.fig");
+    var SX = 440, SY = 400, RS = 22, RP = 9;  // solen och planeten (bildpunkter)
+    var R0 = 80;                              // referensavstånd för tidsskalan
+    var GM = 4*Math.PI*Math.PI*R0*R0*R0/4;    // cirkelbanan vid R0 tar 2 s
+    var VC = Math.sqrt(GM/R0), PIL = 100/VC;  // cirkelfarten vid R0 och pilens skala
+    var RKROCK = RS + RP;
+    // Varje startläge har en egen startpunkt (avstånd r till vänster om solen)
+    // och en fart: k gånger cirkelfarten där, rakt uppåt, eller för "flyr iväg"
+    // 1.15 gånger flyktfarten, riktad 22 grader förbi solen.
+    function vcirk(r){ return Math.sqrt(GM/r); }
+    function start(r, k){ return {p:{x:-r, y:0}, v:{x:0, y:-k*vcirk(r)}}; }
+    var FARTER = [
+      {namn:"Cirkel", f:function(){ return start(190, 1); }},
+      {namn:"Ellips", f:function(){ return start(330, 0.75); }},
+      {namn:"Lång ellips", f:function(){ return start(340, 0.5); }},
+      {namn:"Flyr iväg", f:function(){ var r = 340, v = 1.15*Math.sqrt(2*GM/r), a = 22*Math.PI/180;
+        return {p:{x:-r, y:0}, v:{x:v*Math.cos(a), y:-v*Math.sin(a)}}; }},
+      {namn:"Faller in", f:function(){ return start(340, 0.15); }}
+    ];
+    var TEMPO = [{namn:"Normalt", f:1}, {namn:"Snabbt", f:3}];
+
+    var st0 = FARTER[1].f(), s0 = st0.p, v0 = st0.v, tempo = 1;
+    var p, v, lage = "redo", raf = null, senast = 0, aktiv = false;
+    var bana = null, spar = [], sparTid = 0, krock = null, uppslukad = false;
+
+    /* ---------- banans egenskaper ur startläget ---------- */
+    function elementen(){
+      var rx = s0.x, ry = s0.y, eps = (v0.x*v0.x + v0.y*v0.y)/2 - GM/Math.hypot(rx, ry);
+      var hh = rx*v0.y - ry*v0.x;
+      var e = Math.sqrt(Math.max(0, 1 + 2*eps*hh*hh/(GM*GM)));
+      var rp = hh*hh/(GM*(1 + e));                    // närmaste avståndet
+      var typ = rp <= RKROCK ? "krock" : (eps >= 0 ? "flyr" : (e < 0.02 ? "cirkel" : "ellips"));
+      var rref = typ === "krock" ? RKROCK : rp;        // lägesenergin räknas härifrån
+      return {eps:eps, e:e, rp:rp, typ:typ, rref:rref, total:eps + GM/rref};
+    }
+    function energi(){
+      // allt i bråkdelar av banans totala energi, så att ramen alltid är fylld
+      var r = Math.hypot(p.x, p.y), ek = (v.x*v.x + v.y*v.y)/2, ep = GM*(1/bana.rref - 1/r);
+      return {ep:Math.max(0, ep)/bana.total, ek:ek/bana.total};
+    }
+
+    /* ---------- grupper ---------- */
+    var klipp = el("clipPath", {id:"klipp-planet"}, el("defs", {}, svg));
+    el("rect", {x:0, y:150, width:706, height:516}, klipp);
+    var rymd = el("g", {"clip-path":"url(#klipp-planet)"}, svg);
+    var ritaStapel = Stapel(el("g", {}, svg), 720, 64, 600, 380, 1, {rubrik:true, forklaring:true});
+    var pilgrepp = el("circle", {r:24, fill:"transparent", class:"grepp"}, svg);
+
+    function pil(g, x1, y1, x2, y2, farg, bredd){
+      var dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy);
+      if (l < 6) return;
+      var ux = dx/l, uy = dy/l, sp = 13, hb = 6.5;
+      el("line", {x1:x1, y1:y1, x2:x2 - ux*sp*0.8, y2:y2 - uy*sp*0.8, stroke:farg, "stroke-width":bredd}, g);
+      el("polygon", {points:x2+","+y2+" "+(x2-ux*sp-uy*hb)+","+(y2-uy*sp+ux*hb)+" "+(x2-ux*sp+uy*hb)+","+(y2-uy*sp-ux*hb), fill:farg}, g);
+    }
+
+    /* ---------- förutsagd bana: integreras fram ett varv i förväg ---------- */
+    function forutsag(){
+      var q = {x:s0.x, y:s0.y}, w = {x:v0.x, y:v0.y}, pts = [[q.x, q.y]], t = 0, vinkel = 0, forra = Math.atan2(q.y, q.x);
+      for (var i = 0; i < 20000; i++){
+        var r = Math.hypot(q.x, q.y), h = 0.004*Math.pow(r/R0, 1.5);
+        stegLF(q, w, h); t += h;
+        var a = Math.atan2(q.y, q.x), da = a - forra; if (da > Math.PI) da -= 2*Math.PI; if (da < -Math.PI) da += 2*Math.PI;
+        vinkel += da; forra = a;
+        if (i % 4 === 0) pts.push([q.x, q.y]);
+        if (Math.hypot(q.x, q.y) <= RKROCK || Math.hypot(q.x, q.y) > 900 || Math.abs(vinkel) >= 2*Math.PI) break;
+      }
+      pts.push([q.x, q.y]);
+      return pts;
+    }
+    function stegLF(q, w, h){
+      // språngmetoden (leapfrog), som håller energin väl över många varv
+      var r = Math.hypot(q.x, q.y), a = -GM/(r*r*r);
+      w.x += a*q.x*h/2; w.y += a*q.y*h/2;
+      q.x += w.x*h; q.y += w.y*h;
+      r = Math.hypot(q.x, q.y); a = -GM/(r*r*r);
+      w.x += a*q.x*h/2; w.y += a*q.y*h/2;
+    }
+
+    /* ---------- ritning ---------- */
+    var forutsagd = [];
+    function rita(){
+      tom(rymd);
+      // solen med en svag gloria
+      el("circle", {cx:SX, cy:SY, r:RS + 14, fill:"#f6e7bf", opacity:0.6}, rymd);
+      el("circle", {cx:SX, cy:SY, r:RS, fill:"#f0c75e", stroke:"#c9962e", "stroke-width":1.6}, rymd);
+      // den bana planeten kommer att följa, svagt prickad
+      if (lage === "redo" && forutsagd.length > 1){
+        var d = "";
+        forutsagd.forEach(function(q, k){ d += (k ? " L " : "M ") + (SX + q[0]).toFixed(1) + " " + (SY + q[1]).toFixed(1); });
+        el("path", {d:d, fill:"none", stroke:"#b8b5ac", "stroke-width":2, "stroke-linecap":"round", "stroke-dasharray":"0.1 7"}, rymd);
+      }
+      // spåret efter planeten
+      if (spar.length > 1){
+        var d2 = "";
+        spar.forEach(function(q, k){ d2 += (k ? " L " : "M ") + (SX + q[0]).toFixed(1) + " " + (SY + q[1]).toFixed(1); });
+        el("path", {d:d2, fill:"none", stroke:"#c9c6ba", "stroke-width":1.6}, rymd);
+      }
+      if (!uppslukad){
+        var px_ = SX + p.x, py_ = SY + p.y, skala = krock ? Math.max(0, 1 - krock.t/0.6) : 1;
+        el("circle", {cx:px_, cy:py_, r:RP*skala, fill:"#7f9cbc", stroke:"var(--linje)", "stroke-width":1.6, opacity:skala.toFixed(2)}, rymd);
+        // fartpilen: lång när planeten går fort, kort när den går långsamt
+        if (!krock) pil(rymd, px_, py_, px_ + v.x*PIL, py_ + v.y*PIL, "#3a3a37", 2.6);
+      }
+      if (krock && krock.t < 1.2){
+        var a = krock.t/1.2, op = (1 - a)*0.9;
+        [-1, 0, 1].forEach(function(k){
+          var x1 = SX + krock.x + k*12, y1 = SY + krock.y - 10 - a*22, dd = "M " + x1 + " " + y1;
+          for (var j = 1; j <= 3; j++) dd += " q " + (j % 2 ? 5 : -5) + " -6 0 -12";
+          el("path", {d:dd, fill:"none", stroke:"#c49a5a", "stroke-width":1.8, "stroke-linecap":"round", opacity:op.toFixed(2)}, rymd);
+        });
+      }
+      pilgrepp.setAttribute("cx", SX + s0.x + v0.x*PIL); pilgrepp.setAttribute("cy", SY + s0.y + v0.y*PIL);
+      pilgrepp.style.display = lage === "redo" ? "" : "none";
+
+      if (krock){
+        var kvar = Math.max(0, 1 - krock.t/0.6);
+        ritaStapel(0, krock.ek*kvar, 1);
+      } else {
+        var en = energi();
+        ritaStapel(en.ep, en.ek, 1);
+      }
+    }
+
+    /* ---------- förlopp: räknas ut i förväg som bilder ---------- */
+    // Bunden bana: ett varv (perioden ur banans energi), som spelas om och om
+    // igen. Flyr den: tills den är 900 bildpunkter bort. Krock: tills krocken
+    // och värmen är över.
+    var bilder = [], helVarv = false;
+    function kopia(){ return {p:{x:p.x, y:p.y}, v:{x:v.x, y:v.y}, krock:krock ? {t:krock.t, ek:krock.ek, x:krock.x, y:krock.y} : null, uppslukad:uppslukad}; }
+    function simulera(){
+      p = {x:s0.x, y:s0.y}; v = {x:v0.x, y:v0.y}; krock = null; uppslukad = false; helVarv = false;
+      bilder = [kopia()];
+      var dtb = 1/spel.FPS, tmax = 40;
+      if (bana.typ === "ellips" || bana.typ === "cirkel"){
+        var a = -GM/(2*bana.eps); tmax = 2*Math.PI*Math.sqrt(a*a*a/GM);
+      }
+      for (var n = 1; n*dtb <= tmax + 1e-9; n++){
+        if (!krock){
+          var kvar = dtb;
+          while (kvar > 0){
+            var r = Math.hypot(p.x, p.y), h = Math.min(kvar, 0.002*Math.pow(r/R0, 1.5));
+            stegLF(p, v, h); kvar -= h;
+            if (Math.hypot(p.x, p.y) <= RKROCK){ var en = energi(); krock = {t:0, ek:Math.min(1, en.ek + en.ep), x:p.x, y:p.y}; break; }
+          }
+        } else {
+          krock.t += dtb;
+          if (krock.t >= 0.6) uppslukad = true;
+        }
+        bilder.push(kopia());
+        if (krock && krock.t >= 1.2) break;
+        if (Math.hypot(p.x, p.y) > 900) break;
+      }
+      return bana.typ === "ellips" || bana.typ === "cirkel";
+    }
+    function visaBild(i){
+      if (i === 0){ visaStart(); return; }   // i början syns startläget, så att pilen går att dra
+      var b = bilder[i];
+      p = b.p; v = b.v; krock = b.krock; uppslukad = b.uppslukad;
+      if (i === bilder.length - 1) helVarv = true;
+      // spåret: planetens läge i bilderna fram till nu, eller hela varvet
+      var slut = helVarv && !krock && (bana.typ === "ellips" || bana.typ === "cirkel") ? bilder.length - 1 : i;
+      spar = [];
+      for (var k = 0; k <= slut; k += 3) spar.push([bilder[k].p.x, bilder[k].p.y]);
+      spar.push([bilder[slut].p.x, bilder[slut].p.y]);
+      lage = "gar";
+      rita();
+    }
+    function visaStart(){ p = {x:s0.x, y:s0.y}; v = {x:v0.x, y:v0.y}; spar = []; krock = null; uppslukad = false; lage = "redo"; rita(); }
+    var spel = Spelare(sek, visaBild, {start:"Släpp planeten", igen:"Spela igen"},
+      function(){ var loopa = simulera(); return {n:bilder.length, loopa:loopa}; });
+    var bOm = sek.querySelector('[data-knapp="omstart"]');
+    function redo(){
+      spel.tom(); bana = elementen(); forutsagd = forutsag(); helVarv = false;
+      bOm.disabled = true; beskriv(); visaStart();
+    }
+    sek.querySelector('[data-knapp="huvud"]').addEventListener("click", function(){
+      bOm.disabled = false;
+      if (spel.spelar()) spel.paus(); else spel.spela();
+    });
+    sek.querySelector('[data-glid="tid"]').addEventListener("input", function(){ bOm.disabled = false; });
+    bOm.addEventListener("click", redo);
+    var sattFart = valrad(sek.querySelector('[data-val="fart"]'), FARTER, 1, function(a){ var st = a.f(); s0 = st.p; v0 = st.v; redo(); });
+    valrad(sek.querySelector('[data-val="tempo"]'), TEMPO, 0, function(a){ spel.tempo(a.f); });
+
+    /* ---------- dra i fartpilen ---------- */
+    var drar = false;
+    function pilFran(e){
+      var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      var q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      var vx = (q.x - SX - s0.x)/PIL, vy = (q.y - SY - s0.y)/PIL, l = Math.hypot(vx, vy);
+      var lmin = 0.05*VC, lmax = 1.6*VC;
+      if (l < 1e-6) return {x:0, y:-lmin};
+      var k = Math.max(lmin, Math.min(lmax, l))/l;
+      return {x:vx*k, y:vy*k};
+    }
+    pilgrepp.addEventListener("pointerdown", function(e){
+      e.preventDefault(); drar = true; pilgrepp.setPointerCapture(e.pointerId); pilgrepp.classList.add("drar");
+      sattFart(-1); v0 = pilFran(e); redo();
+    });
+    pilgrepp.addEventListener("pointermove", function(e){ if (!drar) return; v0 = pilFran(e); redo(); });
+    function slapp(){ if (!drar) return; drar = false; pilgrepp.classList.remove("drar"); }
+    pilgrepp.addEventListener("pointerup", slapp);
+    pilgrepp.addEventListener("pointercancel", slapp);
+
+    /* ---------- texten under figuren ---------- */
+    var besk = sek.querySelector(".beskrivning");
+    function beskriv(){
+      var t = "<b>Här beror lägesenergin på avståndet till solen:</b> ju längre bort planeten är, desto mer lägesenergi har den, "
+        + "ungefär som en sten som kastats rakt upp. Stapeln räknar lägesenergin från banans närmaste punkt. ";
+      if (bana.typ === "cirkel") t += "I en cirkelbana är avståndet hela tiden detsamma, så ingenting byts.";
+      else if (bana.typ === "ellips") t += "Närmast solen går planeten fortast och längst bort långsammast, men summan är hela tiden densamma.";
+      else if (bana.typ === "flyr") t += "Med tillräckligt stor fart kommer planeten aldrig tillbaka, men den har kvar en del rörelseenergi hur långt bort den än kommer.";
+      else t += "Med för liten fart faller planeten in i solen, och rörelseenergin blir värme.";
+      besk.innerHTML = "<p>" + t + "</p>";
+    }
+
+    redo();
+    return {
+      aktiv: function(on){ aktiv = on; spel.aktiv(on); rita(); },
+      tillstand: function(){ var en = energi(); return {typ:bana.typ, ep:en.ep, ek:en.ek, sum:en.ep + en.ek, r:Math.hypot(p.x, p.y), lage:lage, krock:!!krock}; }
+    };
+  };
+
+  /* =====================================================================
+     SIDA 4  VIKTEN SOM DRAR VAGNEN
+     ===================================================================== */
+  DEMO.vagn = function(sek){
+    var svg = sek.querySelector("svg.fig");
+    // Vikten är lätt jämfört med vagnarna, så att förloppet går långsamt nog
+    // att följa (som i en verklig bordsuppställning).
+    var G = 9.82, M2 = 0.2;                   // den hängande vikten (kg)
+    var S = 150, GOLV = 600, BORD = 280;      // bildpunkter per meter, golv och bordsskiva (y)
+    var BX0 = 70, KANT = 560;                 // bordets vänstra kant och högra kant (x)
+    var TR = {x:KANT + 14, y:BORD - 14, r:14};// trissan vid bordskanten
+    var STOPP = KANT - 34;                    // stoppklossens vänstra sida; skumkudden sitter framför den
+    var HMAX = 1.4, HMIN = 0.3, VIKT_B = 52, VIKT_H = 44;
+    var VAGNAR = [{namn:"Lätt", m:0.5, last:0}, {namn:"Medel", m:1.0, last:1}, {namn:"Tung", m:2.0, last:3}];
+    var MUMAX = 0.15, EMAX = M2*G*HMAX;        // energin i joule; ramen motsvarar största möjliga
+    var TEMPO = [{namn:"Normalt", f:1}, {namn:"Långsamt", f:0.25}];
+    // Stötarna: vikten landar på en skummatta (MATTA bildpunkter tjock) som trycks
+    // ihop DSM meter, i verklig tid, så att vagnen rullar vidare utan uppehåll.
+    // Vagnen stannar mot en skumkudde på stoppklossen som trycks ihop DSV meter;
+    // då står allt annat still, så just den stöten visas LANGSAM gånger långsammare.
+    var MATTA = 12, DSM = 0.05, KUDDE = 14, DSV = 0.06, LANGSAM = 25, ATER = 0.3;
+
+    var vagn = VAGNAR[0], mu = 0, tempo = 1;
+    var h0 = 1.2, y = h0, xf = 0, v = 0, vv = 0, E0 = 0, lage = "redo", raf = null, senast = 0, aktiv = false;
+    var stot = null, varmetecken = [];
+    // xf: hur långt vagnen har rullat (m), y: viktens underkant över golvet (m)
+    // v: vagnens fart, vv: viktens fart nedåt; lika så länge snöret är spänt
+    function vagnFront0(){ return STOPP - KUDDE - 0.8*S - HMAX*S; }       // vagnens front när vikten är högst upp; 0.8 m att rulla vidare på
+    function vagnFront(){ return vagnFront0() + (HMAX - h0)*S + xf*S; }
+
+    /* ---------- statiskt ---------- */
+    var stat = el("g", {}, svg);
+    var mark = el("g", {stroke:"#9a978f", "stroke-width":1.1}, stat);
+    for (var xx = 40; xx < 690; xx += 18) el("line", {x1:xx, y1:GOLV+13, x2:xx+13, y2:GOLV}, mark);
+    el("line", {x1:36, y1:GOLV, x2:690, y2:GOLV, stroke:"#4a4a46", "stroke-width":1.8}, stat);
+    // bordet
+    el("rect", {x:BX0, y:BORD, width:KANT - BX0, height:14, fill:"#e6e1d4", stroke:"#4a4a46", "stroke-width":1.6}, stat);
+    [BX0 + 16, KANT - 30].forEach(function(bx){ el("rect", {x:bx, y:BORD + 14, width:14, height:GOLV - BORD - 14, fill:"#e6e1d4", stroke:"#4a4a46", "stroke-width":1.4}, stat); });
+    // stoppkloss och trissa
+    el("rect", {x:STOPP, y:BORD - 16, width:10, height:16, fill:"#cfc8b8", stroke:"#4a4a46", "stroke-width":1.3}, stat);
+    el("line", {x1:KANT - 2, y1:BORD, x2:TR.x, y2:TR.y, stroke:"#4a4a46", "stroke-width":3}, stat);
+
+    var scen = el("g", {}, svg);
+    var ritaStapel = Stapel(el("g", {}, svg), 720, 64, GOLV, 380/EMAX, EMAX, {rubrik:true, forklaring:true});
+    var viktgrepp = el("rect", {width:90, height:100, fill:"transparent", class:"grepp", style:"cursor:ns-resize"}, svg);
+
+    /* ---------- ritning ---------- */
+    function ritaVagn(g, front){
+      var L = 96, x0 = front - L, yb = BORD;
+      var hjul = [x0 + 18, x0 + L - 18];
+      var kropp = el("g", {}, g);
+      el("rect", {x:x0, y:yb - 34, width:L, height:22, rx:3, fill:"#b9c3cc", stroke:"var(--linje)", "stroke-width":1.6}, kropp);
+      for (var k = 0; k < vagn.last; k++)   // last på vagnen
+        el("rect", {x:x0 + 10 + k*27, y:yb - 58, width:24, height:24, fill:"#9aa3ab", stroke:"var(--linje)", "stroke-width":1.3}, kropp);
+      hjul.forEach(function(cx){
+        el("circle", {cx:cx, cy:yb - 8, r:8, fill:"#3a3a37"}, kropp);
+        el("circle", {cx:cx, cy:yb - 8, r:3, fill:"#cfcac0"}, kropp);
+      });
+      return {krokX:front, krokY:TR.y - TR.r};
+    }
+    function hopTryck(namn){
+      if (!stot || stot.namn !== namn) return 0;
+      if (stot.fas === "stot"){ var f = namn === "vikt" ? vv : v; return 1 - f*f/(stot.vi*stot.vi); }
+      return Math.max(0, 1 - stot.ater/ATER);
+    }
+    function rita(nu){
+      tom(scen);
+      nu = nu || performance.now();
+      var dV = hopTryck("vagn")*DSV*S, dM = hopTryck("vikt")*DSM*S;
+      var front = vagnFront() + dV, krok = ritaVagn(scen, front);
+      // skumkudden på stoppklossen och mattan under vikten, hoptryckta vid en stöt
+      var kx = STOPP - KUDDE;
+      el("rect", {x:kx + dV, y:BORD - 26, width:KUDDE - dV, height:20, rx:3, fill:"#e3d6b8", stroke:"#8d8b84", "stroke-width":1.1}, scen);
+      var vx = TR.x + TR.r, mx0 = vx - VIKT_B/2 - 16;
+      el("rect", {x:mx0, y:GOLV - MATTA + dM, width:VIKT_B + 32, height:MATTA - dM, rx:3, fill:"#e3d6b8", stroke:"#8d8b84", "stroke-width":1.1}, scen);
+      // vikten
+      var vh = VIKT_H, vb = VIKT_B;
+      var vyBotten = GOLV - MATTA - y*S + dM, vyTopp = vyBotten - vh;
+      // snöret: vagnen till trissan, runt den och ned till vikten; slakt när vikten står på golvet
+      var slakt = Math.max(0, (vagnFront() - (vagnFront0() + (HMAX - h0)*S)) - (h0 - y)*S);
+      el("line", {x1:krok.krokX, y1:krok.krokY, x2:TR.x, y2:TR.y - TR.r, stroke:"#4a4a46", "stroke-width":1.6}, scen);
+      if (slakt > 0.5){
+        var bukt = Math.min(40, slakt*0.6);
+        el("path", {d:"M "+vx+" "+TR.y+" Q "+(vx + bukt)+" "+((TR.y + vyTopp)/2)+" "+vx+" "+vyTopp, fill:"none", stroke:"#4a4a46", "stroke-width":1.6}, scen);
+      } else el("line", {x1:vx, y1:TR.y, x2:vx, y2:vyTopp, stroke:"#4a4a46", "stroke-width":1.6}, scen);
+      el("circle", {cx:TR.x, cy:TR.y, r:TR.r, fill:"#e6e1d4", stroke:"#4a4a46", "stroke-width":1.6}, scen);
+      el("circle", {cx:TR.x, cy:TR.y, r:3, fill:"#4a4a46"}, scen);
+      el("rect", {x:vx - vb/2, y:vyTopp, width:vb, height:vh, fill:"#8f8a7f", stroke:"var(--linje)", "stroke-width":1.6}, scen);
+      text("200 g", {x:vx, y:vyTopp + vh/2 + 5, "font-size":14, "text-anchor":"middle", fill:"#fbfaf6", class:"h"}, scen);
+      // pilar som visar att vikten går att dra, när allt står still
+      if (lage === "redo"){
+        el("polygon", {points:(vx+38)+","+(vyTopp+6)+" "+(vx+32)+","+(vyTopp+15)+" "+(vx+44)+","+(vyTopp+15), fill:"#a8a69c"}, scen);
+        el("polygon", {points:(vx+38)+","+(vyBotten-6)+" "+(vx+32)+","+(vyBotten-15)+" "+(vx+44)+","+(vyBotten-15), fill:"#a8a69c"}, scen);
+      }
+      viktgrepp.setAttribute("x", vx - 45); viktgrepp.setAttribute("y", vyTopp - 28);
+      viktgrepp.style.display = lage === "redo" ? "" : "none";
+      // värmeslingor efter en stöt
+      varmetecken = varmetecken.filter(function(t){ return t.t0 === null || nu - t.t0 < 1200; });
+      varmetecken.forEach(function(t){
+        if (t.t0 === null) return;
+        var a = (nu - t.t0)/1200, op = (1 - a)*0.9, x = t.namn === "vikt" ? vx : kx + KUDDE/2, yy = t.namn === "vikt" ? vyTopp - 4 : BORD - 32;
+        [-1, 0, 1].forEach(function(k){
+          var d = "M " + (x + k*14) + " " + (yy - a*24);
+          for (var j = 1; j <= 3; j++) d += " q " + (j % 2 ? 5 : -5) + " -6 0 -12";
+          el("path", {d:d, fill:"none", stroke:"#c49a5a", "stroke-width":1.8, "stroke-linecap":"round", opacity:op.toFixed(2)}, scen);
+        });
+      });
+
+      var ep = M2*G*y, ekV = 0.5*vagn.m*v*v, ekM = 0.5*M2*vv*vv;
+      ritaStapel(ep, ekV + ekM, E0, [{v:ekV, fill:"var(--rorelse)", namn:"vagn"}, {v:ekM, fill:"var(--rorelse2)", namn:"vikt"}]);
+    }
+
+    /* ---------- fysik ---------- */
+    function startar(){ return M2 > mu*vagn.m + 1e-9; }
+    function steg(dt){
+      var spant = y > 0;
+      if (stot && stot.fas === "stot"){
+        // en stöt pågår: den kroppen bromsas med konstant kraft över DS
+        var a = stot.vi*stot.vi/(2*(stot.namn === "vikt" ? DSM : DSV));
+        if (stot.namn === "vikt"){ vv = Math.max(0, vv - a*dt); if (vv === 0) stot.fas = "ater"; }
+        else { v = Math.max(0, v - a*dt); if (v === 0) stot.fas = "ater"; }
+        if (stot.namn === "vikt") stegVagn(dt);   // vagnen rullar vidare under tiden
+        return;
+      }
+      if (spant){
+        var acc = G*(M2 - mu*vagn.m)/(vagn.m + M2);
+        var dy = v*dt + 0.5*acc*dt*dt;
+        if (y - dy <= 0){
+          var tt = (-v + Math.sqrt(v*v + 2*acc*y))/acc; v += acc*tt; xf += y; y = 0; vv = v;
+          stot = {namn:"vikt", vi:vv, fas:"stot", ater:0}; varmetecken.push({namn:"vikt", t0:null});
+          return;
+        }
+        y -= dy; xf += dy; v += acc*dt; vv = v;
+      } else stegVagn(dt);
+    }
+    function stegVagn(dt){
+      if (v <= 0) return;
+      var front = vagnFront();
+      var vn = Math.max(0, v - mu*G*dt), dx = (v + vn)/2*dt;
+      if (front + dx*S >= STOPP - KUDDE){
+        xf += (STOPP - KUDDE - front)/S;
+        if (!(stot && stot.fas === "stot")){ stot = {namn:"vagn", vi:vn, fas:"stot", ater:0}; varmetecken.push({namn:"vagn", t0:null}); v = vn; }
+        else v = 0;
+        return;
+      }
+      xf += dx; v = vn;
+    }
+    function klar(){ return y <= 0 && v <= 0 && vv <= 0 && !stot; }
+
+    /* ---------- förlopp ---------- */
+    var bHuvud = sek.querySelector('[data-knapp="huvud"]');
+    var bOm = sek.querySelector('[data-knapp="omstart"]');
+    function knappar(){
+      bHuvud.textContent = {redo:"Släpp vikten", gar:"Paus", paus:"Fortsätt", klar:"Släpp igen"}[lage];
+      bOm.disabled = lage === "redo";
+    }
+    function stoppa(){ if (raf) cancelAnimationFrame(raf); raf = null; }
+    function loop(nu){
+      var dtr = Math.min(0.05, (nu - senast)/1000); senast = nu;
+      if (lage === "gar"){
+        var langsamt = stot && stot.fas === "stot" && stot.namn === "vagn";
+        var dt = dtr*tempo/(langsamt ? LANGSAM : 1), n = Math.ceil(dt/0.0005);
+        for (var j = 0; j < n; j++) steg(dt/n);
+        varmetecken.forEach(function(t){ if (t.t0 === null) t.t0 = nu; });
+        if (stot && stot.fas === "ater"){ stot.ater += dtr; if (stot.ater >= ATER) stot = null; }
+        if (!startar() && y > 0 && v === 0) lage = "klar";
+        if (klar() || (y <= 0 && v === 0 && !stot)) lage = "klar";
+      }
+      rita(nu); knappar();
+      var fler = lage === "gar" || varmetecken.length > 0;
+      raf = fler && aktiv ? requestAnimationFrame(loop) : null;
+    }
+    function redo(){
+      stoppa(); y = h0; xf = 0; v = 0; vv = 0; stot = null; varmetecken = []; E0 = M2*G*h0;
+      lage = "redo"; knappar(); rita();
+    }
+    function kor(){
+      if (!startar()){ lage = "klar"; knappar(); rita(); return; }
+      lage = "gar"; knappar(); stoppa(); senast = performance.now(); raf = requestAnimationFrame(loop);
+    }
+    bHuvud.addEventListener("click", function(){
+      if (lage === "redo" || lage === "paus") kor();
+      else if (lage === "gar"){ stoppa(); lage = "paus"; knappar(); }
+      else { redo(); kor(); }
+    });
+    bOm.addEventListener("click", redo);
+    valrad(sek.querySelector('[data-val="vagn"]'), VAGNAR, 0, function(a){ vagn = a; beskriv(); redo(); });
+    valrad(sek.querySelector('[data-val="tempo"]'), TEMPO, 0, function(a){ tempo = a.f; });
+    var glid = sek.querySelector('[data-glid="friktion"]');
+    glid.addEventListener("input", function(){ var u = +glid.value/1000; mu = MUMAX*u*u; beskriv(); redo(); });
+
+    /* ---------- dra i vikten ---------- */
+    var drar = false;
+    function hojdFran(e){
+      var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      var q = p.matrixTransform(svg.getScreenCTM().inverse());
+      return Math.max(HMIN, Math.min(HMAX, (GOLV - MATTA - q.y - VIKT_H/2)/S));
+    }
+    viktgrepp.addEventListener("pointerdown", function(e){ e.preventDefault(); drar = true; viktgrepp.setPointerCapture(e.pointerId); viktgrepp.classList.add("drar"); h0 = hojdFran(e); redo(); });
+    viktgrepp.addEventListener("pointermove", function(e){ if (!drar) return; h0 = hojdFran(e); redo(); });
+    function slapp(){ if (!drar) return; drar = false; viktgrepp.classList.remove("drar"); kor(); }
+    viktgrepp.addEventListener("pointerup", slapp);
+    viktgrepp.addEventListener("pointercancel", slapp);
+
+    /* ---------- texten under figuren ---------- */
+    var besk = sek.querySelector(".beskrivning");
+    function beskriv(){
+      var t = "<b>Det är bara vikten som faller, men både vikten och vagnen får rörelseenergi.</b> "
+        + "De rör sig lika fort, så vagnen, som är tyngre, får den största delen. ";
+      if (vagn.m > 1.5) t += "Med den tunga vagnen går det långsammare, men energin är lika stor. ";
+      t += "När vikten slår i golvet blir dess rörelseenergi värme, och vagnen rullar vidare på egen hand.";
+      if (mu > 0) t += startar() ? " Friktionen under vagnen tar en del av energin på vägen." : " Friktionen är så stor att vikten inte orkar dra i gång vagnen.";
+      besk.innerHTML = "<p>" + t + "</p>";
+    }
+
+    beskriv(); redo();
+    return {
+      aktiv: function(on){ aktiv = on; if (!on && lage === "gar"){ stoppa(); lage = "paus"; knappar(); } rita(); },
+      tillstand: function(){ return {y:y, xf:xf, v:v, vv:vv, lage:lage, stot:stot && stot.namn, ep:M2*G*y, ekV:0.5*vagn.m*v*v, ekM:0.5*M2*vv*vv, E0:E0}; }
+    };
+  };
+
+  /* =====================================================================
+     FRAMSIDAN: introduktion och ett kort för varje sida
+     ===================================================================== */
+  DEMO.framsida = function(sek){
+    var NS2 = "http://www.w3.org/2000/svg";
+    var IKON = {
+      studs: '<line x1="10" y1="70" x2="110" y2="70" stroke="#4a4a46" stroke-width="2"/><circle cx="60" cy="22" r="10" fill="#e8e6de" stroke="#2b2b28" stroke-width="2"/><path d="M60 36 L60 60" stroke="#b8b5ac" stroke-width="2" stroke-dasharray="4 4"/>',
+      pendel: '<line x1="30" y1="8" x2="90" y2="8" stroke="#4a4a46" stroke-width="2"/><line x1="60" y1="8" x2="60" y2="38" stroke="#2b2b28" stroke-width="2"/><line x1="60" y1="38" x2="84" y2="56" stroke="#2b2b28" stroke-width="2"/><circle cx="60" cy="38" r="3" fill="#4a4a46"/><circle cx="86" cy="58" r="9" fill="#e8e6de" stroke="#2b2b28" stroke-width="2"/>',
+      backar: '<path d="M10 14 Q 22 62 44 66 L 96 66 Q 110 66 112 30" fill="none" stroke="#4a4a46" stroke-width="2"/><rect x="58" y="56" width="18" height="8" rx="2" fill="#e8e6de" stroke="#2b2b28" stroke-width="1.6"/>',
+      lada: '<line x1="8" y1="70" x2="112" y2="70" stroke="#4a4a46" stroke-width="2"/><path d="M20 70 L80 34 L80 70 Z" fill="#efeadf" stroke="#4a4a46" stroke-width="1.6"/><rect x="80" y="34" width="30" height="36" fill="#e6e1d4" stroke="#4a4a46" stroke-width="1.6"/><rect x="44" y="40" width="16" height="16" fill="#d9c7a4" stroke="#2b2b28" stroke-width="1.6" transform="rotate(-31 52 52)"/>',
+      planet: '<ellipse cx="54" cy="40" rx="46" ry="28" fill="none" stroke="#b8b5ac" stroke-width="1.6" stroke-dasharray="0.1 5" stroke-linecap="round"/><circle cx="82" cy="40" r="9" fill="#f0c75e" stroke="#c9962e" stroke-width="1.4"/><circle cx="12" cy="44" r="5" fill="#7f9cbc" stroke="#2b2b28" stroke-width="1.4"/>',
+      karna: '<circle cx="44" cy="40" r="17" fill="#e8e6de" stroke="#2b2b28" stroke-width="1.6"/><circle cx="84" cy="40" r="13" fill="#e8e6de" stroke="#2b2b28" stroke-width="1.6"/><path d="M18 40 L8 40 M108 40 L116 40" stroke="#3a3a37" stroke-width="2"/>',
+      vagn: '<rect x="8" y="34" width="80" height="6" fill="#e6e1d4" stroke="#4a4a46" stroke-width="1.4"/><rect x="28" y="20" width="34" height="12" rx="2" fill="#b9c3cc" stroke="#2b2b28" stroke-width="1.6"/><line x1="62" y1="22" x2="92" y2="22" stroke="#4a4a46" stroke-width="1.4"/><circle cx="94" cy="30" r="7" fill="#e6e1d4" stroke="#4a4a46" stroke-width="1.6"/><line x1="101" y1="30" x2="101" y2="52" stroke="#4a4a46" stroke-width="1.4"/><rect x="93" y="52" width="16" height="18" fill="#8f8a7f" stroke="#2b2b28" stroke-width="1.6"/>'
+    };
+    var grid = sek.querySelector(".kortrutor");
+    var sidorna = Array.prototype.slice.call(document.querySelectorAll("#deck section")).slice(1)
+      .filter(function(s){ return s.dataset.kort; });   // sammanfattningen får inget kort
+    sidorna.forEach(function(s, i){
+      var b = document.createElement("button");
+      b.className = "kort";
+      b.innerHTML = '<svg viewBox="0 0 120 80" xmlns="' + NS2 + '">' + (IKON[s.dataset.demo] || "") + '</svg>'
+        + '<div class="kortnr">Demo ' + (i+1) + '</div><div class="kortnamn"></div><div class="kortrad"></div>';
+      b.querySelector(".kortnamn").textContent = s.dataset.titel;
+      b.querySelector(".kortrad").textContent = s.dataset.kort || "";
+      b.addEventListener("click", function(){ window.__visa(i + 1); });
+      grid.appendChild(b);
+    });
+    return {aktiv:function(){}};
+  };
+
+  /* =====================================================================
+     SIDA 6  KÄRNAN SOM DELAS
+     ===================================================================== */
+  DEMO.karna = function(sek){
+    var svg = sek.querySelector("svg.fig");
+    var CX = 381, CY = 408, R = 52;           // kärnan mitt i scenen, sedd som en vätskedroppe
+    var AXEL = -37.5*Math.PI/180;             // delningen sker längs diagonalen
+    var UX = Math.cos(AXEL), UY = Math.sin(AXEL);
+    // Klyvningsbitarna (barium-141 och krypton-92) får radier efter masstalen,
+    // r ~ A^(1/3), så att droppens storlek ungefär bevaras.
+    var A1 = 141, A2 = 92, M = A1 + A2;
+    var R1 = R*Math.pow(A1/236, 1/3), R2 = R*Math.pow(A2/236, 1/3);
+    var SSC = R1 + R2 + 6;                    // lobernas avstånd när droppen går av
+    var E1 = 0.58*SSC;                        // ungefär det största utslaget i svängningarna
+    var VREL = 420, MU_R = A1*A2/M, ETOT = 0.5*MU_R*VREL*VREL;   // all energi som frigörs
+    var MATERIAL = 110, GAMMA = 1.2;
+    var ECOUL = ETOT;                         // den del som är elektrisk lägesenergi vid delningen (sätts vid delningen)
+    // Svängningen: utslaget e växer glidande, e = A(t) sin(wt), med A(t) som
+    // växer exponentiellt. Positivt e är avlångt längs axeln, negativt
+    // tillplattat. Uran-235: efter fyra hela svängningar vänder den sista
+    // avlånga svängningen inte tillbaka, utan fortsätter med samma fart och
+    // allt snabbare tills droppen går av. Uran-238: utslaget växer och dör ut.
+    var F_SV = 0.6, W_SV = 2*Math.PI*F_SV, A0 = 5, N_SV = 3, KAPPA = 0.6;
+    var T_STAR = N_SV/F_SV, A_F = 0.95*E1;
+    function amp(tt){ return A0 + (A_F - A0)*Math.pow(Math.min(1, tt/T_STAR), 1.5); }
+    var T_238 = 5.0, A_238 = 0.85*E1;
+    var T_FLYG = 1.2, T_FLYG_SNABB = 0.35, T_FOTON = 1.0;
+    var KARNOR = [{namn:"Uran-235", u:235}, {namn:"Uran-238", u:238}];
+    var NEUTRONER = [{namn:"Långsam", snabb:false}, {namn:"Snabb", snabb:true}];
+    var snabb = false;
+    function delas(){ return kind === 235 || snabb; }   // uran-238 delas bara av en snabb neutron
+    var TEMPO = [{namn:"Normalt", f:1}, {namn:"Långsamt", f:0.3}];
+
+    var kind = 235, tempo = 1, fas = "redo", t = 0, raf = null, senast = 0, aktiv = false, pausad = false;
+    var neutronStart = {x:110, y:230}, nPos;
+    var bit, utNeutroner, slingor, foton;
+
+    /* ---------- nukleonerna: fasta platser inom en enhetsskiva ---------- */
+    function prickar(n, fro){
+      var ut = [], gyllene = Math.PI*(3 - Math.sqrt(5));
+      for (var i = 0; i < n; i++){ var r = Math.sqrt((i + 0.5)/n), a = i*gyllene + fro; ut.push([r*Math.cos(a), r*Math.sin(a), (i*7) % 3 === 0]); }
+      return ut;
+    }
+    var P1 = prickar(26, 0.3), P2 = prickar(18, 1.1);
+    // I den hela kärnan fyller nukleonerna hela droppen; de 26 längst bak längs
+    // axeln hör till den tyngre biten, de 18 längst fram till den lättare.
+    var HEL = prickar(44, 0.7).slice().sort(function(a, b){ return a[0] - b[0]; });
+    var HEL1 = HEL.slice(0, 26), HEL2 = HEL.slice(26);
+
+    /* ---------- filtret som gör att cirklarna flyter ihop som en droppe ---------- */
+    var defs = el("defs", {}, svg);
+    var f = el("filter", {id:"droppe", x:"-50%", y:"-50%", width:"200%", height:"200%"}, defs);
+    el("feGaussianBlur", {in:"SourceGraphic", stdDeviation:"7", result:"b"}, f);
+    el("feColorMatrix", {in:"b", mode:"matrix", values:"1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"}, f);
+    var klipp = el("clipPath", {id:"klipp-karna"}, defs);
+    el("rect", {x:0, y:150, width:706, height:516}, klipp);
+    var scen = el("g", {"clip-path":"url(#klipp-karna)"}, svg);
+    var ritaStapel = Stapel(el("g", {}, svg), 720, 64, 600, 380, 1,
+      {rubrik:true, forklaring:true, etiketter:["Kärnenergi", "Rörelse", "Värme"], etikettStorlek:15, forklaringText:"Kärn- och rörelseenergi"});
+    var neutrongrepp = el("circle", {r:26, fill:"transparent", class:"grepp"}, svg);
+
+    /* ---------- utslaget som funktion av tiden ---------- */
+    function utslag(){
+      if (fas === "svang"){
+        if (delas()){
+          if (t < T_STAR) return amp(t)*Math.sin(W_SV*t);
+          var tau = t - T_STAR;                // den sista svängningen vänder inte
+          return A_F*W_SV/KAPPA*(Math.exp(KAPPA*tau) - 1);
+        }
+        var env = A_238*Math.sin(Math.PI*Math.min(1, t/T_238));
+        return env*Math.sin(W_SV*t);
+      }
+      return 0;
+    }
+    function smooth(a, b, x){ var u = Math.max(0, Math.min(1, (x - a)/(b - a))); return u*u*(3 - 2*u); }
+
+    // Formen i axelns koordinater. Avlång (e > 0): två lober som glider isär
+    // (tyngdpunkten står still) och krymper från kärnans radie mot bitarnas,
+    // och en ellips mellan dem som är midjan; midjan smalnar av och är borta
+    // när e når SSC. Hoptryckt (e < 0): en tillplattad ellips. Vid e = 0 är
+    // alla tre samma klot, så formen går mjukt över åt båda hållen.
+    function form(e){
+      if (e < 0){
+        var str = 1 - 0.30*Math.min(-e, SSC)/R, rx = R*str, ry = R/Math.sqrt(str);
+        return {delar:[{ell:true, x:0, rx:rx, ry:ry}], lob:[{x:0, r:R1}, {x:0, r:R2}], sx:rx/R, sy:ry/R, w:0};
+      }
+      var u = Math.min(1, e/SSC), d = u*SSC, k = Math.pow(u, 0.7);
+      var r1 = R + (R1 - R)*k, r2 = R + (R2 - R)*k;
+      var x1 = -d*A2/M, x2 = d*A1/M;
+      var hals = R*Math.pow(1 - u, 1.2), mitt = (x1 + x2)/2;
+      var nrx = d/2 + 0.6*Math.min(r1, r2)*(1 - u) + 1;
+      return {delar:[{x:x1, r:r1}, {x:x2, r:r2}, {ell:true, x:mitt, rx:nrx, ry:hals}],
+        lob:[{x:x1, r:r1}, {x:x2, r:r2}], sx:(d + r1 + r2)/(2*R), sy:Math.max(r1, hals)/R, w:smooth(0.3, 0.9, u)};
+    }
+
+    function ritaDroppe(g, delar){
+      var ytter = el("g", {filter:"url(#droppe)"}, g), inner = el("g", {filter:"url(#droppe)"}, g);
+      delar.forEach(function(d){
+        if (d.ell){
+          if (d.ry < 1) return;
+          el("ellipse", {cx:d.x, cy:0, rx:d.rx + 2.2, ry:d.ry + 2.2, fill:"#4a4a46"}, ytter);
+          el("ellipse", {cx:d.x, cy:0, rx:d.rx, ry:d.ry, fill:"#efeadf"}, inner);
+        } else if (d.r > 0.5){
+          el("circle", {cx:d.x, cy:0, r:d.r + 2.2, fill:"#4a4a46"}, ytter);
+          el("circle", {cx:d.x, cy:0, r:d.r, fill:"#efeadf"}, inner);
+        }
+      });
+    }
+    function nukleon(g, x, y, q){ el("circle", {cx:x, cy:y, r:3.4, fill:q[2] ? "#c7ab78" : "#d9d4c6", stroke:"#8d8b84", "stroke-width":0.5}, g); }
+    function varld(x){ return {x:CX + x*UX, y:CY + x*UY}; }
+
+    function rita(){
+      tom(scen);
+      var lok = el("g", {transform:"translate("+CX+" "+CY+") rotate("+(AXEL*180/Math.PI).toFixed(2)+")"}, scen);
+      if (bit){
+        // efter delningen: två vanliga cirklar som far isär längs axeln
+        [[bit[0].x, R1, P1], [bit[1].x, R2, P2]].forEach(function(b){
+          el("circle", {cx:b[0], cy:0, r:b[1], fill:"#efeadf", stroke:"#4a4a46", "stroke-width":2.2}, lok);
+          b[2].forEach(function(q){ nukleon(lok, b[0] + q[0]*b[1]*0.78, q[1]*b[1]*0.78, q); });
+        });
+        utNeutroner.forEach(function(n){ el("circle", {cx:n.x, cy:n.y, r:5.5, fill:"#5f6f80", stroke:"#2b2b28", "stroke-width":1}, scen); });
+      } else {
+        var e = utslag(), fm = form(e);
+        ritaDroppe(lok, fm.delar);
+        // nukleonerna glider från sina platser i den hela droppen till varsin lob
+        [[HEL1, P1, fm.lob[0].x, Math.min(R1, fm.lob[0].r)], [HEL2, P2, fm.lob[1].x, Math.min(R2, fm.lob[1].r)]].forEach(function(gr){
+          gr[1].forEach(function(q, n){
+            var h = gr[0][n], ax = h[0]*R*0.8*fm.sx, ay = h[1]*R*0.8*fm.sy;
+            var bx = gr[2] + q[0]*gr[3]*0.78, by = q[1]*gr[3]*0.78;
+            nukleon(lok, ax + (bx - ax)*fm.w, ay + (by - ay)*fm.w, q);
+          });
+        });
+      }
+      // neutronen på väg in
+      if (fas === "redo" || fas === "flyg"){
+        var nx = fas === "redo" ? neutronStart.x : nPos.x, ny = fas === "redo" ? neutronStart.y : nPos.y;
+        if (fas === "redo"){
+          var dx = CX - nx, dy = CY - ny, l = Math.hypot(dx, dy);
+          el("line", {x1:nx + dx/l*14, y1:ny + dy/l*14, x2:CX - dx/l*(R + 10), y2:CY - dy/l*(R + 10), stroke:"#b8b5ac", "stroke-width":1.6, "stroke-dasharray":"0.1 7", "stroke-linecap":"round"}, scen);
+          text("neutron", {x:nx, y:ny - 16, "font-size":15, "text-anchor":"middle", fill:"#6b6b66", class:"h"}, scen);
+        }
+        if (snabb){   // fartstreck bakom en snabb neutron
+          var ddx = CX - nx, ddy = CY - ny, ll = Math.hypot(ddx, ddy) || 1;
+          [-4, 0, 4].forEach(function(o){
+            el("line", {x1:nx - ddx/ll*12 - ddy/ll*o, y1:ny - ddy/ll*12 + ddx/ll*o, x2:nx - ddx/ll*30 - ddy/ll*o, y2:ny - ddy/ll*30 + ddx/ll*o, stroke:"#8d8b84", "stroke-width":1.4}, scen);
+          });
+        }
+        el("circle", {cx:nx, cy:ny, r:6.5, fill:"#5f6f80", stroke:"#2b2b28", "stroke-width":1.2}, scen);
+      }
+      if (foton){
+        var fx = CX + Math.cos(foton.a)*(R + 10 + foton.d), fy = CY + Math.sin(foton.a)*(R + 10 + foton.d), d = "M " + fx + " " + fy;
+        for (var i = 1; i <= 6; i++){ var a = i*10, sv = (i % 2 ? 1 : -1)*6;
+          d += " L " + (fx + Math.cos(foton.a)*a - Math.sin(foton.a)*sv).toFixed(1) + " " + (fy + Math.sin(foton.a)*a + Math.cos(foton.a)*sv).toFixed(1); }
+        el("path", {d:d, fill:"none", stroke:"#c49a5a", "stroke-width":2.2, opacity:(1 - foton.d/400).toFixed(2)}, scen);
+      }
+      slingor.forEach(function(sl){
+        var a = sl.alder, op = Math.max(0, (1 - a)*0.85), d2 = "M " + sl.x + " " + (sl.y - 8 - a*18);
+        for (var j = 1; j <= 3; j++) d2 += " q " + (j % 2 ? 4 : -4) + " -5 0 -10";
+        el("path", {d:d2, fill:"none", stroke:"#c49a5a", "stroke-width":1.6, "stroke-linecap":"round", opacity:op.toFixed(2)}, scen);
+      });
+      neutrongrepp.setAttribute("cx", neutronStart.x); neutrongrepp.setAttribute("cy", neutronStart.y);
+      neutrongrepp.style.display = fas === "redo" ? "" : "none";
+
+      if (bit){
+        var s = bit[1].x - bit[0].x, ep = ECOUL/ETOT*Math.pow(SSC/s, 4);
+        ritaStapel(ep, (0.5*A1*bit[0].v*bit[0].v + 0.5*A2*bit[1].v*bit[1].v)/ETOT, 1);
+      } else ritaStapel(1, 0, 1);
+    }
+
+    /* ---------- förlopp ---------- */
+    function steg(dt){
+      t += dt;
+      if (fas === "flyg"){
+        var dx = CX - neutronStart.x, dy = CY - neutronStart.y, l = Math.hypot(dx, dy), u = Math.min(1, t/(snabb ? T_FLYG_SNABB : T_FLYG));
+        nPos = {x:neutronStart.x + dx/l*(l - R)*u, y:neutronStart.y + dy/l*(l - R)*u};
+        if (u >= 1){ fas = "svang"; t = 0; }
+      } else if (fas === "svang"){
+        if (delas() && utslag() >= SSC){
+          // droppen går av; bitarna har redan lite fart isär från sista svängningen
+          // Farten isär är densamma som i den sista svängningen, så att rörelsen
+          // fortsätter utan ryck; den rörelseenergin räknas av från lägesenergin.
+          var tau = t - T_STAR, vs = Math.min(0.5*VREL, A_F*W_SV*Math.exp(KAPPA*tau));
+          bit = [{x:-SSC*A2/M, v:-vs*A2/M}, {x:SSC*A1/M, v:vs*A1/M}];
+          ECOUL = ETOT - 0.5*MU_R*vs*vs;
+          var hals = varld((bit[0].x + R1 + bit[1].x - R2)/2);
+          utNeutroner = [-2.0, 0.6, 2.7].map(function(a){ return {x:hals.x, y:hals.y, vx:480*Math.cos(a), vy:480*Math.sin(a)}; });
+          fas = "isar"; t = 0;
+        } else if (!delas() && t >= T_238){ fas = "foton"; t = 0; foton = {a:-2.3, d:0}; }
+      } else if (fas === "foton"){
+        foton.d = 400*t/T_FOTON;
+        if (t >= T_FOTON){ foton = null; fas = "klar"; }
+      } else if (fas === "isar"){
+        // Skalorna är hoptryckta: i verkligheten är repulsionen över långt innan
+        // bitarna kommit en atomdiameter bort, medan bromsningen sker över
+        // tusentals atomer. Därför avtar lägesenergin här som (SSC/s)^4 i stället
+        // för SSC/s, så att den hinner bli rörelseenergi innan bitarna bromsas.
+        var s = bit[1].x - bit[0].x, F = 4*ECOUL*Math.pow(SSC/s, 4)/s;
+        bit[0].v -= F/A1*dt; bit[1].v += F/A2*dt;
+        bit.forEach(function(b, i){
+          if (Math.abs(b.x) > MATERIAL){
+            b.v *= Math.exp(-GAMMA*dt);
+            b.tid = (b.tid || 0) + dt;
+            if (b.tid > 0.08 && Math.abs(b.v) > 8){ b.tid = 0; var w = varld(b.x); slingor.push({x:w.x, y:w.y - (i ? R2 : R1) + 6, alder:0}); }
+            if (Math.abs(b.v) < 3) b.v = 0;
+          }
+          b.x += b.v*dt;
+        });
+        utNeutroner.forEach(function(n){ n.x += n.vx*dt; n.y += n.vy*dt; });
+        if (bit[0].v === 0 && bit[1].v === 0) fas = "klar";
+      }
+      slingor.forEach(function(sl){ sl.alder += dt; });
+      slingor = slingor.filter(function(sl){ return sl.alder < 1; });
+    }
+
+    // Hela förloppet räknas ut i förväg som bilder, så att tidsreglaget kan
+    // dras fram och tillbaka.
+    var bilder = [];
+    function kopia(){
+      return {fas:fas, t:t, nPos:nPos ? {x:nPos.x, y:nPos.y} : null, ECOUL:ECOUL,
+        bit:bit ? bit.map(function(b){ return {x:b.x, v:b.v}; }) : null,
+        ut:utNeutroner.map(function(n){ return {x:n.x, y:n.y}; }),
+        foton:foton ? {a:foton.a, d:foton.d} : null,
+        slingor:slingor.map(function(sl){ return {x:sl.x, y:sl.y, alder:sl.alder}; })};
+    }
+    function simulera(){
+      fas = "flyg"; t = 0; nPos = {x:neutronStart.x, y:neutronStart.y}; slingor = []; foton = null; bit = null; utNeutroner = []; ECOUL = ETOT;
+      bilder = [kopia()];
+      var dt = 1/(2*spel.FPS);
+      for (var i = 0; i < 2*spel.FPS*30; i++){
+        steg(dt);
+        if (i % 2 === 1) bilder.push(kopia());
+        if (fas === "klar" && slingor.length === 0) break;
+      }
+      if (fas === "klar"){ for (var k = 0; k < spel.FPS/2; k++) bilder.push(kopia()); }
+    }
+    function visaBild(i){
+      if (i === 0){ visaStart(); return; }   // i början syns startläget, så att neutronen går att flytta
+      var b = bilder[i];
+      fas = b.fas; t = b.t; nPos = b.nPos; ECOUL = b.ECOUL; bit = b.bit; foton = b.foton; slingor = b.slingor;
+      utNeutroner = b.ut;
+      rita();
+    }
+    function visaStart(){ fas = "redo"; t = 0; slingor = []; foton = null; bit = null; utNeutroner = []; ECOUL = ETOT; rita(); }
+    var spel = Spelare(sek, visaBild, {start:"Skjut in neutronen", igen:"Spela igen"},
+      function(){ simulera(); return {n:bilder.length, loopa:false}; });
+    var bOm = sek.querySelector('[data-knapp="omstart"]');
+    function redo(){ spel.tom(); bOm.disabled = true; beskriv(); visaStart(); }
+    sek.querySelector('[data-knapp="huvud"]').addEventListener("click", function(){
+      bOm.disabled = false;
+      if (spel.spelar()) spel.paus(); else spel.spela();
+    });
+    sek.querySelector('[data-glid="tid"]').addEventListener("input", function(){ bOm.disabled = false; });
+    bOm.addEventListener("click", redo);
+    valrad(sek.querySelector('[data-val="karna"]'), KARNOR, 0, function(a){ kind = a.u; redo(); });
+    valrad(sek.querySelector('[data-val="neutron"]'), NEUTRONER, 0, function(a){ snabb = a.snabb; redo(); });
+    valrad(sek.querySelector('[data-val="tempo"]'), TEMPO, 0, function(a){ spel.tempo(a.f); });
+
+    /* ---------- dra neutronen dit den ska starta ---------- */
+    var drar = false;
+    neutrongrepp.addEventListener("pointerdown", function(e){ e.preventDefault(); drar = true; neutrongrepp.setPointerCapture(e.pointerId); neutrongrepp.classList.add("drar"); });
+    neutrongrepp.addEventListener("pointermove", function(e){
+      if (!drar) return;
+      var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      var q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      var dx = q.x - CX, dy = q.y - CY, l = Math.hypot(dx, dy);
+      if (l < R + 80){ dx *= (R + 80)/l; dy *= (R + 80)/l; }   // inte inne i kärnan
+      neutronStart = {x:Math.max(80, Math.min(690, CX + dx)), y:Math.max(175, Math.min(640, CY + dy))};
+      spel.tom(); visaStart();   // förloppet räknas om med den nya startpunkten
+    });
+    function slapp(){ drar = false; neutrongrepp.classList.remove("drar"); }
+    neutrongrepp.addEventListener("pointerup", slapp);
+    neutrongrepp.addEventListener("pointercancel", slapp);
+
+    /* ---------- texten under figuren ---------- */
+    var besk = sek.querySelector(".beskrivning");
+    function beskriv(){
+      var t2;
+      if (delas()){
+        t2 = (kind === 235 && !snabb) ? "<b>En långsam neutron räcker för att få uran-235 att dela sig.</b> "
+          : (kind === 235 ? "<b>Även en snabb neutron kan få uran-235 att dela sig.</b> "
+          : "<b>En snabb neutron har tillräckligt med energi för att få även uran-238 att dela sig.</b> ");
+        t2 += "Kärnan svänger som en vattendroppe, allt kraftigare, tills den snörs av och delas i två mindre kärnor och några neutroner. "
+          + "Bitarna är positivt laddade och stöter bort varandra, så kärnenergin blir rörelseenergi, och när de bromsas av atomerna runt omkring blir den värme.";
+      } else {
+        t2 = "<b>Uran-238 svänger av stöten men faller tillbaka.</b> "
+          + "En långsam neutron ger inte tillräckligt med energi för att droppen ska snöras av. "
+          + "Kärnan skickar ut lite strålning och lugnar sig, och kärnenergin ligger kvar.";
+      }
+      besk.innerHTML = "<p>" + t2 + "</p>";
+    }
+
+    redo();
+    return {
+      aktiv: function(on){ aktiv = on; spel.aktiv(on); rita(); },
+      tillstand: function(){
+        var ut = {fas:fas, t:t, e:bit ? null : utslag()};
+        if (bit){ var s = bit[1].x - bit[0].x; ut.ep = ECOUL/ETOT*Math.pow(SSC/s, 4); ut.ek = (0.5*A1*bit[0].v*bit[0].v + 0.5*A2*bit[1].v*bit[1].v)/ETOT; ut.x = [bit[0].x, bit[1].x]; ut.v = [bit[0].v, bit[1].v]; }
+        return ut;
+      }
+    };
+  };
+
+  /* =====================================================================
+     SIDA 7  SAMMANFATTNING: VARIFRÅN KOM ENERGIN?
+     En kedja i sju led från solen till värmen i mattan och kudden på sidan
+     med vagnen. Man börjar vid vagnen som dras bakåt så att vikten lyfts
+     från golvet, och stegar bakåt (varifrån kom energin?) eller
+     framåt (vart tar den vägen?). Led man inte har kommit till ännu visas som
+     ett frågetecken. När alla led har visats syns en avslutande mening.
+     Ingen matematik, bara formerna och övergångarna.
+     ===================================================================== */
+  DEMO.kedja = function(sek){
+    var S = 'stroke="#2b2b28" stroke-width="1.8"';
+    // vagnen på bordet, i samma stil som framsidans ikon
+    var BORD = '<line x1="4" y1="84" x2="116" y2="84" stroke="#4a4a46" stroke-width="2"/>' +
+      '<rect x="6" y="28" width="86" height="5" fill="#e6e1d4" stroke="#4a4a46" stroke-width="1.4"/>' +
+      '<rect x="12" y="33" width="5" height="51" fill="#e6e1d4" stroke="#4a4a46" stroke-width="1.2"/>' +
+      '<rect x="80" y="33" width="5" height="51" fill="#e6e1d4" stroke="#4a4a46" stroke-width="1.2"/>' +
+      '<circle cx="95" cy="30" r="6" fill="#e6e1d4" stroke="#4a4a46" stroke-width="1.6"/>';
+    function VAGN(x){ return '<rect x="' + x + '" y="15" width="30" height="10" rx="2" fill="#b9c3cc" ' + S + '/>' +
+      '<circle cx="' + (x+7) + '" cy="26" r="2.4" fill="#2b2b28"/><circle cx="' + (x+23) + '" cy="26" r="2.4" fill="#2b2b28"/>'; }
+    function SNORE(x, resten){ return '<path d="M' + x + ' 20 ' + resten + '" fill="none" stroke="#4a4a46" stroke-width="1.4"/>'; }
+    function VIKT(y){ return '<rect x="94" y="' + y + '" width="14" height="14" fill="#8f8a7f" ' + S + '/>'; }
+    var LED = [
+      {namn:"Solen", form:"Kärnenergi", klass:"",
+       text:"Djupt inne i solen slås små atomkärnor ihop till större. Det är tvärtom mot urankärnan som delades, men på samma sätt försvinner lite massa och blir energi, som strålar ut från solen.",
+       ikon:'<g stroke="#c9962e" stroke-width="2.2" stroke-linecap="round">' +
+         [0,1,2,3,4,5,6,7].map(function(k){ var a = k*Math.PI/4, c = Math.cos(a), s = Math.sin(a);
+           return '<line x1="' + (60+29*c).toFixed(1) + '" y1="' + (45+29*s).toFixed(1) + '" x2="' + (60+39*c).toFixed(1) + '" y2="' + (45+39*s).toFixed(1) + '"/>'; }).join("") +
+         '</g><circle cx="60" cy="45" r="21" fill="#f0c75e" stroke="#c9962e" stroke-width="1.8"/>'},
+      {namn:"Ljuset", form:"Strålning", klass:"",
+       text:"Energin färdas som ljus genom rymden. Ungefär åtta minuter efter att den lämnat solen når den jorden.",
+       ikon:'<circle cx="16" cy="45" r="11" fill="#f0c75e" stroke="#c9962e" stroke-width="1.6"/>' +
+         [26,45,64].map(function(y){ return '<path d="M34 ' + y + ' q5 -6 10 0 t10 0 t10 0 t10 0 t10 0 t10 0" fill="none" stroke="#d1a93c" stroke-width="2"/>' +
+           '<path d="M98 ' + (y-5) + ' L106 ' + y + ' L98 ' + (y+5) + '" fill="none" stroke="#d1a93c" stroke-width="2" stroke-linejoin="round"/>'; }).join("")},
+      {namn:"Växten", form:"Kemisk energi", klass:"",
+       text:"Växten fångar ljuset med sina blad och bygger socker av luft och vatten. Energin från ljuset finns nu lagrad i sockret som kemisk energi.",
+       ikon:'<line x1="20" y1="80" x2="100" y2="80" stroke="#4a4a46" stroke-width="2"/>' +
+         '<path d="M60 80 C60 62 61 46 60 22" fill="none" ' + S + '/>' +
+         '<path d="M60 52 C46 52 36 44 32 34 C46 34 56 40 60 52 Z" fill="#b9c99c" stroke="#5f6b48" stroke-width="1.6"/>' +
+         '<path d="M60 40 C72 40 82 32 86 22 C72 22 63 28 60 40 Z" fill="#b9c99c" stroke="#5f6b48" stroke-width="1.6"/>' +
+         '<path d="M60 22 C54 16 54 10 60 6 C66 10 66 16 60 22 Z" fill="#b9c99c" stroke="#5f6b48" stroke-width="1.6"/>'},
+      {namn:"Maten", form:"Kemisk energi", klass:"",
+       text:"Du äter växter, eller djur som har ätit växter. Kroppen bryter ned maten, och musklerna kan använda den kemiska energin.",
+       ikon:'<path d="M60 30 C48 20 30 24 30 46 C30 66 44 82 54 80 C57 79 63 79 66 80 C76 82 90 66 90 46 C90 24 72 20 60 30 Z" fill="#e3a593" ' + S + '/>' +
+         '<path d="M60 30 C60 22 62 16 66 12" fill="none" ' + S + '/>' +
+         '<path d="M64 20 C70 12 80 12 84 16 C78 22 70 22 64 20 Z" fill="#b9c99c" stroke="#5f6b48" stroke-width="1.6"/>'},
+      {namn:"Vikten lyfts", form:"Lägesenergi", klass:"lage",
+       text:"Vikten står på golvet. Du drar vagnen bakåt över bordet, och snöret lyfter vikten. Musklerna gör ett arbete, och vikten får lägesenergi.",
+       ikon:BORD + VAGN(12) + SNORE(42, 'L94 26 L101 32 L101 40') +
+         '<rect x="94" y="70" width="14" height="14" fill="none" stroke="#b8b5ac" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+         '<path d="M112 72 L112 50 M108.5 55 L112 50 L115.5 55" fill="none" stroke="#b8b5ac" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' + VIKT(40) +
+         '<path d="M40 9 L16 9 M22 4 L16 9 L22 14" fill="none" stroke="#4a4a46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'},
+      {namn:"Vikten faller", form:"Rörelseenergi", klass:"rorelse",
+       text:"Du släpper vagnen. Vikten faller och drar vagnen med sig, och lägesenergin blir rörelseenergi hos både vikten och vagnen, precis som på sidan Vikten som drar vagnen.",
+       ikon:BORD + VAGN(46) + SNORE(76, 'L94 26 L101 32 L101 58') + VIKT(58) +
+         '<g stroke="#b8b5ac" stroke-width="2" stroke-linecap="round"><line x1="30" y1="20" x2="42" y2="20"/><line x1="34" y1="26" x2="42" y2="26"/>' +
+         '<line x1="112" y1="56" x2="112" y2="70"/><line x1="116" y1="60" x2="116" y2="68"/></g>'},
+      {namn:"Värme", form:"Värme", klass:"varme",
+       text:"Vikten och vagnen bromsas in, vikten av mattan och vagnen av kudden. Rörelseenergin blir värme, och mattan och kudden blir en aning varmare. Värme är också en sorts rörelse: atomerna skakar lite snabbare än förut.",
+       ikon:BORD + '<rect x="84" y="16" width="5" height="12" rx="1.5" fill="#e8dcc0" stroke="#4a4a46" stroke-width="1.4"/>' + VAGN(54) +
+         '<path d="M84 22 Q92 30 94 26 M101 32 Q98 50 101 66" fill="none" stroke="#4a4a46" stroke-width="1.4"/>' +
+         '<rect x="91" y="80" width="22" height="4" rx="1.5" fill="#e8dcc0" stroke="#4a4a46" stroke-width="1.2"/>' + VIKT(66) +
+         '<g fill="none" stroke="#c9a46a" stroke-width="2" stroke-linecap="round">' +
+         '<path d="M86 12 q-4 -5 0 -10"/><path d="M114 74 q-4 -5 0 -10 t0 -10"/><path d="M88 74 q-4 -5 0 -10 t0 -10"/></g>'}
+    ];
+    var START = 4;
+    var kedja = sek.querySelector(".kedja");
+    var rubrik = sek.querySelector(".kedjetext h4"), stycke = sek.querySelector(".kedjetext p");
+    var bBak = sek.querySelector('[data-knapp="bakat"]'), bFram = sek.querySelector('[data-knapp="framat"]');
+    var slut = sek.querySelector(".kedjeslut");
+    var FRAGA = '<circle cx="60" cy="45" r="30" fill="none" stroke="#c9c6ba" stroke-width="1.8" stroke-dasharray="5 5"/>' +
+      '<text x="60" y="56" text-anchor="middle" font-size="32" font-weight="700" fill="#c9c6ba" font-family="Helvetica Neue,Helvetica,Arial,sans-serif">?</text>';
+    var sedda, vald;
+    var knappar = LED.map(function(l, i){
+      if (i > 0){ var pil = document.createElement("span"); pil.className = "kpil"; pil.textContent = "→"; kedja.appendChild(pil); }
+      var b = document.createElement("button");
+      b.className = "lank";
+      b.innerHTML = '<svg viewBox="0 0 120 90" xmlns="' + NS + '"></svg><div class="lanknamn"></div><div class="form"></div>';
+      b.querySelector(".lanknamn").textContent = l.namn;
+      var f = b.querySelector(".form"); f.textContent = l.form; if (l.klass) f.classList.add(l.klass);
+      b.addEventListener("click", function(){ if (sedda[i]) valj(i); });
+      kedja.appendChild(b);
+      return b;
+    });
+    function rita(){
+      knappar.forEach(function(b, i){
+        b.classList.toggle("dold", !sedda[i]);
+        b.classList.toggle("vald", i === vald);
+        b.disabled = !sedda[i];
+        b.querySelector("svg").innerHTML = sedda[i] ? LED[i].ikon : FRAGA;
+      });
+      rubrik.textContent = LED[vald].namn;
+      stycke.textContent = LED[vald].text;
+      bBak.disabled = vald === 0;
+      bFram.disabled = vald === LED.length - 1;
+      slut.classList.toggle("syns", sedda.every(Boolean));
+    }
+    function valj(i){ vald = i; sedda[i] = true; rita(); }
+    bBak.addEventListener("click", function(){ if (vald > 0) valj(vald - 1); });
+    bFram.addEventListener("click", function(){ if (vald < LED.length - 1) valj(vald + 1); });
+    function nollstall(){ sedda = LED.map(function(_, i){ return i === START; }); vald = START; rita(); }
+    nollstall();
+    return {aktiv:function(){}};
+  };
+
+  DEMO.kommer = function(){ return {aktiv:function(){}}; };
+
+  /* =====================================================================
+     RAMEN: sidor, progressionsvisare, panel, navigering, skalning
+     ===================================================================== */
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var rail = document.getElementById("rail");
+  var bNext = document.getElementById("next"), bPrev = document.getElementById("prev");
+  var panel = document.getElementById("panel");
+  var sidor = Array.prototype.slice.call(deck.querySelectorAll("section"));
+  var instanser = [];
+
+  sidor.forEach(function(sek, i){
+    sek.classList.add("slide");
+    // rubrikraden
+    var fram = sek.dataset.demo === "framsida";
+    var rub = document.createElement("div");
+    rub.className = "rubrik";
+    rub.innerHTML = '<h2>' + (sek.dataset.etikett || 'Demo ' + i) + '</h2><h3></h3><div class="strecket"></div><div class="infoknappar"></div>';
+    rub.querySelector("h3").textContent = sek.dataset.titel;
+    var ik = rub.querySelector(".infoknappar");
+    [["info","Om modellen"],["uppgifter","Uppgifter"]].forEach(function(p){
+      var mall = sek.querySelector("template." + p[0]);
+      if (!mall) return;
+      var b = document.createElement("button");
+      b.textContent = p[1] + " ▸";
+      b.addEventListener("click", function(){ oppnaPanel(p[1], mall); });
+      ik.appendChild(b);
+    });
+    if (!fram) sek.insertBefore(rub, sek.firstChild);
+    instanser.push((DEMO[sek.dataset.demo] || DEMO.kommer)(sek));
+
+    var row = document.createElement("div");
+    row.className = "railrow";
+    row.innerHTML = '<div class="railnum">' + (fram ? '·' : i) + '</div><div class="dot"></div><div class="railnamn"></div>';
+    row.querySelector(".railnamn").textContent = sek.dataset.meny || sek.dataset.titel;
+    row.title = sek.dataset.titel;
+    row.addEventListener("click", function(){ visa(i); });
+    rail.appendChild(row);
+  });
+  var lab = document.createElement("div");
+  lab.className = "raillabel"; lab.textContent = "demo";
+  rail.appendChild(lab);
+
+  function oppnaPanel(titel, mall){
+    document.getElementById("paneltitel").textContent = titel;
+    var inn = document.getElementById("panelinnehall");
+    inn.innerHTML = ""; inn.appendChild(mall.content.cloneNode(true));
+    panel.classList.add("oppen"); panel.setAttribute("aria-hidden", "false");
+    stage.classList.add("menyundan");
+  }
+  function stangPanel(){ panel.classList.remove("oppen"); panel.setAttribute("aria-hidden", "true"); stage.classList.remove("menyundan"); }
+  document.getElementById("stang").addEventListener("click", stangPanel);
+
+  var n = -1;
+  function visa(i){
+    i = Math.max(0, Math.min(sidor.length-1, i));
+    if (i === n) return;
+    stangPanel();
+    if (n >= 0) instanser[n].aktiv(false);
+    n = i;
+    sidor.forEach(function(s, k){ s.classList.toggle("on", k === n); });
+    rail.querySelectorAll(".railrow").forEach(function(r, k){
+      r.classList.toggle("active", k === n);
+      r.querySelector(".dot").classList.toggle("now", k === n);
+      r.querySelector(".dot").classList.toggle("done", k < n);
+    });
+    bPrev.disabled = n === 0;
+    bNext.disabled = n === sidor.length-1;
+    // Är nästa sida en sammanfattning (data-etikett) står dess namn på knappen i stället för "Nästa"
+    var nasta = sidor[n+1];
+    bNext.textContent = (nasta && nasta.dataset.etikett ? nasta.dataset.etikett : "Nästa") + " ▶";
+    instanser[n].aktiv(true);
+  }
+  window.__visa = visa;
+  bNext.addEventListener("click", function(){ visa(n+1); });
+  bPrev.addEventListener("click", function(){ visa(n-1); });
+  // Pilarna på tangentbordet bläddrar mellan sidorna, utom när ett reglage har
+  // fokus (där flyttar pilarna reglaget).
+  document.addEventListener("keydown", function(e){
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if (e.key === "ArrowRight"){ e.preventDefault(); visa(n+1); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); visa(n-1); }
+  });
+
+  function passa(){
+    var s = Math.min(window.innerWidth/1600, window.innerHeight/900);
+    stage.style.transform = "scale(" + s + ")";
+    stage.style.margin = (900*s - 900)/2 + "px " + (1600*s - 1600)/2 + "px";
+  }
+  window.addEventListener("resize", passa);
+  passa();
+  visa(0);
+  window.__demo = instanser;
+})();
+</script>
+</body>
+</html>
