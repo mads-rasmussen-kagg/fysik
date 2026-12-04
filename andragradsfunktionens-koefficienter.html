@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andragradsfunktionens koefficienter</title>
+<!--
+  andragradsfunktionens-koefficienter.html
+
+  Inledande undersökning i Matematik nivå 2c: f(x) = ax² + bx + c med
+  glidare för a, b och c. Eleven undersöker en koefficient i taget med
+  hjälp av riktade frågor i högerspalten. Frågorna ligger i utfällbara
+  avsnitt, och bara ett avsnitt är öppet åt gången. Symmetrilinje, vertex
+  och nollställen hör till nästa steg och nämns inte här.
+
+  Två hjälpmedel utöver glidarna:
+  * Spår: knappen växlar mellan Spår och Rensa spår. När spåret är på lämnar grafen svaga kopior efter sig medan
+    man drar, var och en med sin lägsta eller högsta punkt markerad. Det är
+    främst till för b, vars verkan är svår att se annars: punkterna bildar
+    en ny parabel genom (0, c).
+  * Utmaningen: en streckad målgraf med enkla koefficienter som eleven ska
+    träffa med glidarna. Avsnittet säger till när alla tre stämmer.
+
+  Knappen Slutsatser öppnar ett överlägg med korta slutsatser om vad varje
+  koefficient gör med grafen. Det har tre utfällbara delar (c, a och b),
+  var och en med en statisk figur. Under b finns ett lager till, "Varför gör b så?", som
+  delar upp f(x) i parabeln ax² + c och linjen bx. Överlägget stängs med
+  Stäng, Escape eller ett klick utanför rutan.
+
+  Knappen Nollställ a, b och c under glidarna sätter a = 1, b = 0, c = 0 och rensar
+  spåret. Vyn och en eventuell målgraf lämnas orörda.
+
+  Scenen är 1600 x 900 och skalas som en enhet till fönstret, som i
+  sinusparametrar.html. Grafen dras, zoomas med hjul, nyp eller knapparna,
+  och en axel sträcks för sig genom att dra i dess siffror. Axlarna har
+  samma skala från början, så att parabelns form inte förvrängs.
+
+  Matten sätts i en inbäddad delmängd av Latin Modern Math (siffror,
+  tecken och kursiva a, b, c, f, x, y). Kvadraten skrivs som upphöjd 2.
+-->
+<style>
+  /* Delmängd av Latin Modern Math (GUST Font License) */
+  @font-face{font-family:"LMM";src:url(data:font/woff2;base64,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) format("woff2")}
+  :root{
+    --bg:#f4f6f8; --panel:#fbfcfd; --text:#2e3a46; --svag:#7d8a97;
+    --linje:#8193a5; --tunn:#d3dbe3;
+    --rut:#e2e8ee; --rut-fin:#eff2f5;
+    --kurva:#2f6a9a; --mal:#8fb0cf;
+    --knapp:#e8edf2; --knapp-kant:#d3dbe3;
+    --aktiv:#3f6f96; --aktiv-text:#f4f8fb;
+  }
+  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+  #scen{-webkit-user-select:none;user-select:none}
+  .varde input{-webkit-user-select:text;user-select:text}
+  #scen{
+    position:absolute; left:50%; top:50%; width:1600px; height:900px;
+    transform-origin:0 0; color:var(--text);
+    font-family:"Charter","Iowan Old Style","Georgia","Times New Roman",serif;
+  }
+  .m{font-family:"LMM","Latin Modern Roman","CMU Serif","STIX Two Text","Cambria","Times New Roman",serif;white-space:nowrap}
+  .m .v{margin-right:.02em}
+  .m .vf{margin-right:.06em}
+  .m .rel{margin:0 .3em}
+  .m .bin{margin:0 .22em}
+  .m sup{font-size:.68em;line-height:0;position:relative;top:-.05em;margin-left:.04em}
+
+  /* Formeln ovanför grafen: allmänt uttryck i svagare färg, insatta värden
+     i full svärta. */
+  #formel{position:absolute;left:370px;top:40px;width:740px;height:70px;display:flex;align-items:center;font-size:33px}
+  #formel .allm{color:var(--svag)}
+
+  #graf{position:absolute;left:370px;top:150px;width:740px;height:710px;touch-action:none;cursor:grab;
+        border:1.5px solid var(--tunn);border-radius:6px;box-sizing:border-box;background:var(--panel)}
+  #graf text{font-family:"LMM","Latin Modern Roman","CMU Serif","STIX Two Text","Cambria","Times New Roman",serif;fill:var(--text)}
+  #graf .halo{stroke:var(--panel);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}
+
+  #zoom{position:absolute;left:916px;top:166px;display:flex;gap:10px}
+  #zoom button{width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center}
+
+  button{
+    font:inherit;color:var(--text);background:var(--knapp);border:2px solid var(--knapp-kant);
+    border-radius:8px;cursor:pointer;touch-action:manipulation;
+  }
+  button:hover{border-color:#bcc8d4}
+  button:focus, input[type=range]:focus{outline:none}
+  button:focus-visible{outline:2px solid var(--mal);outline-offset:2px}
+  button.på{background:var(--aktiv);color:var(--aktiv-text);border-color:var(--aktiv)}
+
+  /* Vänsterspalten: glidarna överst, spårknapparna längst ner */
+  #styr{position:absolute;left:40px;top:150px;width:300px;display:flex;flex-direction:column;gap:40px}
+  .param{margin:0 0 30px}
+  .param:last-child{margin-bottom:0}
+  .param .rubrik{font-size:33px;display:flex;align-items:center;height:50px}
+  .varde{display:inline-flex;align-items:center;min-width:56px;height:44px;padding:0 4px;
+         border-bottom:2px dotted var(--knapp-kant);cursor:text}
+  .varde input{font:inherit;width:110px;border:none;background:var(--panel);outline:2px solid var(--mal);padding:2px 4px}
+  .intervall{display:flex;justify-content:space-between;font-size:20px;color:var(--svag);margin-top:2px}
+  #sparrad{display:flex;flex-direction:column;gap:12px}
+  #sparrad button{height:58px;font-size:27px}
+  #sparrad .hint{font-size:19px;color:var(--svag);line-height:1.35;margin:6px 0 0}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;
+    background:transparent;touch-action:manipulation;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--knapp-kant)}
+  input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--knapp-kant)}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:34px;height:34px;border-radius:50%;margin-top:-13px;
+    background:var(--aktiv);border:5px solid var(--panel);box-shadow:0 0 0 1.5px var(--aktiv);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:24px;height:24px;border-radius:50%;
+    background:var(--aktiv);border:5px solid var(--panel);box-shadow:0 0 0 1.5px var(--aktiv);
+  }
+
+  /* Högerspalten: frågorna i utfällbara avsnitt */
+  #rubrik{position:absolute;left:1140px;top:34px;width:420px}
+  #rubrik h1{font-size:30px;font-weight:normal;margin:0 0 8px;line-height:1.2}
+  #rubrik p{font-size:20px;color:var(--svag);margin:0;line-height:1.35}
+  #fragor{position:absolute;left:1140px;top:150px;width:420px;height:710px;display:flex;flex-direction:column;gap:8px}
+  #fragor details{overflow:hidden;background:var(--panel);border:1.5px solid var(--knapp-kant);border-radius:8px;flex:none}
+  #fragor details[open]{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-color:#bccad7}
+  #fragor summary{list-style:none;cursor:pointer;font-size:25px;height:52px;padding:0 16px;display:flex;align-items:center;
+                  background:var(--knapp);border-radius:6px}
+  #fragor details[open] summary{border-radius:6px 6px 0 0;border-bottom:1.5px solid var(--knapp-kant)}
+  #fragor summary::-webkit-details-marker{display:none}
+  #fragor summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;
+                         transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+  #fragor details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+  #fragor summary .m{margin-left:.3em}
+  .innehall{padding:12px 16px 14px;overflow-y:auto;font-size:21px;line-height:1.36}
+  .innehall p{margin:0 0 10px}
+  .innehall ol{margin:0;padding-left:1.5em}
+  .innehall li{margin:0 0 8px;padding-left:.2em}
+  .innehall li:last-child{margin-bottom:0}
+  .innehall .m{font-size:1.08em}
+  .knapprad{display:flex;gap:10px;margin:4px 0 12px}
+  .knapprad button{font-size:21px;padding:7px 16px}
+  #traff{min-height:1.4em;margin:0;color:var(--svag)}
+  #traff.ja{color:var(--kurva);font-weight:bold}
+
+  /* Slutsatserna: ett överlägg över hela scenen. Delarna fälls ut en i
+     taget, med statisk figur till vänster och text till höger. */
+  #facit{position:absolute;inset:0;z-index:20;display:none;background:rgba(236,240,244,.82)}
+  #facit.visa{display:block}
+  #facit .ruta{position:absolute;left:50px;top:34px;width:1500px;height:832px;box-sizing:border-box;padding:22px 36px 26px;
+               display:flex;flex-direction:column;
+               background:var(--panel);border:1.5px solid #bccad7;border-radius:10px;box-shadow:0 12px 40px rgba(46,58,70,.13)}
+  #facit header{display:flex;align-items:center;justify-content:space-between;height:50px;margin-bottom:14px;flex:none}
+  #facit h2{font-size:31px;font-weight:normal;margin:0}
+  #facit header button{font-size:22px;padding:7px 18px}
+  #facit .del{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+  #facit details{overflow:hidden;background:var(--panel);border:1.5px solid var(--knapp-kant);border-radius:8px;flex:none}
+  #facit details[open]{flex:1 1 auto;min-height:0;border-color:#bccad7}
+  #facit summary{list-style:none;cursor:pointer;font-size:25px;height:54px;padding:0 20px;display:flex;align-items:center;background:var(--knapp)}
+  #facit details[open] summary{border-bottom:1.5px solid var(--knapp-kant)}
+  #facit summary::-webkit-details-marker{display:none}
+  #facit summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;
+                        transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+  #facit details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+  #facit summary .m{margin-left:.3em}
+  #facit .vy{display:flex;gap:40px;padding:22px 24px;align-items:flex-start}
+  #facit .vy[hidden]{display:none}
+  #facit svg{display:block;flex:none;width:560px;height:380px}
+  #facit svg text{font-family:"LMM","Latin Modern Roman","CMU Serif","STIX Two Text","Cambria","Times New Roman",serif}
+  #facit .text{font-size:22px;line-height:1.42}
+  #facit .text ul{margin:0;padding-left:1.1em}
+  #facit .text li{margin:0 0 12px}
+  #facit .text p{margin:0 0 14px}
+  #facit .text h3{font-size:23px;font-weight:normal;margin:0 0 8px}
+  #facit .text .m{font-size:1.08em}
+  #facit .text button{font-size:21px;padding:7px 18px;margin-top:2px}
+  #bVarfor .text{font-size:21px;line-height:1.38}
+  #bVarfor .text li{margin-bottom:8px}
+  #bVarfor .text p{margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="scen">
+  <div id="formel" class="m"></div>
+
+  <svg id="graf" viewBox="0 0 740 710" aria-label="Graf till andragradsfunktionen"></svg>
+
+  <div id="zoom">
+    <button id="zIn" title="Zooma in" aria-label="Zooma in"><svg width="24" height="24"><path d="M3 12h18M12 3v18" stroke="currentColor" stroke-width="3"/></svg></button>
+    <button id="zUt" title="Zooma ut" aria-label="Zooma ut"><svg width="24" height="24"><path d="M3 12h18" stroke="currentColor" stroke-width="3"/></svg></button>
+    <button id="zHem" title="Återställ vyn" aria-label="Återställ vyn"><svg width="26" height="26"><path d="M3 13L13 4l10 9M6 11v11h5v-6h4v6h5V11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></button>
+  </div>
+
+  <div id="styr">
+    <div>
+      <div class="param"><div class="rubrik"><span class="m" data-namn="a"></span><span class="varde m" data-p="a"></span></div>
+        <input type="range" data-p="a" min="-3" max="3" step="0.1" aria-label="a">
+        <div class="intervall m"><span>−3</span><span>3</span></div></div>
+      <div class="param"><div class="rubrik"><span class="m" data-namn="b"></span><span class="varde m" data-p="b"></span></div>
+        <input type="range" data-p="b" min="-6" max="6" step="0.1" aria-label="b">
+        <div class="intervall m"><span>−6</span><span>6</span></div></div>
+      <div class="param"><div class="rubrik"><span class="m" data-namn="c"></span><span class="varde m" data-p="c"></span></div>
+        <input type="range" data-p="c" min="-6" max="6" step="0.1" aria-label="c">
+        <div class="intervall m"><span>−6</span><span>6</span></div></div>
+    </div>
+
+    <div id="sparrad">
+      <button id="nollstall">Nollställ <span class="m" data-i="a"></span>, <span class="m" data-i="b"></span> och <span class="m" data-i="c"></span></button>
+      <button id="spar">Spår</button>
+      <button id="visaFacit">Slutsatser</button>
+      <p class="hint">Klicka på ett värde för att skriva in det själv.</p>
+    </div>
+  </div>
+
+  <div id="rubrik">
+    <h1>Vad gör <span class="m" data-i="a"></span>, <span class="m" data-i="b"></span> och <span class="m" data-i="c"></span>?</h1>
+    <p>Undersök en koefficient i taget, uppifrån och ner. Skriv dina svar på papper.</p>
+  </div>
+
+  <div id="fragor">
+    <details open>
+      <summary>1. Konstanten <span class="m" data-i="c"></span></summary>
+      <div class="innehall">
+        <ol>
+          <li>Dra långsamt i <span class="m" data-i="c"></span>. Hur ändras grafen, och vad förblir likadant?</li>
+          <li>Ställ in några helt andra värden på <span class="m" data-i="a"></span> och <span class="m" data-i="b"></span> och dra i <span class="m" data-i="c"></span> igen. Gör <span class="m" data-i="c"></span> samma sak nu?</li>
+          <li>Var skär grafen <span class="m" data-i="y"></span>-axeln? Jämför med värdet på <span class="m" data-i="c"></span>. Varför blir det alltid så? Tänk på vad <span class="m" data-u="f(0)"></span> blir.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>2. Koefficienten <span class="m" data-i="a"></span></summary>
+      <div class="innehall">
+        <ol>
+          <li>Dra i <span class="m" data-i="a"></span>. Hur skiljer sig grafen när <span class="m" data-i="a"></span> är positivt från när <span class="m" data-i="a"></span> är negativt?</li>
+          <li>Vad händer med grafen när <span class="m" data-i="a"></span> blir större och större? Och när <span class="m" data-i="a"></span> kommer nära 0?</li>
+          <li>Finns det någon punkt på grafen som ligger still medan du drar i <span class="m" data-i="a"></span>? Prova med andra värden på <span class="m" data-i="b"></span> och <span class="m" data-i="c"></span> också.</li>
+          <li>Ställ in <span class="m" data-u="b = 2"></span> och <span class="m" data-u="c = 1"></span> och dra sedan <span class="m" data-i="a"></span> till 0. Vilken sorts graf får du? Använd funktionsuttrycket för att förklara varför.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>3. Koefficienten <span class="m" data-i="b"></span></summary>
+      <div class="innehall">
+        <p>Nollställ först och sätt sedan <span class="m" data-u="c = 2"></span>.</p>
+        <ol>
+          <li>Dra långsamt i <span class="m" data-i="b"></span>. Ändrar grafen form, eller bara läge?</li>
+          <li>Vilken punkt på grafen ligger still medan du drar i <span class="m" data-i="b"></span>?</li>
+          <li>Slå på <i>Spår</i> och dra <span class="m" data-i="b"></span> från <span class="m">−6</span> till 6. Vilken väg tar grafens lägsta punkt? Vad liknar banan?</li>
+          <li>Hamnar den lägsta punkten till vänster eller till höger om <span class="m" data-i="y"></span>-axeln när <span class="m" data-i="b"></span> är positivt? Gör om samma sak med <span class="m" data-u="a = −1"></span>. Vad ändras?</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>4. Sammanfatta</summary>
+      <div class="innehall">
+        <ol>
+          <li>Beskriv med en mening var vad <span class="m" data-i="a"></span>, <span class="m" data-i="b"></span> och <span class="m" data-i="c"></span> gör med grafen.</li>
+          <li>Vilken av dem var svårast att beskriva? Varför tror du att det är så?</li>
+          <li>Titta på <span class="m" data-u="f(x) = −2x² + 3x + 4"></span> utan att rita. Vad kan du säga om grafen direkt? Kontrollera sedan med glidarna.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details id="utmaning">
+      <summary>5. Utmaning: träffa grafen</summary>
+      <div class="innehall">
+        <p>Tryck på <i>Ny graf</i>. Ställ sedan in <span class="m" data-i="a"></span>, <span class="m" data-i="b"></span> och <span class="m" data-i="c"></span> så att din graf lägger sig exakt på den streckade.</p>
+        <div class="knapprad"><button id="nyMal">Ny graf</button><button id="taBortMal">Ta bort</button></div>
+        <p id="traff"></p>
+        <ol>
+          <li>Vilken koefficient är lättast att bestämma först, och vilken sparar du till sist? Varför?</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <div id="facit" role="dialog" aria-label="Slutsatser">
+    <div class="ruta">
+      <header><h2>Slutsatser</h2><button id="stangFacit">Stäng</button></header>
+      <div class="del">
+        <details open>
+          <summary>Vad gör konstanten <span class="m" data-i="c"></span>?</summary>
+          <div class="vy">
+            <svg id="figC" viewBox="0 0 560 380"></svg>
+            <div class="text"><ul>
+              <li><span class="m" data-i="c"></span> flyttar hela grafen uppåt eller nedåt. Formen ändras inte.</li>
+              <li>Grafen skär alltid <span class="m" data-i="y"></span>-axeln i <span class="m" data-u="(0, c)"></span>, eftersom <span class="m" data-u="f(0) = a · 0² + b · 0 + c = c"></span>.</li>
+            </ul></div>
+          </div>
+        </details>
+        <details>
+          <summary>Vad gör koefficienten <span class="m" data-i="a"></span>?</summary>
+          <div class="vy">
+            <svg id="figA" viewBox="0 0 560 380"></svg>
+            <div class="text"><ul>
+              <li><span class="m" data-u="a > 0"></span>: grafen öppnar sig uppåt och har en lägsta punkt.<br><span class="m" data-u="a < 0"></span>: grafen öppnar sig nedåt och har en högsta punkt.</li>
+              <li>Ju längre från 0 <span class="m" data-i="a"></span> ligger, desto smalare blir grafen. Nära 0 blir den flack.</li>
+              <li><span class="m" data-u="a = 0"></span> ger <span class="m" data-u="f(x) = bx + c"></span>, en rät linje. Då är det ingen andragradsfunktion längre.</li>
+              <li>Punkten <span class="m" data-u="(0, c)"></span> ligger still när <span class="m" data-i="a"></span> ändras.</li>
+            </ul></div>
+          </div>
+        </details>
+        <details id="facitB">
+          <summary>Vad gör koefficienten <span class="m" data-i="b"></span>?</summary>
+          <div class="vy" id="bVad">
+            <svg id="figB" viewBox="0 0 560 380"></svg>
+            <div class="text"><ul>
+              <li><span class="m" data-i="b"></span> ändrar inte formen. Grafen flyttas både i sidled och i höjdled, men går hela tiden genom <span class="m" data-u="(0, c)"></span>.</li>
+              <li>Den lägsta punkten följer en parabel som öppnar sig åt andra hållet (streckad i figuren).</li>
+              <li>Har <span class="m" data-i="a"></span> och <span class="m" data-i="b"></span> samma tecken hamnar den lägsta (eller högsta) punkten till vänster om <span class="m" data-i="y"></span>-axeln. Har de olika tecken hamnar den till höger.</li>
+            </ul>
+            <button id="visaVarfor">Varför gör <span class="m" data-i="b"></span> så?</button></div>
+          </div>
+          <div class="vy" id="bVarfor" hidden>
+            <svg id="figVarfor" viewBox="0 0 560 380"></svg>
+            <div class="text">
+              <p>Dela upp: <span class="m" data-u="x² + 2x + 2 = (x² + 2) + 2x"></span>. Grafen är parabeln <span class="m" data-u="y = x² + 2"></span> plus linjen <span class="m" data-u="y = 2x"></span>.</p>
+              <ul>
+                <li>I <span class="m" data-u="x = 0"></span> är <span class="m" data-u="2x = 0"></span>, så punkten <span class="m" data-u="(0, 2)"></span> flyttar sig inte.</li>
+                <li>Till höger om <span class="m" data-i="y"></span>-axeln är <span class="m" data-u="2x"></span> positivt och grafen lyfts. Till vänster är det negativt och grafen trycks ner.</li>
+                <li>Därför glider den lägsta punkten åt vänster och nedåt. Större <span class="m" data-i="b"></span> lyfter och trycker hårdare.</li>
+              </ul>
+              <p>Kvadratkomplettering visar samma sak: <span class="m" data-u="x² + 2x + 2 = (x + 1)² + 1"></span>. Samma <span class="m" data-i="b"></span> flyttar grafen i sidled och nedåt på en gång, och de två förflyttningarna går inte att styra var för sig.</p>
+              <button id="tillbakaB">Tillbaka</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var GW = 740, GH = 710;
+
+  var scen = document.getElementById("scen");
+  var svg = document.getElementById("graf");
+
+  function skala(){
+    var s = Math.min(window.innerWidth/1600, window.innerHeight/900);
+    scen.style.transform = "translate(" + (-800*s) + "px," + (-450*s) + "px) scale(" + s + ")";
+  }
+  window.addEventListener("resize", skala);
+  skala();
+
+  // ---------- Tillstånd ----------
+  var st = {a:1, b:0, c:0, spar:false};
+  var spar = [];      // sparade kurvor {a, b, c} när Spår är påslaget
+  var mal = null;     // målgrafen i utmaningen, {a, b, c} eller null
+  var vy;
+
+  function f(x){ return (st.a*x + st.b)*x + st.c; }
+
+  // ---------- Tal och matte ----------
+  function fmt(x, dec){
+    var s = x.toFixed(dec);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s;
+  }
+  function minus(s){ return s.replace(/-/g, "−"); }
+  var KOD = {a:0x1D44E, b:0x1D44F, c:0x1D450, f:0x1D453, x:0x1D465, y:0x1D466};
+  function kursiv(c){ return String.fromCodePoint(KOD[c]); }
+  function I(c){ return '<span class="v' + (c === "f" ? " vf" : "") + '">' + kursiv(c) + '</span>'; }
+  function op(c){ return '<span class="bin">' + c + '</span>'; }
+  function rel(c){ return '<span class="rel">' + c + '</span>'; }
+  var X2 = I("x") + "<sup>2</sup>";
+
+  // Enkel sättning av korta uttryck i frågorna, till exempel "f(x) = −2x² + 3x + 4"
+  function satt(s){
+    var ut = "", i;
+    for (i = 0; i < s.length; i++){
+      var t = s[i];
+      if (KOD[t]) ut += I(t);
+      else if (t === "²") ut += "<sup>2</sup>";
+      else if (t === "=" || t === "<" || t === ">") ut += rel(t === "<" ? "&lt;" : t === ">" ? "&gt;" : t);
+      else if (t === "·") ut += op(t);
+      else if (t === ",") ut += ",&thinsp;";
+      else if (t === "+" || t === "−"){
+        // Binärt tecken efter en term, annars förtecken
+        var fore = s.slice(0, i).replace(/\s+$/, "").slice(-1);
+        ut += /[0-9a-z²)]/.test(fore) ? op(t) : t;
+      }
+      else if (t !== " ") ut += t;
+    }
+    return ut;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i]"), function(e){ e.innerHTML = I(e.getAttribute("data-i")); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-u]"), function(e){ e.innerHTML = satt(e.getAttribute("data-u")); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-namn]"), function(e){ e.innerHTML = I(e.getAttribute("data-namn")) + rel("="); });
+
+  // Högerledet med insatta värden: termer med koefficienten 0 utelämnas,
+  // och koefficienten 1 skrivs inte ut framför x² och x.
+  function hogerled(){
+    var termer = [[st.a, X2], [st.b, I("x")], [st.c, ""]], s = "";
+    termer.forEach(function(t){
+      var v = Math.abs(t[0]), vs = fmt(v, 2);
+      if (vs === "0") return;
+      var tal = (t[1] && vs === "1") ? "" : vs;
+      if (s === "") s = (t[0] < 0 ? "−" : "") + tal + t[1];
+      else s += op(t[0] < 0 ? "−" : "+") + tal + t[1];
+    });
+    return s === "" ? "0" : s;
+  }
+  function uppdateraFormel(){
+    // Allt i ett enda inline-element, så att exponenterna inte blir egna flexdelar
+    document.getElementById("formel").innerHTML = "<span>" +
+      I("f") + "(" + I("x") + ")" + rel("=") +
+      '<span class="allm">' + I("a") + X2 + op("+") + I("b") + I("x") + op("+") + I("c") + "</span>" +
+      rel("=") + hogerled() + "</span>";
+  }
+
+  // ---------- Glidare och värden ----------
+  var glid = {}, varde = {};
+  Array.prototype.forEach.call(document.querySelectorAll("input[type=range]"), function(e){ glid[e.getAttribute("data-p")] = e; });
+  Array.prototype.forEach.call(document.querySelectorAll(".varde"), function(e){ varde[e.getAttribute("data-p")] = e; });
+
+  // Tolkar inskrivna värden med decimalpunkt eller komma och − eller -
+  function tolka(s){
+    s = s.trim().replace(/−/g, "-").replace(/,/g, ".").replace(/\s+/g, "");
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    var x = parseFloat(s);
+    return isFinite(x) ? x : null;
+  }
+
+  Object.keys(glid).forEach(function(p){
+    glid[p].addEventListener("input", function(){
+      st[p] = parseFloat(glid[p].value);
+      sparaSpar(false);
+      uppdatera(false);
+    });
+  });
+
+  Object.keys(varde).forEach(function(p){
+    var sp = varde[p];
+    sp.addEventListener("click", function(){
+      if (sp.querySelector("input")) return;
+      var inp = document.createElement("input");
+      inp.value = minus(fmt(st[p], 3));
+      inp.setAttribute("inputmode", "decimal");
+      sp.innerHTML = "";
+      sp.appendChild(inp);
+      inp.focus(); inp.select();
+      var avbryt = false;
+      inp.addEventListener("keydown", function(e){
+        if (e.key === "Enter") inp.blur();
+        else if (e.key === "Escape"){ avbryt = true; inp.blur(); }
+      });
+      inp.addEventListener("blur", function(){
+        var x = avbryt ? null : tolka(inp.value);
+        if (x !== null){ st[p] = x; sparaSpar(true); }
+        sp.innerHTML = "";
+        uppdatera(true);
+      });
+    });
+  });
+
+  // ---------- Spår ----------
+  // En ny kopia sparas när någon koefficient ändrats minst 0.2 sedan förra.
+  function sparaSpar(alltid){
+    if (!st.spar) return;
+    var s = spar[spar.length - 1];
+    if (!alltid && s && Math.max(Math.abs(s.a - st.a), Math.abs(s.b - st.b), Math.abs(s.c - st.c)) < 0.199) return;
+    spar.push({a:st.a, b:st.b, c:st.c});
+    if (spar.length > 150) spar.shift();
+  }
+  var sparKnapp = document.getElementById("spar");
+  // En knapp: Spår slår på, Rensa spår tar bort spåret och slår av
+  sparKnapp.addEventListener("click", function(){
+    st.spar = !st.spar;
+    spar = [];
+    if (st.spar) sparaSpar(true);
+    sparKnapp.classList.toggle("på", st.spar);
+    sparKnapp.textContent = st.spar ? "Rensa spår" : "Spår";
+    rita();
+  });
+
+  // ---------- Frågorna ----------
+  // Bara ett avsnitt öppet åt gången
+  var avsnitt = document.querySelectorAll("#fragor details");
+  Array.prototype.forEach.call(avsnitt, function(d){
+    d.querySelector("summary").addEventListener("click", function(e){
+      e.preventDefault();
+      var var_oppen = d.open;
+      Array.prototype.forEach.call(avsnitt, function(x){ x.open = false; });
+      d.open = !var_oppen;
+    });
+  });
+  // Nollställ: a = 1, b = 0, c = 0 och tomt spår. Vyn och målgrafen lämnas.
+  document.getElementById("nollstall").addEventListener("click", function(){
+    st.a = 1; st.b = 0; st.c = 0;
+    spar = [];
+    if (st.spar) sparaSpar(true);
+    uppdatera(true);
+  });
+
+  // ---------- Utmaningen ----------
+  // Målgrafen har enkla koefficienten och sin lägsta eller högsta punkt
+  // väl inne i standardvyn, så att den går att se och träffa.
+  var traff = document.getElementById("traff");
+  function slump(lista){ return lista[Math.floor(Math.random()*lista.length)]; }
+  function nyttMal(){
+    var as = [-2, -1, -0.5, 0.5, 1, 2], f0 = mal;
+    for (var n = 0; n < 500; n++){
+      var a = slump(as), b = Math.floor(Math.random()*9) - 4, c = Math.floor(Math.random()*9) - 4;
+      var xv = -b/(2*a), yv = c - b*b/(4*a);
+      if (Math.abs(xv) > 4.5 || Math.abs(yv) > 5) continue;
+      if (b === 0 && n < 400) continue;
+      if (f0 && f0.a === a && f0.b === b && f0.c === c) continue;
+      if (Math.abs(a - st.a) < 0.05 && Math.abs(b - st.b) < 0.05 && Math.abs(c - st.c) < 0.05) continue;
+      return {a:a, b:b, c:c};
+    }
+    return {a:1, b:-2, c:-3};
+  }
+  function traffad(){
+    return mal && Math.abs(mal.a - st.a) < 0.05 && Math.abs(mal.b - st.b) < 0.05 && Math.abs(mal.c - st.c) < 0.05;
+  }
+  function uppdateraTraff(){
+    if (!mal){ traff.textContent = ""; traff.classList.remove("ja"); return; }
+    var ja = traffad();
+    traff.classList.toggle("ja", ja);
+    traff.innerHTML = ja ? "Träff! Din graf ligger exakt på den streckade." : "Den streckade grafen väntar.";
+  }
+  document.getElementById("nyMal").addEventListener("click", function(){ mal = nyttMal(); uppdateraTraff(); rita(); });
+  document.getElementById("taBortMal").addEventListener("click", function(){ mal = null; uppdateraTraff(); rita(); });
+
+  function uppdatera(alla){
+    uppdateraFormel();
+    Object.keys(varde).forEach(function(p){
+      if (!varde[p].querySelector("input")) varde[p].innerHTML = minus(fmt(st[p], 2));
+      if (alla) glid[p].value = st[p];
+    });
+    uppdateraTraff();
+    rita();
+  }
+
+  // ---------- Vyn ----------
+  // Samma skala på båda axlarna: 14 enheter i x-led över 740 bildpunkter
+  function standardVy(){
+    var hy = 7*GH/GW;
+    vy = {x0:-7, x1:7, y0:-hy, y1:hy};
+  }
+  function begransa(){
+    var sx = vy.x1 - vy.x0, sy = vy.y1 - vy.y0, m;
+    if (sx < 0.05 || sx > 2000){ m = (vy.x0 + vy.x1)/2; sx = Math.min(2000, Math.max(0.05, sx)); vy.x0 = m - sx/2; vy.x1 = m + sx/2; }
+    if (sy < 0.05 || sy > 2000){ m = (vy.y0 + vy.y1)/2; sy = Math.min(2000, Math.max(0.05, sy)); vy.y0 = m - sy/2; vy.y1 = m + sy/2; }
+  }
+  function px(x){ return (x - vy.x0)/(vy.x1 - vy.x0)*GW; }
+  function py(y){ return GH - (y - vy.y0)/(vy.y1 - vy.y0)*GH; }
+  function dx(X){ return vy.x0 + X/GW*(vy.x1 - vy.x0); }
+  function dy(Y){ return vy.y0 + (GH - Y)/GH*(vy.y1 - vy.y0); }
+
+  function zooma(z, X, Y){
+    var ax = dx(X), ay = dy(Y);
+    vy.x0 = ax + (vy.x0 - ax)*z; vy.x1 = ax + (vy.x1 - ax)*z;
+    vy.y0 = ay + (vy.y0 - ay)*z; vy.y1 = ay + (vy.y1 - ay)*z;
+    begransa();
+  }
+
+  // ---------- Rutnät ----------
+  // [steg, finsteg, decimaler] så att ett steg blir minst 50 bildpunkter
+  function steg(ppu){
+    for (var e = -3; e <= 3; e++){
+      var b = Math.pow(10, e), ms = [[1, .2], [2, .5], [5, 1]];
+      for (var i = 0; i < 3; i++) if (ms[i][0]*b*ppu >= 50) return [ms[i][0]*b, ms[i][1]*b, Math.max(0, -e)];
+    }
+    return [1000, 200, 0];
+  }
+
+  function el(namn, attr, foralder){
+    var e = document.createElementNS(NS, namn);
+    for (var k in attr) e.setAttribute(k, attr[k]);
+    (foralder || svg).appendChild(e);
+    return e;
+  }
+  function text(str, attr, foralder){
+    var t = el("text", attr, foralder);
+    t.textContent = str;
+    return t;
+  }
+  function farg(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  function kurvbana(a, b, c){
+    var d = "";
+    for (var i = 0; i <= GW; i += 1){
+      var x = dx(i), y = py((a*x + b)*x + c);
+      y = Math.max(-5000, Math.min(GH + 5000, y));
+      d += (i ? "L" : "M") + i + " " + y.toFixed(2);
+    }
+    return d;
+  }
+  function vandpunkt(k){
+    if (Math.abs(k.a) < 1e-9) return null;
+    return {x:-k.b/(2*k.a), y:k.c - k.b*k.b/(4*k.a)};
+  }
+
+  function rita(){
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var defs = el("defs", {});
+    var cp = el("clipPath", {id:"ram"}, defs);
+    el("rect", {x:0, y:0, width:GW, height:GH}, cp);
+
+    var xs = steg(GW/(vy.x1 - vy.x0)), ys = steg(GH/(vy.y1 - vy.y0));
+    var g = el("g", {"clip-path":"url(#ram)"});
+    var j, X, Y;
+
+    function rutorX(s, fargen, bredd){
+      if (s*GW/(vy.x1 - vy.x0) >= 12)
+        for (j = Math.ceil(vy.x0/s); j*s <= vy.x1; j++){ X = px(j*s); el("line", {x1:X, x2:X, y1:0, y2:GH, stroke:fargen, "stroke-width":bredd}, g); }
+    }
+    function rutorY(s, fargen, bredd){
+      if (s*GH/(vy.y1 - vy.y0) >= 12)
+        for (j = Math.ceil(vy.y0/s); j*s <= vy.y1; j++){ Y = py(j*s); el("line", {x1:0, x2:GW, y1:Y, y2:Y, stroke:fargen, "stroke-width":bredd}, g); }
+    }
+    rutorX(xs[1], farg("--rut-fin"), 1); rutorY(ys[1], farg("--rut-fin"), 1);
+    rutorX(xs[0], farg("--rut"), 1);  rutorY(ys[0], farg("--rut"), 1);
+
+    // Axlar
+    var xA = px(0), yA = py(0), lin = farg("--linje");
+    var xSyns = xA >= 0 && xA <= GW, ySyns = yA >= 0 && yA <= GH;
+    if (ySyns){
+      el("line", {x1:0, x2:GW, y1:yA, y2:yA, stroke:lin, "stroke-width":1.6}, g);
+      el("path", {d:"M" + GW + " " + yA + "l-14 -6v12z", fill:lin}, g);
+    }
+    if (xSyns){
+      el("line", {x1:xA, x2:xA, y1:0, y2:GH, stroke:lin, "stroke-width":1.6}, g);
+      el("path", {d:"M" + xA + " 0l-6 14h12z", fill:lin}, g);
+    }
+
+    // Spåret: svaga kopior med lägsta eller högsta punkten markerad
+    var kf = farg("--kurva");
+    if (st.spar && spar.length){
+      var sg = el("g", {opacity:0.17}, g);
+      spar.forEach(function(k){
+        el("path", {d:kurvbana(k.a, k.b, k.c), fill:"none", stroke:kf, "stroke-width":2}, sg);
+      });
+      var pg = el("g", {}, g);
+      spar.forEach(function(k){
+        var v = vandpunkt(k);
+        if (v) el("circle", {cx:px(v.x), cy:py(v.y), r:5, fill:kf, opacity:0.55}, pg);
+      });
+    }
+
+    // Målgrafen i utmaningen
+    if (mal)
+      el("path", {d:kurvbana(mal.a, mal.b, mal.c), fill:"none", stroke:farg("--mal"), "stroke-width":4, "stroke-dasharray":"14 9", "stroke-linecap":"round"}, g);
+
+    // Kurvan
+    el("path", {d:kurvbana(st.a, st.b, st.c), fill:"none", stroke:kf, "stroke-width":3.5, "stroke-linejoin":"round"}, g);
+    if (st.spar){
+      var v = vandpunkt(st);
+      if (v) el("circle", {cx:px(v.x), cy:py(v.y), r:7, fill:kf, stroke:farg("--panel"), "stroke-width":2}, g);
+    }
+
+    // Siffror, ritade sist och med en lucka i papperfärg bakom sig
+    var lg = el("g", {});
+    var yc = Math.min(Math.max(yA + 28, 24), GH - 26);
+    for (j = Math.ceil(vy.x0/xs[0]); j*xs[0] <= vy.x1; j++){
+      if (j === 0 && xSyns) continue;
+      X = px(j*xs[0]);
+      if (X < 18 || X > GW - 18) continue;
+      text(minus(fmt(j*xs[0], xs[2])), {x:X, y:yc + 7, "font-size":22, "text-anchor":"middle", "class":"halo"}, lg);
+    }
+    var lx = xA - 10, ank = "end";
+    if (lx < 44){ lx = Math.max(xA, 0) + 10; ank = "start"; }
+    if (lx > GW - 10){ lx = GW - 10; ank = "end"; }
+    for (j = Math.ceil(vy.y0/ys[0]); j*ys[0] <= vy.y1; j++){
+      if (j === 0) continue;
+      Y = py(j*ys[0]);
+      if (Y < 14 || Y > GH - 14) continue;
+      if (ySyns && Math.abs(Y - yA) < 20) continue;
+      text(minus(fmt(j*ys[0], ys[2])), {x:lx, y:Y + 7, "font-size":22, "text-anchor":ank, "class":"halo"}, lg);
+    }
+    if (xSyns && ySyns) text("0", {x:xA - 10, y:yc + 7, "font-size":22, "text-anchor":"end", "class":"halo"}, lg);
+    if (ySyns) text(kursiv("x"), {x:GW - 14, y:yA - 14, "font-size":26, "text-anchor":"end", "class":"halo"}, lg);
+    if (xSyns) text(kursiv("y"), {x:xA + 14, y:26, "font-size":26, "class":"halo"}, lg);
+  }
+
+  // ---------- Dra, nyp och hjul ----------
+  function lok(e){
+    var r = svg.getBoundingClientRect();
+    return {x:(e.clientX - r.left)/r.width*GW, y:(e.clientY - r.top)/r.height*GH};
+  }
+  // Sträcker en axel om nedtryckningen träffar axelns siffror, annars flyttas vyn
+  function greppTyp(p){
+    var xA = px(0), yA = py(0);
+    if (yA > 0 && yA < GH && p.y > yA - 12 && p.y < yA + 48 && Math.abs(p.x - xA) > 40) return "xaxel";
+    if (xA > 0 && xA < GW && p.x > xA - 70 && p.x < xA + 12 && Math.abs(p.y - yA) > 40) return "yaxel";
+    return "flytta";
+  }
+  var pek = {}, grepp = null;
+  function antal(){ return Object.keys(pek).length; }
+  function startaGrepp(){
+    var ids = Object.keys(pek);
+    if (ids.length === 2){ grepp = {typ:"nyp"}; return; }
+    if (ids.length !== 1){ grepp = null; return; }
+    var p = pek[ids[0]], typ = greppTyp(p);
+    grepp = {typ:typ};
+    if (typ === "xaxel"){ grepp.ankarP = px(0); grepp.data = dx(p.x); }
+    else if (typ === "yaxel"){ grepp.ankarP = py(0); grepp.data = dy(p.y); }
+  }
+  svg.addEventListener("pointerdown", function(e){
+    svg.setPointerCapture(e.pointerId);
+    pek[e.pointerId] = lok(e);
+    startaGrepp();
+    if (grepp && grepp.typ === "flytta") svg.style.cursor = "grabbing";
+  });
+  svg.addEventListener("pointermove", function(e){
+    var p = lok(e);
+    if (!(e.pointerId in pek)){
+      var t = greppTyp(p);
+      svg.style.cursor = t === "xaxel" ? "ew-resize" : t === "yaxel" ? "ns-resize" : "grab";
+      return;
+    }
+    var gammal = pek[e.pointerId];
+    if (grepp && grepp.typ === "nyp"){
+      var ids = Object.keys(pek), a = pek[ids[0]], b = pek[ids[1]];
+      var m0 = {x:(a.x + b.x)/2, y:(a.y + b.y)/2}, d0 = Math.hypot(a.x - b.x, a.y - b.y);
+      pek[e.pointerId] = p;
+      a = pek[ids[0]]; b = pek[ids[1]];
+      var m1 = {x:(a.x + b.x)/2, y:(a.y + b.y)/2}, d1 = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d0 > 10 && d1 > 10) zooma(d0/d1, m0.x, m0.y);
+      flytta(m1.x - m0.x, m1.y - m0.y);
+    } else if (grepp && grepp.typ === "flytta"){
+      pek[e.pointerId] = p;
+      flytta(p.x - gammal.x, p.y - gammal.y);
+    } else if (grepp && grepp.typ === "xaxel"){
+      pek[e.pointerId] = p;
+      var sx = (p.x - grepp.ankarP)/grepp.data;
+      if (sx > 0){ var n0 = -grepp.ankarP/sx; vy.x0 = n0; vy.x1 = n0 + GW/sx; begransa(); }
+    } else if (grepp && grepp.typ === "yaxel"){
+      pek[e.pointerId] = p;
+      var sy = (grepp.ankarP - p.y)/grepp.data;
+      if (sy > 0){ vy.y0 = -(GH - grepp.ankarP)/sy; vy.y1 = vy.y0 + GH/sy; begransa(); }
+    }
+    rita();
+  });
+  function slapp(e){
+    delete pek[e.pointerId];
+    startaGrepp();
+    if (!antal()) svg.style.cursor = "grab";
+  }
+  svg.addEventListener("pointerup", slapp);
+  svg.addEventListener("pointercancel", slapp);
+  function flytta(ddx, ddy){
+    var ex = ddx/GW*(vy.x1 - vy.x0), ey = ddy/GH*(vy.y1 - vy.y0);
+    vy.x0 -= ex; vy.x1 -= ex; vy.y0 += ey; vy.y1 += ey;
+  }
+  svg.addEventListener("wheel", function(e){
+    e.preventDefault();
+    var p = lok(e), d = e.deltaY || e.deltaX;
+    zooma(Math.exp(d*(e.ctrlKey ? 0.01 : 0.0015)), p.x, p.y);
+    rita();
+  }, {passive:false});
+
+  document.getElementById("zIn").addEventListener("click", function(){ zooma(1/1.4, GW/2, GH/2); rita(); });
+  document.getElementById("zUt").addEventListener("click", function(){ zooma(1.4, GW/2, GH/2); rita(); });
+  document.getElementById("zHem").addEventListener("click", function(){ standardVy(); rita(); });
+
+
+  // ---------- Slutsatserna ----------
+  // Statiska figurer i samma stil som grafen, med lika skala på axlarna.
+  // kurvor: {a, b, c, farg, streck, etikett, ex, ey, dx, dy, ank}
+  // etikett är text eller en lista av delar [text, upphöjd?].
+  var FW = 560, FH = 380;
+  function svgText(f, x, y, delar, attr){
+    var t = el("text", Object.assign({x:x, y:y, "font-size":21, stroke:farg("--panel"), "stroke-width":5,
+                                      "paint-order":"stroke", "stroke-linejoin":"round"}, attr), f);
+    if (typeof delar === "string") delar = [[delar]];
+    var ner = 0;   // efter en exponent går nästa del tillbaka till baslinjen
+    delar.forEach(function(d){
+      var attr = d[1] ? {"font-size":14, dy:-8} : (ner ? {dy:ner} : {});
+      var ts = el("tspan", attr, t);
+      ts.textContent = d[0];
+      ner = d[1] ? 8 : 0;
+    });
+    return t;
+  }
+  function figur(id, v, kurvor, extra){
+    extra = extra || {};
+    var f = document.getElementById(id), W = FW, H = FH;
+    while (f.firstChild) f.removeChild(f.firstChild);
+    var sx = W/(v.x1 - v.x0), sy = H/(v.y1 - v.y0);
+    function X(x){ return (x - v.x0)*sx; }
+    function Y(y){ return H - (y - v.y0)*sy; }
+    function e(namn, attr, p){ return el(namn, attr, p || f); }
+    var j, rut = farg("--rut"), lin = farg("--linje");
+    for (j = Math.ceil(v.x0); j <= v.x1; j++) e("line", {x1:X(j), x2:X(j), y1:0, y2:H, stroke:rut, "stroke-width":1});
+    for (j = Math.ceil(v.y0); j <= v.y1; j++) e("line", {x1:0, x2:W, y1:Y(j), y2:Y(j), stroke:rut, "stroke-width":1});
+    e("rect", {x:.75, y:.75, width:W - 1.5, height:H - 1.5, rx:5, fill:"none", stroke:farg("--tunn"), "stroke-width":1.5});
+    e("line", {x1:0, x2:W, y1:Y(0), y2:Y(0), stroke:lin, "stroke-width":1.4});
+    e("line", {x1:X(0), x2:X(0), y1:0, y2:H, stroke:lin, "stroke-width":1.4});
+    e("path", {d:"M" + W + " " + Y(0) + "l-11 -5v10z", fill:lin});
+    e("path", {d:"M" + X(0) + " 0l-5 11h10z", fill:lin});
+    svgText(f, W - 10, Y(0) - 10, kursiv("x"), {"text-anchor":"end", fill:farg("--text")});
+    svgText(f, X(0) + 10, 22, kursiv("y"), {fill:farg("--text")});
+    var cp = e("clipPath", {id:id + "Ram"});
+    el("rect", {x:0, y:0, width:W, height:H}, cp);
+    var g = e("g", {"clip-path":"url(#" + id + "Ram)"});
+    function bana(fn, attr){
+      var d = "";
+      for (var i = 0; i <= W; i += 2){ var x = v.x0 + i/sx; d += (i ? "L" : "M") + i + " " + Math.max(-500, Math.min(H + 500, Y(fn(x)))).toFixed(1); }
+      e("path", Object.assign({d:d, fill:"none"}, attr), g);
+    }
+    if (extra.bana) bana(extra.bana, {stroke:farg("--mal"), "stroke-width":2.5, "stroke-dasharray":"9 7"});
+    kurvor.forEach(function(k){
+      var attr = {stroke:k.farg, "stroke-width":k.streck ? 2.5 : 3};
+      if (k.streck) attr["stroke-dasharray"] = "9 7";
+      bana(function(x){ return (k.a*x + k.b)*x + k.c; }, attr);
+    });
+    // Pilar från en kurva till en annan: [x, y från, y till]
+    (extra.pilar || []).forEach(function(p){
+      var x = X(p[0]), y0 = Y(p[1]), y1 = Y(p[2]), r = y1 < y0 ? 1 : -1;
+      e("line", {x1:x, x2:x, y1:y0, y2:y1 + r*9, stroke:farg("--aktiv"), "stroke-width":2}, g);
+      e("path", {d:"M" + x + " " + y1 + "l-6 " + (r*12) + "h12z", fill:farg("--aktiv")}, g);
+    });
+    (extra.punkter || []).forEach(function(p){
+      e("circle", {cx:X(p[0]), cy:Y(p[1]), r:p[2] || 5.5, fill:p[3] || farg("--kurva"), stroke:farg("--panel"), "stroke-width":2}, g);
+    });
+    // Förklaringsruta i nedre högra hörnet
+    if (extra.forklaring){
+      var n = extra.forklaring.length, bx = W - 214, by = Y(0) - 32 - (n*32 + 8);
+      e("rect", {x:bx, y:by, width:200, height:n*32 + 8, rx:6, fill:farg("--panel"), stroke:farg("--tunn"), "stroke-width":1.2});
+      extra.forklaring.forEach(function(r, i){
+        var ly = by + 22 + i*32, la = {x1:bx + 12, x2:bx + 52, y1:ly - 6, y2:ly - 6, stroke:r.farg, "stroke-width":3};
+        if (r.streck){ la["stroke-dasharray"] = "8 5"; la["stroke-width"] = 2.5; }
+        e("line", la);
+        svgText(f, bx + 62, ly, r.text, {fill:farg("--text"), "font-size":19, "stroke-width":0});
+      });
+    }
+    kurvor.forEach(function(k){
+      if (k.etikett === undefined) return;
+      var x = k.ex, y = k.ey !== undefined ? k.ey : (k.a*x + k.b)*x + k.c;
+      svgText(f, X(x) + (k.dx === undefined ? 10 : k.dx), Y(y) + (k.dy || 5), k.etikett, {"text-anchor":k.ank || "start", fill:k.farg});
+    });
+  }
+  function ritaFacit(){
+    var k1 = farg("--kurva"), k2 = "#6f97bd", k3 = "#89a9c7";
+    var A = kursiv("a"), B = kursiv("b"), C = kursiv("c"), Xk = kursiv("x"), Yk = kursiv("y");
+    var hy = 4.5*FH/FW;
+    figur("figC", {x0:-4.5, x1:4.5, y0:-2.9, y1:-2.9 + 2*hy}, [
+      {a:1, b:0, c:2,  farg:k1, etikett:C + " = 2",  ex:0, ey:2,  dx:12, dy:28},
+      {a:1, b:0, c:0,  farg:k2, etikett:C + " = 0",  ex:0, ey:0,  dx:12, dy:28},
+      {a:1, b:0, c:-2, farg:k3, etikett:C + " = −2", ex:0, ey:-2, dx:12, dy:28}
+    ], {punkter:[[0, 2], [0, 0, 5.5, k2], [0, -2, 5.5, k3]]});
+    figur("figA", {x0:-4.5, x1:4.5, y0:-hy, y1:hy}, [
+      {a:2,   b:0, c:0, farg:k1, etikett:A + " = 2",   ex:-1.15, dx:-12, ank:"end"},
+      {a:0.5, b:0, c:0, farg:k3, etikett:A + " = 0.5", ex:2.1},
+      {a:-1,  b:0, c:0, farg:k2, etikett:A + " = −1",  ex:1.5, dy:20}
+    ], {punkter:[[0, 0]]});
+    var bk = [];
+    [-4, -2, 0, 2, 4].forEach(function(b, n){
+      // b = 0 får ingen etikett: dess lägsta punkt är den fasta punkten (0, 2)
+      var ut = Math.abs(b) === 4;
+      bk.push({a:1, b:b, c:2, farg:[k3, k2, k1, k2, k3][n], etikett:b === 0 ? undefined : B + " = " + (b < 0 ? "−" : "") + Math.abs(b),
+               ex:-b/2, ey:2 - b*b/4, dx:ut ? (b > 0 ? 6 : -6) : 0, dy:27, ank:ut ? (b > 0 ? "start" : "end") : "middle"});
+    });
+    figur("figB", {x0:-4.5, x1:4.5, y0:-2.9, y1:-2.9 + 2*hy}, bk, {
+      bana:function(x){ return -x*x + 2; },
+      punkter:[[-2, -2, 5, k3], [-1, 1, 5, k2], [1, 1, 5, k2], [2, -2, 5, k3], [0, 2, 7]]
+    });
+    // Varför: parabeln x² + 2 och linjen 2x streckade, summan heldragen
+    figur("figVarfor", {x0:-3.5, x1:5.5, y0:-0.8, y1:-0.8 + 2*hy}, [
+      {a:1, b:0, c:2, farg:k3, streck:true},
+      {a:0, b:2, c:0, farg:k2, streck:true},
+      {a:1, b:2, c:2, farg:k1}
+    ], {
+      pilar:[[1, 3, 5], [0.5, 2.25, 3.25], [-0.5, 2.25, 1.25], [-1, 3, 1], [-1.5, 4.25, 1.25]],
+      punkter:[[0, 2, 6.5], [-1, 1, 5.5]],
+      forklaring:[
+        {farg:k3, streck:true, text:[[Yk + " = " + Xk], ["2", true], [" + 2"]]},
+        {farg:k2, streck:true, text:Yk + " = 2" + Xk},
+        {farg:k1, text:[[Yk + " = " + Xk], ["2", true], [" + 2" + Xk + " + 2"]]}
+      ]
+    });
+  }
+  var facit = document.getElementById("facit");
+  var facitDelar = facit.querySelectorAll("details");
+  Array.prototype.forEach.call(facitDelar, function(d){
+    d.querySelector("summary").addEventListener("click", function(e){
+      e.preventDefault();
+      var var_oppen = d.open;
+      Array.prototype.forEach.call(facitDelar, function(x){ x.open = false; });
+      d.open = !var_oppen;
+    });
+  });
+  function bVy(varfor){
+    document.getElementById("bVad").hidden = varfor;
+    document.getElementById("bVarfor").hidden = !varfor;
+  }
+  document.getElementById("visaVarfor").addEventListener("click", function(){ bVy(true); });
+  document.getElementById("tillbakaB").addEventListener("click", function(){ bVy(false); });
+  function visaFacit(ja){
+    if (ja){ bVy(false); ritaFacit(); }
+    facit.classList.toggle("visa", ja);
+  }
+  document.getElementById("visaFacit").addEventListener("click", function(){ visaFacit(true); });
+  document.getElementById("stangFacit").addEventListener("click", function(){ visaFacit(false); });
+  facit.addEventListener("click", function(e){ if (e.target === facit) visaFacit(false); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && facit.classList.contains("visa")) visaFacit(false); });
+
+  standardVy();
+  uppdatera(true);
+  if (document.fonts) document.fonts.ready.then(function(){ rita(); });
+})();
+</script>
+</body>
+</html>
