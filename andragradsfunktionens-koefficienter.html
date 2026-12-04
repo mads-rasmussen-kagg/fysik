@@ -10,12 +10,14 @@
   Inledande undersökning i Matematik nivå 2c: f(x) = ax² + bx + c med
   glidare för a, b och c. Eleven undersöker en koefficient i taget med
   hjälp av riktade frågor i högerspalten. Frågorna ligger i utfällbara
-  avsnitt, och bara ett avsnitt är öppet åt gången. Symmetrilinje, vertex
-  och nollställen hör till nästa steg och nämns inte här.
+  avsnitt, och bara ett avsnitt är öppet åt gången. Eleverna förutsätts
+  redan ha mött nollställen, symmetrilinje och vertex på en statisk graf,
+  så frågorna och slutsatserna använder de orden.
 
   Två hjälpmedel utöver glidarna:
-  * Spår: knappen växlar mellan Spår och Rensa spår. När spåret är på lämnar grafen svaga kopior efter sig medan
-    man drar, var och en med sin lägsta eller högsta punkt markerad. Det är
+  * Spår: knappen växlar mellan Spår och Rensa spår. När spåret är på
+    lämnar grafen svaga kopior efter sig medan man drar, var och en med
+    sin vertex markerad. Det är
     främst till för b, vars verkan är svår att se annars: punkterna bildar
     en ny parabel genom (0, c).
   * Utmaningen: en streckad målgraf med enkla koefficienter som eleven ska
@@ -245,8 +247,8 @@
         <ol>
           <li>Dra långsamt i <span class="m" data-i="b"></span>. Ändrar grafen form, eller bara läge?</li>
           <li>Vilken punkt på grafen ligger still medan du drar i <span class="m" data-i="b"></span>?</li>
-          <li>Slå på <i>Spår</i> och dra <span class="m" data-i="b"></span> från <span class="m">−6</span> till 6. Vilken väg tar grafens lägsta punkt? Vad liknar banan?</li>
-          <li>Hamnar den lägsta punkten till vänster eller till höger om <span class="m" data-i="y"></span>-axeln när <span class="m" data-i="b"></span> är positivt? Gör om samma sak med <span class="m" data-u="a = −1"></span>. Vad ändras?</li>
+          <li>Slå på <i>Spår</i> och dra <span class="m" data-i="b"></span> från <span class="m">−6</span> till 6. Vilken väg tar vertex? Vad liknar banan?</li>
+          <li>Hamnar vertex, och därmed symmetrilinjen, till vänster eller till höger om <span class="m" data-i="y"></span>-axeln när <span class="m" data-i="b"></span> är positivt? Gör om samma sak med <span class="m" data-u="a = −1"></span>. Vad ändras?</li>
         </ol>
       </div>
     </details>
@@ -284,7 +286,7 @@
           <div class="vy">
             <svg id="figC" viewBox="0 0 560 380"></svg>
             <div class="text"><ul>
-              <li><span class="m" data-i="c"></span> flyttar hela grafen uppåt eller nedåt. Formen ändras inte.</li>
+              <li><span class="m" data-i="c"></span> flyttar hela grafen uppåt eller nedåt. Formen och symmetrilinjen ändras inte.</li>
               <li>Grafen skär alltid <span class="m" data-i="y"></span>-axeln i <span class="m" data-u="(0, c)"></span>, eftersom <span class="m" data-u="f(0) = a · 0² + b · 0 + c = c"></span>.</li>
             </ul></div>
           </div>
@@ -294,7 +296,7 @@
           <div class="vy">
             <svg id="figA" viewBox="0 0 560 380"></svg>
             <div class="text"><ul>
-              <li><span class="m" data-u="a > 0"></span>: grafen öppnar sig uppåt och har en lägsta punkt.<br><span class="m" data-u="a < 0"></span>: grafen öppnar sig nedåt och har en högsta punkt.</li>
+              <li><span class="m" data-u="a > 0"></span>: grafen öppnar sig uppåt och vertex är grafens lägsta punkt.<br><span class="m" data-u="a < 0"></span>: grafen öppnar sig nedåt och vertex är grafens högsta punkt.</li>
               <li>Ju längre från 0 <span class="m" data-i="a"></span> ligger, desto smalare blir grafen. Nära 0 blir den flack.</li>
               <li><span class="m" data-u="a = 0"></span> ger <span class="m" data-u="f(x) = bx + c"></span>, en rät linje. Då är det ingen andragradsfunktion längre.</li>
               <li>Punkten <span class="m" data-u="(0, c)"></span> ligger still när <span class="m" data-i="a"></span> ändras.</li>
@@ -307,8 +309,8 @@
             <svg id="figB" viewBox="0 0 560 380"></svg>
             <div class="text"><ul>
               <li><span class="m" data-i="b"></span> ändrar inte formen. Grafen flyttas både i sidled och i höjdled, men går hela tiden genom <span class="m" data-u="(0, c)"></span>.</li>
-              <li>Den lägsta punkten följer en parabel som öppnar sig åt andra hållet (streckad i figuren).</li>
-              <li>Har <span class="m" data-i="a"></span> och <span class="m" data-i="b"></span> samma tecken hamnar den lägsta (eller högsta) punkten till vänster om <span class="m" data-i="y"></span>-axeln. Har de olika tecken hamnar den till höger.</li>
+              <li>Vertex följer en parabel som öppnar sig åt andra hållet (streckad i figuren).</li>
+              <li>Har <span class="m" data-i="a"></span> och <span class="m" data-i="b"></span> samma tecken hamnar vertex, och därmed symmetrilinjen, till vänster om <span class="m" data-i="y"></span>-axeln. Har de olika tecken hamnar de till höger.</li>
             </ul>
             <button id="visaVarfor">Varför gör <span class="m" data-i="b"></span> så?</button></div>
           </div>
@@ -319,7 +321,7 @@
               <ul>
                 <li>I <span class="m" data-u="x = 0"></span> är <span class="m" data-u="2x = 0"></span>, så punkten <span class="m" data-u="(0, 2)"></span> flyttar sig inte.</li>
                 <li>Till höger om <span class="m" data-i="y"></span>-axeln är <span class="m" data-u="2x"></span> positivt och grafen lyfts. Till vänster är det negativt och grafen trycks ner.</li>
-                <li>Därför glider den lägsta punkten åt vänster och nedåt. Större <span class="m" data-i="b"></span> lyfter och trycker hårdare.</li>
+                <li>Därför glider vertex åt vänster och nedåt. Större <span class="m" data-i="b"></span> lyfter och trycker hårdare.</li>
               </ul>
               <p>Kvadratkomplettering visar samma sak: <span class="m" data-u="x² + 2x + 2 = (x + 1)² + 1"></span>. Samma <span class="m" data-i="b"></span> flyttar grafen i sidled och nedåt på en gång, och de två förflyttningarna går inte att styra var för sig.</p>
               <button id="tillbakaB">Tillbaka</button>
@@ -499,7 +501,7 @@
   });
 
   // ---------- Utmaningen ----------
-  // Målgrafen har enkla koefficienten och sin lägsta eller högsta punkt
+  // Målgrafen har enkla koefficienter och sin vertex
   // väl inne i standardvyn, så att den går att se och träffa.
   var traff = document.getElementById("traff");
   function slump(lista){ return lista[Math.floor(Math.random()*lista.length)]; }
@@ -631,7 +633,7 @@
       el("path", {d:"M" + xA + " 0l-6 14h12z", fill:lin}, g);
     }
 
-    // Spåret: svaga kopior med lägsta eller högsta punkten markerad
+    // Spåret: svaga kopior med vertex markerad
     var kf = farg("--kurva");
     if (st.spar && spar.length){
       var sg = el("g", {opacity:0.17}, g);
@@ -854,7 +856,7 @@
     ], {punkter:[[0, 0]]});
     var bk = [];
     [-4, -2, 0, 2, 4].forEach(function(b, n){
-      // b = 0 får ingen etikett: dess lägsta punkt är den fasta punkten (0, 2)
+      // b = 0 får ingen etikett: dess vertex är den fasta punkten (0, 2)
       var ut = Math.abs(b) === 4;
       bk.push({a:1, b:b, c:2, farg:[k3, k2, k1, k2, k3][n], etikett:b === 0 ? undefined : B + " = " + (b < 0 ? "−" : "") + Math.abs(b),
                ex:-b/2, ey:2 - b*b/4, dx:ut ? (b > 0 ? 6 : -6) : 0, dy:27, ank:ut ? (b > 0 ? "start" : "end") : "middle"});
