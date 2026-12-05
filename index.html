@@ -564,7 +564,7 @@ const sidor = [
     ut.replaceChildren();
     ut.appendChild(tillbakaLank());
     ut.appendChild(el("h1", "", kurs.namn));
-    ut.appendChild(el("p", "ingress", "Klicka på en rubrik för att öppna. Med Filtrera kan du visa bara sidorna med ett visst nyckelord."));
+    ut.appendChild(el("p", "ingress", "Klicka på en rubrik för att öppna en sida, eller filtrera innehållet på nyckelord."));
     const sidlista = sidorForKurs(kurs.id);
     const lista = el("ul", "kurslista");
     sidlista.forEach(function (s) { lista.appendChild(demokort(s, null, false)); });
