@@ -286,8 +286,9 @@ const sidor = [
   .kurstext { color: var(--muted); font-size: 0.78rem; margin-top: 0.3rem; }
 
   .ord { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0 1rem 0.75rem; }
-  a.chip {
+  .chip {
     display: inline-block;
+    font-family: inherit;
     font-size: 0.75rem;
     line-height: 1.3;
     padding: 0.18rem 0.6rem;
@@ -298,14 +299,14 @@ const sidor = [
     border: 1px solid transparent;
     transition: color 0.15s ease, border-color 0.15s ease;
   }
-  a.chip:hover, a.chip:focus-visible { color: var(--accent); border-color: var(--accent); }
-  a.chip.aktiv { color: var(--accent); border-color: var(--accent); font-weight: 600; }
-  a.chip .antal { opacity: 0.7; margin-left: 0.3rem; }
+  .chip:hover, .chip:focus-visible { color: var(--accent); border-color: var(--accent); }
+  .chip.aktiv { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .chip .antal { opacity: 0.7; margin-left: 0.3rem; }
 
   /* Nyckelordsraden på startsidan */
   .allaord { margin-top: 0.5rem; }
   .allaord .ord { padding: 0; gap: 0.5rem; }
-  .allaord a.chip { font-size: 0.85rem; padding: 0.3rem 0.8rem; }
+  .allaord .chip { font-size: 0.85rem; padding: 0.3rem 0.8rem; }
 
   /* Kurs- och nyckelordssidorna: två kort bredvid varandra, ett per rad på smala skärmar. */
   .tillbaka {
@@ -325,10 +326,47 @@ const sidor = [
     .kurslista { grid-template-columns: minmax(0, 1fr); }
   }
   .kurslista li { margin: 0; display: flex; }
+  .kurslista li[hidden] { display: none; }
   .kurslista .kort { flex: 1; display: flex; flex-direction: column; }
   .kurslista .huvud { flex: 1; }
   .kurslista .titel { font-size: 0.95rem; }
   .kurslista .beskrivning { font-size: 0.85rem; }
+
+  /* Kurs- och nyckelordssidorna är lite bredare, med korten till vänster och ett
+     filter med sidans nyckelord till höger. På smala skärmar hamnar filtret överst. */
+  main.bred { max-width: 72rem; }
+  .sidlayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    gap: 2rem;
+    align-items: start;
+  }
+  .sidlayout.utanfilter { grid-template-columns: minmax(0, 1fr); }
+  .filter {
+    position: sticky;
+    top: 1.5rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.9rem 1rem 1rem;
+  }
+  .filter h3 {
+    font-size: 0.8rem; font-weight: 650; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 0.7rem;
+  }
+  .moln { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  button.chip { cursor: pointer; }
+  .filter .rensa {
+    display: inline-block; margin-top: 0.8rem; padding: 0;
+    font: inherit; font-size: 0.82rem; font-weight: 600;
+    background: none; border: none; color: var(--accent); cursor: pointer;
+  }
+  .filter .rensa:hover { text-decoration: underline; }
+  .filter .rensa[hidden] { display: none; }
+  @media (max-width: 56rem) {
+    .sidlayout { grid-template-columns: minmax(0, 1fr); }
+    .filter { position: static; order: -1; }
+  }
 
   footer {
     margin-top: 2rem;
@@ -417,8 +455,61 @@ const sidor = [
     return rad;
   }
 
+  // Filter med de nyckelord som finns bland sidorna i listan. Ett klick visar bara
+  // sidorna med det ordet, ett klick till (eller Visa alla) visar alla igen.
+  // uteslut är sidans eget nyckelord på nyckelordssidorna, som alla kort redan har.
+  function filterpanel(sidlista, lista, uteslut) {
+    const antal = {};
+    sidlista.forEach(function (s) {
+      (s.nyckelord || []).forEach(function (o) { if (o !== uteslut) antal[o] = (antal[o] || 0) + 1; });
+    });
+    const ord = Object.keys(antal).sort(function (a, b) { return a.localeCompare(b, "sv"); });
+    if (ord.length < 2) return null;
+    const flest = Math.max.apply(null, ord.map(function (o) { return antal[o]; }));
+
+    const panel = el("aside", "filter");
+    panel.appendChild(el("h3", "", "Filtrera"));
+    const moln = el("div", "moln");
+    let valt = null;
+    const knappar = ord.map(function (o) {
+      const b = el("button", "chip", o);
+      b.type = "button";
+      b.appendChild(el("span", "antal", String(antal[o])));
+      // vanliga ord blir lite större, som i ett ordmoln
+      b.style.fontSize = (0.78 + 0.2*(flest > 1 ? (antal[o] - 1)/(flest - 1) : 0)).toFixed(2) + "rem";
+      b.addEventListener("click", function () { valt = valt === o ? null : o; uppdatera(); });
+      moln.appendChild(b);
+      return b;
+    });
+    panel.appendChild(moln);
+    const rensa = el("button", "rensa", "Visa alla");
+    rensa.type = "button";
+    rensa.hidden = true;
+    rensa.addEventListener("click", function () { valt = null; uppdatera(); });
+    panel.appendChild(rensa);
+
+    function uppdatera() {
+      knappar.forEach(function (b, i) { b.classList.toggle("aktiv", ord[i] === valt); });
+      Array.prototype.forEach.call(lista.children, function (rad, i) {
+        rad.hidden = !!valt && (sidlista[i].nyckelord || []).indexOf(valt) === -1;
+      });
+      rensa.hidden = !valt;
+    }
+    return panel;
+  }
+
+  function sidlayout(sidlista, lista, uteslut) {
+    const lay = el("div", "sidlayout");
+    lay.appendChild(lista);
+    const panel = filterpanel(sidlista, lista, uteslut);
+    if (panel) lay.appendChild(panel);
+    else lay.classList.add("utanfilter");
+    return lay;
+  }
+
   function visaStart() {
     document.title = SIDTITEL;
+    document.querySelector("main").classList.remove("bred");
     ut.replaceChildren();
     ut.appendChild(el("h1", "", SIDTITEL));
     ut.appendChild(el("p", "ingress", "Simuleringar och interaktivt material. Välj din kurs eller ett nyckelord."));
@@ -469,25 +560,29 @@ const sidor = [
 
   function visaKurs(kurs) {
     document.title = kurs.namn + " | " + SIDTITEL;
+    document.querySelector("main").classList.add("bred");
     ut.replaceChildren();
     ut.appendChild(tillbakaLank());
     ut.appendChild(el("h1", "", kurs.namn));
-    ut.appendChild(el("p", "ingress", "Klicka på en rubrik för att öppna, eller på ett nyckelord för att se allt med samma nyckelord."));
+    ut.appendChild(el("p", "ingress", "Klicka på en rubrik för att öppna. Med Filtrera kan du visa bara sidorna med ett visst nyckelord."));
+    const sidlista = sidorForKurs(kurs.id);
     const lista = el("ul", "kurslista");
-    sidorForKurs(kurs.id).forEach(function (s) { lista.appendChild(demokort(s, null, false)); });
-    ut.appendChild(lista);
+    sidlista.forEach(function (s) { lista.appendChild(demokort(s, null, false)); });
+    ut.appendChild(sidlayout(sidlista, lista, null));
   }
 
   function visaOrd(ord) {
     document.title = versal(ord) + " | " + SIDTITEL;
+    document.querySelector("main").classList.add("bred");
     ut.replaceChildren();
     ut.appendChild(tillbakaLank());
     ut.appendChild(el("p", "overrubrik", "Nyckelord"));
     ut.appendChild(el("h1", "", versal(ord)));
     ut.appendChild(el("p", "ingress", "Alla demonstrationer med det här nyckelordet, oavsett kurs."));
+    const sidlista = sidorForOrd(ord);
     const lista = el("ul", "kurslista");
-    sidorForOrd(ord).forEach(function (s) { lista.appendChild(demokort(s, ord, true)); });
-    ut.appendChild(lista);
+    sidlista.forEach(function (s) { lista.appendChild(demokort(s, ord, true)); });
+    ut.appendChild(sidlayout(sidlista, lista, ord));
   }
 
   function visa() {
