@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hur fungerar ett ångkraftverk?</title>
+<!--
+  HUR FUNGERAR ETT ÅNGKRAFTVERK?  Nio bilder om ångkraftverkets kretslopp, med
+  huvudfrågan varför ångan efter turbinen måste kylas till vatten innan den går tillbaka
+  till pannan. Argumentet är en kedja:
+
+    a  För att börja om måste vattnet tillbaka till pannans tryck, och vägen dit
+       kostar arbete: mer ju högre trycket är medan man trycker ihop.
+    b  Ångans tryck bestäms av hur mycket energi den har och hur stor plats den har.
+       Ångan har inget minne av hur den kom dit.
+    c  På hemvägen går arbete bara in i ångan. Utan värme har den därför vid varje
+       volym samma energi som på vägen ut, alltså samma tryck, och hemvägen kostar
+       allt som utvägen gav.
+    d  Lägre tryck på hemvägen kräver mindre energi vid samma volym, och då måste
+       energi lämna ångan på något annat sätt än som arbete: som värme.
+    e  Kondensering är det effektiva sättet: ångan krymper till vatten vid lågt tryck.
+
+  Bilderna:
+    1  Kraftverket: panna, turbin, kondensor och pump i en sluten slinga
+    2  Turbinen: ångan utvidgar sig, svalnar och blir omkring 350 gånger större
+    3  Vägen tillbaka: A (kompressor) eller B (kondensor och pump)
+    4  Vad bestämmer trycket? Molekyler i en låda, reglage för energi och volym (b)
+    5  Försök A: isolerad cylinder, jämförelse med vägen ut vid samma volym (a, c)
+    6  Försök B: kylning och pumpning, samma jämförelse (d, e)
+    7  Hela varvet med pannan: slingan och ytan innanför
+    8  Kondensorn håller trycket nere: stäng av kylningen och turbinen stannar
+    9  Vart energin tar vägen: 3200 kJ in, 1300 kJ el, 1900 kJ till sjön
+
+  Varje bild kan ha vikbara rutor (knappar under texten) som lägger sig över
+  figuren: arbete som tryck gånger volymändring, varför ångan svalnar, temperatur
+  och gaslagen, varför ångan krymper, ytan innanför slingan.
+
+  Cylindermodellen (bild 5 till 7) är schematisk: utvidgningen följer p = V^(-1.4)
+  från V = 1 till V = 8, så att trycket efter turbinen syns i diagrammet. Energin
+  inne i cylindern är E = pV/0.4 plus en konstant på adiabaten och ändras linjärt
+  under kylning och kokning, så att energin går jämnt upp över ett helt varv.
+  Temperatur och tryck i avläsningen är omräknade till ungefärliga verkliga värden.
+  Siffrorna i bild 1 och 9 gäller ett idealt kraftverk med 10 MPa och 500 grader
+  före turbinen och 10 kPa i kondensorn.
+
+  Fast scen 1600x900 som skalas som en enhet. Bläddra med höger- och vänsterpil,
+  PageUp/PageDown, knapparna nere till höger eller punkterna nere i mitten.
+-->
+<style>
+  :root{ --papper:#fbfaf6; --linje:#2b2b28; --gra:#6b6b66; --ram:#5a8c3c; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--papper);overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;background:var(--papper)}
+  .bild{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none}
+  .bild.on{opacity:1;pointer-events:auto}
+  .bild .ram{position:absolute;left:532px;top:96px;width:1024px;height:576px;border:1px solid #e3e0d7;border-radius:12px;
+    overflow:hidden;background:var(--papper)}
+  .bild .ram svg{width:1024px;height:576px;display:block}
+  .bild .text{position:absolute;left:48px;top:96px;width:450px}
+  .over{font:700 15px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ram);margin-bottom:4px}
+  .nr{font:400 15px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--gra);margin-bottom:18px}
+  .bild h2{font:700 28px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:14px}
+  .bild p{font:400 18px/1.46 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:10px;text-wrap:pretty}
+  .bild p.not{font-size:16px;color:var(--gra)}
+  .styr{position:absolute;left:532px;top:690px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .styr button{font:500 17px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:11px 18px;border-radius:8px;
+    border:1px solid #d6d3c8;background:#fff;color:#1d1d1b;cursor:pointer;touch-action:manipulation}
+  .styr button:hover:not(:disabled){border-color:var(--ram)}
+  .styr button:disabled{opacity:.35;cursor:default}
+  .styr button.nasta:not(:disabled){border-color:var(--ram);box-shadow:0 0 0 2px rgba(90,140,60,.18)}
+  .styr label{font:400 17px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;display:flex;align-items:center;gap:10px;margin-right:26px}
+  .styr input[type=range]{width:220px;accent-color:var(--ram)}
+  /* vikbara rutor */
+  .fallar{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:16px}
+  .fallar button{font:500 16px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:8px 14px;border-radius:8px;
+    border:1px solid #d6d3c8;background:#fff;color:#1d1d1b;cursor:pointer;text-align:left}
+  .fallar button::before{content:"+  ";color:var(--ram);font-weight:700}
+  .fallar button.oppen{border-color:var(--ram);color:var(--ram)}
+  .fallar button.oppen::before{content:"−  "}
+  .ruta{position:absolute;left:532px;top:96px;width:1024px;height:576px;background:#fffdf8;border:1px solid #d9d4c6;
+    border-radius:12px;padding:34px 40px;display:none;overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.07);z-index:5}
+  .ruta.on{display:block}
+  .ruta h3{font:700 24px/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:14px;padding-right:90px}
+  .ruta .inne{display:flex;gap:34px;align-items:flex-start}
+  .ruta .txt{flex:1}
+  .ruta p{font:400 18px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:11px}
+  .ruta .fig{width:370px;flex:none}
+  .ruta .fig svg{width:370px;height:auto;display:block}
+  .ruta .stang{position:absolute;right:18px;top:16px;font:500 16px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:7px 12px;
+    border-radius:8px;border:1px solid #d6d3c8;background:#fff;cursor:pointer}
+  .ram svg text, .ruta svg text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  .rub{font-weight:700;font-size:15px;letter-spacing:.08em;fill:#2b2b28}
+  .et{font-size:15px;fill:#2b2b28}
+  .liten{font-size:13.5px;fill:#6b6b66}
+  .fas{font-weight:700;font-size:15px;letter-spacing:.06em;fill:#5a8c3c}
+  .rubliten{font-weight:700;font-size:12.5px;letter-spacing:.1em;fill:#6b6b66}
+  #prickar{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;gap:12px}
+  #prickar button{width:12px;height:12px;border-radius:50%;border:1.5px solid #b8b5ac;background:transparent;cursor:pointer;padding:0}
+  #prickar button.on{background:var(--ram);border-color:var(--ram)}
+  #knappar{position:absolute;right:48px;bottom:24px;display:flex;gap:10px}
+  #knappar button{width:46px;height:40px;border-radius:8px;border:1px solid #d6d3c8;background:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+  #knappar button:disabled{opacity:.35;cursor:default}
+  #knappar button:hover:not(:disabled){border-color:var(--ram)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bilder"></div>
+  <div id="prickar"></div>
+  <div id="knappar">
+    <button id="bak" aria-label="Föregående"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M12 1 L2 8 L12 15 Z" fill="#2b2b28"/></svg></button>
+    <button id="fram" aria-label="Nästa"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M2 1 L12 8 L2 15 Z" fill="#2b2b28"/></svg></button>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- färger ---------- */
+  var L = "#2b2b28", GRA = "#6b6b66", GRA2 = "#b8b5ac", BORD = "#ece6da";
+  var HET = "#c8553d", HETLJ = "#f4d2c4", ROSA = "#d9a08c", ROSALJ = "#f7e9e3";
+  var KALL = "#3d7fb8", KALLJ = "#d3e4f2", ARB = "#c9962e", ARBLJ = "#f3e2b5";
+  var GRON = "#5a8c3c", GRONLJ = "#d6e6c6", ENERGI = "#7b6aa6", ENERGILJ = "#e4def0";
+
+  /* ---------- små hjälpare ---------- */
+  function f(x){ return (+x).toFixed(1); }
+  function klamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+  function blanda(a, b, t){
+    t = klamp(t, 0, 1);
+    var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    var r = Math.round(((pa >> 16) & 255)*(1 - t) + ((pb >> 16) & 255)*t);
+    var g = Math.round(((pa >> 8) & 255)*(1 - t) + ((pb >> 8) & 255)*t);
+    var c = Math.round((pa & 255)*(1 - t) + (pb & 255)*t);
+    return "rgb(" + r + "," + g + "," + c + ")";
+  }
+  function slump(fro){ var a = fro >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function pil(x1, y1, x2, y2, farg, bredd){
+    var a = Math.atan2(y2 - y1, x2 - x1), h = 3*bredd + 7, w = h*0.55;
+    var bx = x2 - h*Math.cos(a), by = y2 - h*Math.sin(a);
+    return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(bx) + '" y2="' + f(by) + '" stroke="' + farg + '" stroke-width="' + bredd + '" stroke-linecap="round"/>' +
+      '<path d="M' + f(x2) + ' ' + f(y2) + ' L' + f(bx - w*Math.sin(a)) + ' ' + f(by + w*Math.cos(a)) + ' L' + f(bx + w*Math.sin(a)) + ' ' + f(by - w*Math.cos(a)) + ' Z" fill="' + farg + '"/>';
+  }
+  function text(x, y, s, klass, extra){
+    return '<text x="' + x + '" y="' + y + '" class="' + (klass || "et") + '"' + (extra ? " " + extra : "") + '>' + s + '</text>';
+  }
+  function ror(id, d, farg, bredd){
+    return '<path d="' + d + '" fill="none" stroke="' + L + '" stroke-width="' + (bredd + 3) + '" stroke-linejoin="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + farg + '" stroke-width="' + bredd + '" stroke-linejoin="round"/>' +
+      '<path id="' + id + '" d="' + d + '" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="' + Math.min(6, Math.max(2.5, bredd/3.5)) +
+      '" stroke-dasharray="2 22" stroke-linecap="round"/>';
+  }
+  function flamma(x, y, h){
+    h = h || 42;
+    return '<path d="M' + x + ' ' + y + ' C' + (x - 15) + ' ' + (y - h*0.33) + ' ' + (x - 10) + ' ' + (y - h*0.7) + ' ' + x + ' ' + (y - h) +
+      ' C' + (x + 10) + ' ' + (y - h*0.7) + ' ' + (x + 15) + ' ' + (y - h*0.33) + ' ' + x + ' ' + y + ' Z" fill="#f0a35e" stroke="' + HET + '" stroke-width="1.8"/>';
+  }
+  function tryckText(v){
+    return v >= 10 ? Math.round(v).toString() : v >= 1 ? v.toFixed(1) : v.toFixed(2).replace(/0+$/, "");
+  }
+
+  /* =====================================================================
+     KRAFTVERKET SOM ANLÄGGNING (bild 1, 3 och 8)
+     ===================================================================== */
+  function anlaggning(pf, opt){
+    opt = opt || {};
+    var s = "";
+    s += '<path d="M842 514 q20 -7 40 0 t40 0 t40 0 t40 0 t40 0 L1030 580 L842 580 Z" fill="' + KALLJ + '" stroke="' + KALL + '" stroke-width="1.6"/>';
+    s += text(940, 556, "sjön", "et", 'text-anchor="middle"');
+    s += ror(pf + "kin", "M900 518 V440 H760", KALL, 10);
+    s += ror(pf + "kut", "M760 364 H960 V518", ROSA, 10);
+    s += text(893, 476, "kallt in", "liten", 'text-anchor="end"');
+    s += text(955, 352, "varmare tillbaka", "liten", 'text-anchor="end"');
+    s += ror(pf + "kond", "M650 468 V505 H448", KALL, 10);
+    s += ror(pf + "mat", "M392 505 H292 V398 H240", KALL, 10);
+    s += text(342, 532, "vatten", "liten", 'text-anchor="middle"');
+    s += ror(pf + "hp", "M160 202 V170 H464", HET, 12);
+    if (!opt.utanEtiketter) s += text(312, 156, "het ånga, högt tryck", "liten", 'text-anchor="middle"');
+    s += ror(pf + "lp", "M640 232 V334", "#eec4b5", 70);
+    if (!opt.utanEtiketter) s += text(686, 300, "ånga, lågt tryck", "liten");
+    s += '<rect x="540" y="330" width="220" height="140" rx="8" fill="#eef3f7" stroke="' + L + '" stroke-width="2.5"/>';
+    s += '<rect id="' + pf + 'kfyll" x="542" y="332" width="216" height="136" rx="7" fill="' + ROSA + '" opacity="0"/>';
+    [362, 388, 414, 440].forEach(function(y){ s += '<line x1="558" y1="' + y + '" x2="745" y2="' + y + '" stroke="' + KALL + '" stroke-width="6" stroke-linecap="round"/>'; });
+    s += '<rect x="543" y="453" width="214" height="14" fill="' + KALLJ + '"/>';
+    s += text(528, 404, "KONDENSOR", "rub", 'text-anchor="end"');
+    s += '<rect x="80" y="200" width="160" height="232" rx="10" fill="#f8e6de" stroke="' + L + '" stroke-width="2.5"/>';
+    s += '<path d="M83 336 H237 V422 Q237 429 230 429 H90 Q83 429 83 422 Z" fill="' + KALLJ + '"/>';
+    [[110, 360, 5], [150, 392, 4], [200, 372, 6], [178, 410, 3.5], [128, 404, 4]].forEach(function(b){
+      s += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="#fff" stroke="' + KALL + '" stroke-width="1.2"/>'; });
+    s += text(160, 284, "PANNA", "rub", 'text-anchor="middle"');
+    [115, 160, 205].forEach(function(x){ s += flamma(x, 482, 40); });
+    s += text(160, 506, "värme från elden", "liten", 'text-anchor="middle"');
+    s += '<polygon points="460,142 680,72 680,268 460,198" fill="#f1ede6" stroke="' + L + '" stroke-width="2.5" stroke-linejoin="round"/>';
+    for (var x = 482, k = 0; x <= 664; x += 20, k++){
+      var t = (x - 460)/220, top = 142 - 70*t, bot = 198 + 70*t;
+      s += '<line x1="' + x + '" y1="' + f(top + 5) + '" x2="' + x + '" y2="' + f(bot - 5) + '" stroke="' + (k % 2 ? GRA2 : GRA) + '" stroke-width="3"/>';
+    }
+    s += text(570, 56, "TURBIN", "rub", 'text-anchor="middle"');
+    s += '<line x1="680" y1="170" x2="808" y2="170" stroke="' + GRA + '" stroke-width="7"/>';
+    s += '<circle cx="852" cy="170" r="46" fill="' + BORD + '" stroke="' + L + '" stroke-width="2.5"/>';
+    s += '<g id="' + pf + 'rot">';
+    for (k = 0; k < 4; k++){ var a = k*Math.PI/2;
+      s += '<line x1="852" y1="170" x2="' + f(852 + 36*Math.cos(a)) + '" y2="' + f(170 + 36*Math.sin(a)) + '" stroke="' + GRA + '" stroke-width="5" stroke-linecap="round"/>'; }
+    s += '</g><circle cx="852" cy="170" r="9" fill="' + GRA + '"/>';
+    s += text(852, 242, "GENERATOR", "rub", 'text-anchor="middle"');
+    s += pil(900, 170, 1004, 170, ARB, 5);
+    s += text(952, 154, "el", "et", 'text-anchor="middle"');
+    s += '<circle cx="420" cy="505" r="26" fill="#fff" stroke="' + L + '" stroke-width="2.5"/>';
+    s += '<path d="M432 505 L412 493 L412 517 Z" fill="' + KALL + '"/>';
+    s += text(420, 552, "PUMP", "rub", 'text-anchor="middle"');
+    return s;
+  }
+  function anlaggningRorelse(rot, pf){
+    var el = {}, fart = 40;
+    ["hp", "lp", "kond", "mat", "kin", "kut"].forEach(function(n){ el[n] = rot.querySelector("#" + pf + n); });
+    var rotor = rot.querySelector("#" + pf + "rot"), off = {}, vinkel = 0;
+    return function(dt, driv, kyl){
+      ["hp", "lp", "kond", "mat"].forEach(function(n){
+        off[n] = (off[n] || 0) - dt*fart*driv; el[n].setAttribute("stroke-dashoffset", f(off[n]));
+        el[n].setAttribute("stroke-opacity", (0.15 + 0.7*driv).toFixed(2)); });
+      ["kin", "kut"].forEach(function(n){
+        off[n] = (off[n] || 0) - dt*fart*kyl; el[n].setAttribute("stroke-dashoffset", f(off[n]));
+        el[n].setAttribute("stroke-opacity", (0.15 + 0.7*kyl).toFixed(2)); });
+      vinkel = (vinkel + dt*220*driv) % 360;
+      rotor.setAttribute("transform", "rotate(" + f(vinkel) + " 852 170)");
+    };
+  }
+
+  /* =====================================================================
+     TURBINEN I NÄRBILD (bild 2)
+     ===================================================================== */
+  function halvhojd(x){ return x < 170 ? 19 : 50 + (x - 170)/650*150; }
+  function turbinBild(pf){
+    var s = "";
+    s += '<path d="M24 290 H176" stroke="' + L + '" stroke-width="43" fill="none"/>';
+    s += '<path d="M24 290 H176" stroke="' + HETLJ + '" stroke-width="38" fill="none"/>';
+    s += '<polygon points="170,240 820,90 820,490 170,340" fill="#f6f1ea" stroke="' + L + '" stroke-width="2.5" stroke-linejoin="round"/>';
+    for (var x = 200, k = 0; x <= 800; x += 30, k++){
+      var h = halvhojd(x);
+      s += '<line x1="' + x + '" y1="' + f(290 - h + 7) + '" x2="' + x + '" y2="' + f(290 + h - 7) + '" stroke="' + (k % 2 ? GRA2 : GRA) + '" stroke-width="3.5"/>';
+    }
+    s += '<g id="' + pf + 'pk"></g>';
+    s += text(480, 150, "TURBIN", "rub", 'text-anchor="middle"');
+    s += text(480, 540, "ångan trycker på skovlarna och sätter turbinen i rörelse", "et", 'text-anchor="middle"');
+    s += text(100, 360, "100 × lufttrycket", "et", 'text-anchor="middle"');
+    s += text(100, 382, "500 °C", "et", 'text-anchor="middle"');
+    s += '<rect x="86" y="204" width="28" height="28" fill="' + HETLJ + '" stroke="' + HET + '" stroke-width="2"/>';
+    s += text(100, 192, "ett kilo", "liten", 'text-anchor="middle"');
+    s += text(926, 186, "0.1 × lufttrycket", "et", 'text-anchor="middle"');
+    s += text(926, 208, "46 °C", "et", 'text-anchor="middle"');
+    s += '<rect x="856" y="226" width="140" height="140" fill="' + ROSALJ + '" stroke="' + ROSA + '" stroke-width="2"/>';
+    s += text(926, 392, "samma kilo, ungefär", "liten", 'text-anchor="middle"');
+    s += text(926, 410, "350 gånger större volym", "liten", 'text-anchor="middle"');
+    s += text(926, 428, "(inte skalenligt)", "liten", 'text-anchor="middle"');
+    return s;
+  }
+  function turbinRorelse(rot, pf){
+    var g = rot.querySelector("#" + pf + "pk"), R = slump(5), P = [], i, s = "";
+    for (i = 0; i < 70; i++){ P.push({u: R(), v: 2*R() - 1}); s += '<circle r="4.2"/>'; }
+    g.innerHTML = s;
+    var c = g.children;
+    return function(dt){
+      for (var i = 0; i < P.length; i++){
+        var p = P[i]; p.u = (p.u + dt*0.11) % 1;
+        var x = 24 + p.u*806, y = 290 + p.v*halvhojd(x)*0.84, t = (x - 170)/650;
+        c[i].setAttribute("cx", f(x)); c[i].setAttribute("cy", f(y));
+        c[i].setAttribute("fill", blanda(HET, ROSA, t));
+        c[i].setAttribute("opacity", x > 800 ? f(Math.max(0, (830 - x)/30)) : "0.9");
+      }
+    };
+  }
+
+  /* =====================================================================
+     MOLEKYLER I EN LÅDA (bild 4): energi och volym bestämmer trycket
+     Tvådimensionell gas med elastiska stötar mot väggarna. Trycket som visas
+     är E/V (för en ideal gas i två dimensioner är p·A = E). Stötarna mot
+     kolven blinkar till, så att man ser att de blir hårdare och tätare.
+     ===================================================================== */
+  function ladaBild(pf){
+    var s = "";
+    s += '<rect x="70" y="80" width="640" height="320" fill="#f6f3ec"/>';
+    s += '<rect id="' + pf + 'gas" x="76" y="86" width="400" height="308" fill="' + ROSALJ + '"/>';
+    s += '<g id="' + pf + 'pr"></g><g id="' + pf + 'stot"></g>';
+    s += '<path d="M716 80 H70 V400 H716" fill="none" stroke="' + L + '" stroke-width="6"/>';
+    s += '<line id="' + pf + 'st" x1="500" y1="240" x2="760" y2="240" stroke="' + GRA + '" stroke-width="8"/>';
+    s += '<rect id="' + pf + 'kolv" x="476" y="84" width="22" height="312" fill="#d5d9dd" stroke="' + L + '" stroke-width="2"/>';
+    s += text(70, 52, "ÅNGA I EN CYLINDER", "rubliten");
+    s += text(70, 436, "Varje blink på kolven är en molekyl som studsar mot den.", "liten");
+    // mätare: energi och tryck
+    s += text(800, 52, "ENERGI", "rubliten", 'text-anchor="middle"');
+    s += text(920, 52, "TRYCK", "rubliten", 'text-anchor="middle"');
+    s += '<rect x="780" y="80" width="40" height="320" rx="4" fill="#efece4"/>';
+    s += '<rect id="' + pf + 'eb" x="780" y="400" width="40" height="0" rx="4" fill="' + ENERGI + '"/>';
+    s += '<rect x="900" y="80" width="40" height="320" rx="4" fill="#efece4"/>';
+    s += '<rect id="' + pf + 'pb" x="900" y="400" width="40" height="0" rx="4" fill="' + L + '"/>';
+    s += text(800, 426, "i ångan", "liten", 'text-anchor="middle"');
+    s += text(920, 426, "på kolven", "liten", 'text-anchor="middle"');
+    s += '<text id="' + pf + 'regel" x="512" y="520" class="et" text-anchor="middle" style="font-size:18px"></text>';
+    return s;
+  }
+  function ladaRorelse(rot, pf, styr){
+    var E = {}, R = slump(11), P = [], N = 46, stot = [];
+    ["gas", "pr", "stot", "st", "kolv", "eb", "pb", "regel"].forEach(function(n){ E[n] = rot.querySelector("#" + pf + n); });
+    var ps = "";
+    for (var i = 0; i < N; i++){
+      var a = R()*2*Math.PI, fak = 0.55 + 0.9*R();
+      P.push({x: 90 + 360*R(), y: 100 + 280*R(), dx: Math.cos(a), dy: Math.sin(a), fak: fak});
+      ps += '<circle r="5"/>';
+    }
+    E.pr.innerHTML = ps;
+    var energi = 0.5, volym = 0.6, tid = 0;
+    function reglage(namn, varde, satt){
+      var lab = document.createElement("label");
+      lab.textContent = namn;
+      var inp = document.createElement("input"); inp.type = "range"; inp.min = 0; inp.max = 100; inp.value = Math.round(varde*100);
+      inp.addEventListener("input", function(){ satt(inp.value/100); });
+      lab.appendChild(inp); styr.appendChild(lab);
+    }
+    reglage("Volym", volym, function(v){ volym = v; });
+    reglage("Energi i ångan", energi, function(v){ energi = v; });
+    function kolvX(){ return 200 + volym*480; }
+    return function(dt){
+      tid += dt;
+      var kx = kolvX(), e = 0.12 + 0.88*energi, fart = 230*Math.sqrt(e);
+      E.kolv.setAttribute("x", f(kx)); E.st.setAttribute("x1", f(kx + 22));
+      E.gas.setAttribute("width", f(kx - 76));
+      E.gas.setAttribute("fill", blanda(ROSALJ, HETLJ, energi));
+      for (var i = 0; i < P.length; i++){
+        var p = P[i], v = fart*p.fak;
+        p.x += p.dx*v*dt; p.y += p.dy*v*dt;
+        if (p.x < 82){ p.x = 164 - p.x; p.dx = Math.abs(p.dx); }
+        if (p.y < 92){ p.y = 184 - p.y; p.dy = Math.abs(p.dy); }
+        if (p.y > 388){ p.y = 776 - p.y; p.dy = -Math.abs(p.dy); }
+        if (p.x > kx - 6){
+          if (p.dx > 0) stot.push({y: p.y, t: tid, v: v});
+          p.x = Math.min(kx - 6, 2*(kx - 6) - p.x); p.dx = -Math.abs(p.dx);
+        }
+        var c = E.pr.children[i];
+        c.setAttribute("cx", f(p.x)); c.setAttribute("cy", f(p.y));
+        c.setAttribute("fill", blanda(ROSA, HET, energi));
+      }
+      stot = stot.filter(function(s){ return tid - s.t < 0.18; });
+      E.stot.innerHTML = stot.map(function(s){
+        var l = 6 + 0.06*s.v, o = 1 - (tid - s.t)/0.18;
+        return '<line x1="' + f(kx - 1) + '" y1="' + f(s.y) + '" x2="' + f(kx - 1 - l) + '" y2="' + f(s.y) + '" stroke="' + ARB + '" stroke-width="4" stroke-linecap="round" opacity="' + o.toFixed(2) + '"/>';
+      }).join("");
+      var V = (kx - 76)/604, p = e/V, pmax = 1/((200 + 0 - 76)/604);
+      var he = 320*e, hp = 320*klamp(p/pmax, 0, 1);
+      E.eb.setAttribute("y", f(400 - he)); E.eb.setAttribute("height", f(he));
+      E.pb.setAttribute("y", f(400 - hp)); E.pb.setAttribute("height", f(hp));
+      E.regel.textContent = "Samma energi i samma volym ger alltid samma tryck.";
+    };
+  }
+
+  /* =====================================================================
+     CYLINDERN (bild 5, 6 och 7)
+     Ett kilo vatten i en cylinder med kolv. Schematisk modell:
+       utvidgning och kompression utan värme: p = V^(-1.4), V från 1 till 8
+       kylning: p = PL medan V går från 8 till VL (ångan blir vatten)
+       pumpning: V = VL medan p går från PL till 1
+       kokning: p = 1 medan V går från VL till 1
+     ===================================================================== */
+  var VL = 0.15, VH = 8, G = 1.4, PL = Math.pow(VH, -G);
+  var WEXP = (1 - Math.pow(VH, 1 - G))/(G - 1), WKOND = PL*(VH - VL), WKOK = 1 - VL;
+  var WNETTO = WEXP + WKOK - WKOND, QUT = 1.49*WNETTO, QIN = QUT + WNETTO, EMAX = QIN*1.04;
+  var KEXP = Math.log(1000)/Math.log(1/PL);
+  function Ead(V){ return Math.pow(V, 1 - G)/(G - 1); }      // energin på adiabaten, utan konstant
+  var EVATTEN = 0.3, E0 = EVATTEN - Ead(VH) - WKOND + QUT;    // så att vattnet efter kylningen har energin 0.3
+  function Tad(V){ var a = Math.pow(V, 1 - G), b = Math.pow(VH, 1 - G); return 46 + 454*(a - b)/(1 - b); }
+
+  var SEG = {
+    exp:  {tid: 3600, ut: true,  fas: "TURBINSLAGET: ÅNGAN TRYCKER UT KOLVEN"},
+    komp: {tid: 3600, ut: false, fas: "TILLBAKA: KOMPRESSORN TRYCKER IN KOLVEN"},
+    kyl:  {tid: 4200, ut: false, fas: "KYLNING: ENERGI LÄMNAR ÅNGAN SOM VÄRME"},
+    pump: {tid: 1700, ut: false, fas: "PUMPEN: VATTNET TRYCKS UPP TILL PANNANS TRYCK"},
+    kok:  {tid: 3200, ut: true,  fas: "PANNAN: VATTNET KOKAR VID HÖGT TRYCK"}
+  };
+  function tillstand(n, s){
+    var V, p, q = 0, T, En;
+    if (n === "exp"){ V = 1 + (VH - 1)*s; }
+    else if (n === "komp"){ V = VH - (VH - 1)*s; }
+    if (n === "exp" || n === "komp"){ p = Math.pow(V, -G); T = Tad(V); En = Ead(V) + E0; }
+    else if (n === "kyl"){ V = VH - (VH - VL)*s; p = PL; q = s; T = 46; En = Ead(VH) + E0 + (WKOND - QUT)*s; }
+    else if (n === "pump"){ V = VL; p = PL + (1 - PL)*s; q = 1; T = 46; En = EVATTEN; }
+    else if (n === "kok"){ V = VL + (1 - VL)*s; p = 1; q = 1 - s; T = 46 + 454*s; En = EVATTEN + (QIN - WKOK)*s; }
+    else { V = 1; p = 1; T = 500; En = Ead(1) + E0; }
+    return {V: V, p: p, q: q, T: T, E: En};
+  }
+  function energi(n, s){
+    var e = {Wut: 0, Win: 0, Qin: 0, Qut: 0}, V;
+    if (n === "exp"){ V = 1 + (VH - 1)*s; e.Wut = (1 - Math.pow(V, 1 - G))/(G - 1); }
+    if (n === "komp"){ V = VH - (VH - 1)*s; e.Win = (Math.pow(V, 1 - G) - Math.pow(VH, 1 - G))/(G - 1); }
+    if (n === "kyl"){ e.Win = WKOND*s; e.Qut = QUT*s; }
+    if (n === "kok"){ e.Wut = WKOK*s; e.Qin = QIN*s; }
+    return e;
+  }
+  function gx(V){ return 92 + V*50; }
+  function gy(p){ return 540 - p*250; }
+  function bredd(V){ return 12 + 80*V; }
+
+  function cylinder(pf, lage){
+    var JAMFOR = lage !== "varv";
+    var MATARE = {
+      A: [["Arbete ut", ARB, "Wut"], ["Arbete in", GRA, "Win"]],
+      B: [["Arbete ut", ARB, "Wut"], ["Arbete in", GRA, "Win"], ["Värme ut till kylvattnet", KALL, "Qut"]],
+      varv: [["Energi inne i cylindern", ENERGI, "E"], ["Värme in från elden", HET, "Qin"], ["Arbete ut", ARB, "Wut"], ["Arbete in", GRA, "Win"],
+             ["Värme ut till kylvattnet", KALL, "Qut"], ["Arbete över att sälja", GRON, "netto"]]
+    }[lage];
+    var KNAPPAR = {
+      A: [["▶ Turbinslaget", ["exp"]], ["▶ Tryck tillbaka", ["komp"]]],
+      B: [["▶ Turbinslaget", ["exp"]], ["▶ Kyl", ["kyl"]], ["▶ Pumpa", ["pump"]]],
+      varv: [["▶ Spela hela varvet", ["exp", "kyl", "pump", "kok"]]]
+    }[lage];
+    var KLAR = {
+      A: ["TILLBAKA I STARTLÄGET", "Hemvägen kostade allt som utvägen gav."],
+      B: ["VATTEN MED HÖGT TRYCK, REDO FÖR PANNAN", "Hemvägen gick vid lågt tryck och blev billig."],
+      varv: ["ETT HELT VARV", "Energin inne i cylindern är tillbaka där den började."]
+    }[lage];
+
+    var s = '<defs>' +
+      '<pattern id="' + pf + 'iso" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#efebe2"/><path d="M-2 10 L10 -2" stroke="' + GRA2 + '" stroke-width="1.6"/></pattern>' +
+      '<pattern id="' + pf + 'ski" patternUnits="userSpaceOnUse" width="7" height="7"><path d="M-2 9 L9 -2" stroke="' + KALL + '" stroke-width="1.5"/></pattern>' +
+      '</defs>';
+    s += '<text id="' + pf + 'fas" x="52" y="30" class="fas"></text>';
+    s += '<text id="' + pf + 'las" x="1004" y="30" class="et" text-anchor="end"></text>';
+    s += '<g id="' + pf + 'isog"><rect x="52" y="44" width="694" height="16" fill="url(#' + pf + 'iso)"/>' +
+      '<rect x="52" y="170" width="694" height="16" fill="url(#' + pf + 'iso)"/>' +
+      '<rect x="52" y="44" width="12" height="142" fill="url(#' + pf + 'iso)"/></g>';
+    s += '<rect id="' + pf + 'gas" x="70" y="60" height="110" width="92"/>';
+    s += '<rect id="' + pf + 'vat" x="70" y="170" height="0" width="0" fill="' + KALLJ + '" stroke="' + KALL + '" stroke-width="1.2"/>';
+    s += '<g id="' + pf + 'pr"></g>';
+    s += '<path d="M64 60 H746 M64 170 H746" stroke="' + L + '" stroke-width="3" fill="none"/>';
+    s += '<rect x="64" y="60" width="6" height="110" fill="' + L + '"/>';
+    s += '<line id="' + pf + 'st" x1="180" y1="115" x2="1010" y2="115" stroke="' + GRA + '" stroke-width="7"/>';
+    s += '<rect id="' + pf + 'kolv" x="162" y="61.5" width="18" height="107" fill="#d5d9dd" stroke="' + L + '" stroke-width="2"/>';
+    s += '<g id="' + pf + 'varme"></g>';
+    s += '<text id="' + pf + 'vlab" x="0" y="0" class="et"></text>';
+    // diagrammet
+    s += '<line x1="' + gx(0) + '" y1="540" x2="' + gx(8.6) + '" y2="540" stroke="' + L + '" stroke-width="2"/>';
+    s += pil(gx(0), 540, gx(0), 262, L, 2);
+    s += pil(gx(8.3), 540, gx(8.7), 540, L, 2);
+    s += text(gx(0) + 10, 270, "tryck", "et");
+    s += text(gx(8.6), 562, "volym", "et", 'text-anchor="end"');
+    s += text(gx(8.6), 290, "inte skalenligt", "liten", 'text-anchor="end"');
+    s += '<g id="' + pf + 'yta"></g><g id="' + pf + 'spar"></g>';
+    s += '<circle id="' + pf + 'spok" r="7" fill="none" stroke="' + GRA + '" stroke-width="2" stroke-dasharray="3 3" opacity="0"/>';
+    s += '<circle id="' + pf + 'punkt" r="6" fill="' + L + '"/>';
+    s += '<text id="' + pf + 'glab" x="0" y="0" class="et"></text>';
+    // högra panelen
+    var y;
+    if (JAMFOR){
+      s += text(610, 258, "VID DEN HÄR VOLYMEN", "rubliten");
+      [["energi inne i cylindern", 282, ENERGI, "e"], ["tryck", 352, L, "p"]].forEach(function(r){
+        s += text(610, r[1], r[0], "et");
+        s += text(610, r[1] + 21, "på vägen ut", "liten");
+        s += text(610, r[1] + 41, "nu", "liten");
+        s += '<rect x="704" y="' + (r[1] + 9) + '" width="286" height="15" rx="3" fill="#f3f0e9"/>';
+        s += '<rect id="' + pf + r[3] + 'ut" x="704" y="' + (r[1] + 9) + '" width="0" height="15" rx="3" fill="#ebe6da" stroke="' + GRA + '" stroke-width="1.4" stroke-dasharray="4 3"/>';
+        s += '<rect x="704" y="' + (r[1] + 29) + '" width="286" height="15" rx="3" fill="#f3f0e9"/>';
+        s += '<rect id="' + pf + r[3] + 'nu" x="704" y="' + (r[1] + 29) + '" width="0" height="15" rx="3" fill="' + r[2] + '"/>';
+      });
+      s += '<text id="' + pf + 'saknas" x="712" y="' + (282 + 21) + '" class="liten"></text>';
+      s += '<text id="' + pf + 'saknas2" x="712" y="' + (352 + 21) + '" class="liten"></text>';
+      y = 424;
+    } else y = 258;
+    var dy = JAMFOR ? 40 : 44;
+    MATARE.forEach(function(m, i){
+      var yy = y + i*dy;
+      s += text(610, yy, m[0], "et");
+      s += '<rect x="610" y="' + (yy + 7) + '" width="380" height="16" rx="3" fill="#efece4"/>';
+      s += '<rect id="' + pf + 'm' + i + '" x="610" y="' + (yy + 7) + '" width="0" height="16" rx="3" fill="' + m[1] + '"/>';
+      if (m[2] === "E") s += '<line id="' + pf + 'estart" x1="0" y1="' + (yy + 3) + '" x2="0" y2="' + (yy + 27) + '" stroke="' + L + '" stroke-width="2"/>';
+    });
+    s += '<text id="' + pf + 'res" x="610" y="' + (y + MATARE.length*dy + 12) + '" class="et" font-weight="700"></text>';
+
+    var E = {}, R = slump(lage.length*7 + 3), PR = [];
+    for (var i = 0; i < 70; i++) PR.push({u: R(), v: R(), ph: R()*6.28, w: 0.7 + 0.6*R()});
+    var spar, steg, ko, seg, segS, bas, tidsur = 0, klar, aktuell, harUt;
+
+    function nollstall(){
+      spar = []; steg = 0; ko = []; seg = null; segS = 0; klar = false; harUt = false;
+      bas = {Wut: 0, Win: 0, Qin: 0, Qut: 0};
+      aktuell = tillstand(null, 0);
+      E.fas.textContent = "STARTLÄGE: HET ÅNGA MED HÖGT TRYCK";
+      E.res.textContent = ""; E.glab.textContent = "";
+      E.yta.innerHTML = ""; E.spar.innerHTML = "";
+      uppdateraKnappar(); rita();
+    }
+    function energiNu(){
+      var e = seg ? energi(seg, segS) : {Wut: 0, Win: 0, Qin: 0, Qut: 0};
+      return {Wut: bas.Wut + e.Wut, Win: bas.Win + e.Win, Qin: bas.Qin + e.Qin, Qut: bas.Qut + e.Qut};
+    }
+    function startaNasta(){
+      if (seg){ var e = energi(seg, 1); bas.Wut += e.Wut; bas.Win += e.Win; bas.Qin += e.Qin; bas.Qut += e.Qut; }
+      seg = ko.shift() || null; segS = 0;
+      if (seg){
+        if (seg === "exp") harUt = true;
+        spar.push({n: seg, pts: [], ut: SEG[seg].ut}); E.fas.textContent = SEG[seg].fas; uppdateraKnappar();
+      } else {
+        steg++; uppdateraKnappar();
+        if (steg >= KNAPPAR.length){ klar = true; E.fas.textContent = KLAR[0]; E.res.textContent = KLAR[1]; }
+      }
+    }
+    function uppdateraKnappar(){
+      for (var i = 0; i < KNAPPAR.length; i++){
+        E.knappar[i].disabled = !(i === steg && !seg);
+        E.knappar[i].classList.toggle("nasta", i === steg && !seg);
+      }
+    }
+    function polygon(pts){ return pts.map(function(p, i){ return (i ? "L" : "M") + f(gx(p[0])) + " " + f(gy(p[1])); }).join(" "); }
+    function stapel(el, v, max, bredd){ el.setAttribute("width", f(Math.max(0, bredd*v/max))); }
+
+    function rita(){
+      var st = aktuell, w = bredd(st.V), tt = (st.T - 46)/454;
+      E.gas.setAttribute("width", f(w));
+      E.gas.setAttribute("fill", blanda(ROSALJ, HETLJ, tt));
+      var h = 110*Math.pow(st.q, 3);
+      E.vat.setAttribute("y", f(170 - h)); E.vat.setAttribute("height", f(h)); E.vat.setAttribute("width", f(w));
+      var syns = Math.round(PR.length*(1 - st.q)), ymax = 170 - h - 6, fart = Math.sqrt((st.T + 273)/773);
+      for (var i = 0; i < PR.length; i++){
+        var c = E.pr.children[i], p = PR[i];
+        if (i >= syns || ymax < 68){ c.setAttribute("opacity", "0"); continue; }
+        var x = 76 + p.u*(w - 12) + 2.4*Math.sin(tidsur*7*fart*p.w + p.ph);
+        var y = 67 + p.v*(ymax - 67) + 2.4*Math.cos(tidsur*6*fart*p.w + p.ph*1.3);
+        c.setAttribute("cx", f(x)); c.setAttribute("cy", f(y)); c.setAttribute("opacity", "0.9");
+        c.setAttribute("fill", blanda(ROSA, HET, tt));
+      }
+      E.kolv.setAttribute("x", f(70 + w));
+      E.st.setAttribute("x1", f(70 + w + 18));
+      var oisolerad = lage !== "A" && (seg === "kyl" || seg === "kok");
+      E.isog.setAttribute("opacity", oisolerad ? "0.12" : "1");
+      var vs = "";
+      E.vlab.textContent = "";
+      if (seg === "kyl"){
+        for (var k = 0; k < 4; k++){ var xk = 70 + w*(k + 0.5)/4; vs += pil(xk, 180, xk, 224, KALL, 4); }
+        E.vlab.setAttribute("x", f(Math.min(70 + w + 34, 620))); E.vlab.setAttribute("y", "214");
+        E.vlab.setAttribute("fill", KALL); E.vlab.textContent = "värme ut till kylvattnet";
+      } else if (seg === "kok"){
+        for (k = 0; k < 3; k++){ var xe = 70 + w*(k + 0.5)/3; vs += flamma(xe, 244, 26) + pil(xe, 212, xe, 178, HET, 4); }
+        E.vlab.setAttribute("x", f(70 + w + 34)); E.vlab.setAttribute("y", "214");
+        E.vlab.setAttribute("fill", HET); E.vlab.textContent = "värme in från elden";
+      }
+      E.varme.innerHTML = vs;
+      E.las.textContent = "ungefär " + Math.round(st.T) + " °C,  tryck ungefär " + tryckText(100*Math.pow(st.p, KEXP)) + " × lufttrycket";
+      // diagrammet
+      var ytor = "", linjer = "";
+      spar.forEach(function(sp){
+        if (sp.pts.length < 2) return;
+        var a = sp.pts[0], b = sp.pts[sp.pts.length - 1];
+        var d = polygon(sp.pts) + " L" + f(gx(b[0])) + " " + f(gy(0)) + " L" + f(gx(a[0])) + " " + f(gy(0)) + " Z";
+        ytor += sp.ut ? '<path d="' + d + '" fill="' + ARBLJ + '" opacity=".8"/>' : '<path d="' + d + '" fill="url(#' + pf + 'ski)" opacity=".7"/>';
+        var streck = sp.n === "komp" ? ' stroke-dasharray="10 7"' : "";
+        linjer += '<path d="' + polygon(sp.pts) + '" fill="none" stroke="' + (sp.ut ? HET : KALL) + '" stroke-width="' + (sp.n === "komp" ? 4 : 3.5) + '"' + streck + ' stroke-linecap="round" stroke-linejoin="round"/>';
+      });
+      if (klar && lage === "varv"){
+        var alla = []; spar.forEach(function(sp){ alla = alla.concat(sp.pts); });
+        ytor = '<path d="' + polygon(alla) + ' Z" fill="' + GRONLJ + '" stroke="none"/>';
+      }
+      E.yta.innerHTML = ytor; E.spar.innerHTML = linjer;
+      E.punkt.setAttribute("cx", f(gx(st.V))); E.punkt.setAttribute("cy", f(gy(st.p)));
+      if (klar && lage !== "B"){
+        E.glab.setAttribute("fill", lage === "varv" ? GRON : L);
+        E.glab.textContent = lage === "A" ? "samma kurva ut och tillbaka" : "det som blir över";
+        if (lage === "A"){ E.glab.setAttribute("x", f(gx(2.9))); E.glab.setAttribute("y", f(gy(0.36))); }
+        else { E.glab.setAttribute("x", f(gx(0.3))); E.glab.setAttribute("y", "502"); }
+      }
+      // jämförelsen med vägen ut vid samma volym
+      if (JAMFOR){
+        var finns = harUt && st.V >= 1 - 1e-9;
+        var eUt = finns ? Ead(st.V) + E0 : 0, pUt = finns ? Math.pow(st.V, -G) : 0;
+        stapel(E.eut, eUt, EMAX, 286); stapel(E.enu, st.E, EMAX, 286);
+        stapel(E.put, pUt, 1, 286); stapel(E.pnu, st.p, 1, 286);
+        E.eut.setAttribute("opacity", finns ? "1" : "0"); E.put.setAttribute("opacity", finns ? "1" : "0");
+        var tom = !harUt ? "ingen väg ut ännu" : (!finns ? "så liten var ångan aldrig på vägen ut" : "");
+        E.saknas.textContent = tom; E.saknas2.textContent = tom;
+        var spok = finns && seg !== "exp";
+        E.spok.setAttribute("opacity", spok ? "1" : "0");
+        if (spok){ E.spok.setAttribute("cx", f(gx(st.V))); E.spok.setAttribute("cy", f(gy(pUt))); }
+      }
+      // mätarna
+      var e = energiNu();
+      MATARE.forEach(function(m, i){
+        var v = m[2] === "netto" ? Math.max(0, e.Wut - e.Win) : m[2] === "E" ? st.E : e[m[2]];
+        stapel(E["m" + i], v, EMAX, 380);
+      });
+      if (E.estart){ var xs = 610 + 380*(Ead(1) + E0)/EMAX; E.estart.setAttribute("x1", f(xs)); E.estart.setAttribute("x2", f(xs)); }
+    }
+
+    return {
+      svg: s,
+      init: function(r, styr){
+        ["fas", "las", "isog", "gas", "vat", "pr", "kolv", "st", "varme", "vlab", "yta", "spar", "spok", "punkt", "glab", "res",
+         "eut", "enu", "put", "pnu", "saknas", "saknas2", "estart"].forEach(function(n){ E[n] = r.querySelector("#" + pf + n); });
+        MATARE.forEach(function(m, i){ E["m" + i] = r.querySelector("#" + pf + "m" + i); });
+        var ps = ""; for (var i = 0; i < PR.length; i++) ps += '<circle r="3.4"/>'; E.pr.innerHTML = ps;
+        E.knappar = [];
+        KNAPPAR.forEach(function(k, i){
+          var b = document.createElement("button"); b.textContent = k[0];
+          b.addEventListener("click", function(){ b.blur(); if (i !== steg || seg) return; ko = k[1].slice(); startaNasta(); });
+          styr.appendChild(b); E.knappar.push(b);
+        });
+        var nb = document.createElement("button"); nb.textContent = "↺ Börja om";
+        nb.addEventListener("click", function(){ nb.blur(); nollstall(); });
+        styr.appendChild(nb);
+        nollstall();
+      },
+      tick: function(dt){
+        tidsur += dt;
+        if (seg){
+          segS = Math.min(1, segS + dt*1000/SEG[seg].tid);
+          aktuell = tillstand(seg, segS);
+          spar[spar.length - 1].pts.push([aktuell.V, aktuell.p]);
+          if (segS >= 1) startaNasta();
+        }
+        rita();
+      }
+    };
+  }
+
+  /* =====================================================================
+     ENERGIFLÖDET (bild 9)
+     ===================================================================== */
+  function flodeBild(){
+    var s = "", stor = 'style="font-size:22px"';
+    s += '<path d="M40 128 L380 128 C560 128 640 60 820 60 L880 60 L936 125 L880 190 L820 190 C640 190 560 258 380 258 Z" fill="' + ARBLJ + '" stroke="' + ARB + '" stroke-width="2"/>';
+    s += '<path d="M380 258 C560 258 640 340 820 340 L880 340 L940 435 L880 530 L820 530 C640 530 560 448 380 448 L40 448 Z" fill="' + KALLJ + '" stroke="' + KALL + '" stroke-width="2"/>';
+    s += '<path d="M40 128 L380 128 L380 448 L40 448 Z" fill="' + HETLJ + '" stroke="' + HET + '" stroke-width="2"/>';
+    s += text(70, 280, "från elden", "et", stor);
+    s += text(70, 312, "ungefär 3200 kJ", "et", stor + ' font-weight="700"');
+    s += text(860, 118, "el", "et", stor + ' text-anchor="end"');
+    s += text(860, 148, "ungefär 1300 kJ", "et", stor + ' font-weight="700" text-anchor="end"');
+    s += text(860, 428, "till sjön", "et", stor + ' text-anchor="end"');
+    s += text(860, 458, "ungefär 1900 kJ", "et", stor + ' font-weight="700" text-anchor="end"');
+    s += text(40, 498, "per kilo vatten som går ett varv", "liten");
+    s += text(40, 520, "bandens bredd är proportionell mot energin", "liten");
+    return s;
+  }
+
+  /* =====================================================================
+     FIGURER I DE VIKBARA RUTORNA
+     ===================================================================== */
+  function figArbete(){
+    var s = '<svg viewBox="0 0 370 300" xmlns="http://www.w3.org/2000/svg">';
+    function x(V){ return 40 + V*38; } function y(p){ return 262 - p*210; }
+    for (var V = 1; V < 8; V++){
+      var p = Math.pow(V + 0.5, -1.4), mark = V === 2;
+      s += '<rect x="' + f(x(V)) + '" y="' + f(y(p)) + '" width="38" height="' + f(y(0) - y(p)) + '" fill="' + (mark ? ARB : ARBLJ) + '" stroke="' + ARB + '" stroke-width="1.2" opacity="' + (mark ? 0.85 : 1) + '"/>';
+    }
+    var d = ""; for (var i = 0; i <= 60; i++){ var VV = 1 + 7*i/60; d += (i ? " L" : "M") + f(x(VV)) + " " + f(y(Math.pow(VV, -1.4))); }
+    s += '<path d="' + d + '" fill="none" stroke="' + HET + '" stroke-width="3"/>';
+    s += '<line x1="40" y1="262" x2="356" y2="262" stroke="' + L + '" stroke-width="2"/>' + pil(40, 262, 40, 30, L, 2) + pil(350, 262, 362, 262, L, 2);
+    s += '<text x="50" y="38" class="et">tryck</text><text x="362" y="286" class="et" text-anchor="end">volym</text>';
+    s += '<text x="' + f(x(2.5)) + '" y="284" class="et" text-anchor="middle" font-weight="700">p · ΔV</text>';
+    s += '<text x="' + f(x(5)) + '" y="150" class="liten" text-anchor="middle">varje stapel: tryck gånger</text>';
+    s += '<text x="' + f(x(5)) + '" y="168" class="liten" text-anchor="middle">en liten volymändring</text>';
+    return s + '</svg>';
+  }
+  function figStuds(){
+    var s = '<svg viewBox="0 0 370 240" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="262" y="24" width="20" height="170" fill="#d5d9dd" stroke="' + L + '" stroke-width="2"/>';
+    s += pil(262, 212, 340, 212, GRA, 3) + '<text x="300" y="234" class="liten" text-anchor="middle">kolven går utåt</text>';
+    s += '<circle cx="120" cy="78" r="9" fill="' + HET + '"/>' + pil(132, 78, 252, 78, HET, 4);
+    s += '<text x="186" y="62" class="et" text-anchor="middle">in: snabb</text>';
+    s += '<circle cx="190" cy="150" r="9" fill="' + ROSA + '"/>' + pil(250, 150, 204, 150, ROSA, 4);
+    s += '<text x="160" y="186" class="et" text-anchor="middle">ut: långsammare</text>';
+    return s + '</svg>';
+  }
+
+  /* =====================================================================
+     BILDERNA
+     ===================================================================== */
+  var cylA = cylinder("ca", "A"), cylB = cylinder("cb", "B"), cylV = cylinder("cv", "varv");
+  var BILDER = [];
+
+  var FALL_ARBETE = {
+    knapp: "Arbete: tryck gånger volymändring",
+    rubrik: "Arbete när en gas trycker på en kolv",
+    html:
+      "<p>Arbete är kraft gånger sträcka, W = F · s. Gasen trycker på kolven med kraften F = p · A, där p är trycket och A är kolvens area. Flyttar sig kolven sträckan s blir arbetet W = p · A · s.</p>" +
+      "<p>Men A · s är precis hur mycket volymen ändrades, ΔV. Arbetet blir alltså W = p · ΔV: trycket gånger volymändringen.</p>" +
+      "<p>När trycket ändras under tiden delar man upp rörelsen i många små steg. I varje litet steg är trycket nästan konstant, och arbetet blir en smal stapel i diagrammet. Summan av alla staplar är ytan under kurvan.</p>" +
+      "<p>Samma sak gäller åt andra hållet: arbetet vi gör när vi trycker in kolven är ytan under kurvan på hemvägen. Ligger hemvägen lägre i diagrammet blir ytan mindre, och hemvägen billigare.</p>",
+    fig: figArbete()
+  };
+  var FALL_SVALNAR = {
+    knapp: "Varför svalnar ångan när den trycker ut kolven?",
+    rubrik: "Molekyler som studsar mot en kolv som rör sig",
+    html:
+      "<p>Följ en enda molekyl som studsar mot kolven. Står kolven still studsar molekylen tillbaka lika snabbt som den kom. Rör sig kolven bort från den studsar den tillbaka lite långsammare, ungefär som en boll som man tar emot med handen på väg bakåt.</p>" +
+      "<p>Den rörelseenergi molekylen förlorar har gått över till kolven. När väldigt många molekyler gör så blir ångan som helhet långsammare, alltså kallare, och kolven har fått precis lika mycket energi som ångan förlorade.</p>" +
+      "<p>Trycker man i stället in kolven möter den molekylerna, och de studsar tillbaka snabbare. Då blir ångan varmare, och energin kommer från den som trycker.</p>",
+    fig: figStuds()
+  };
+
+  // 1  Kraftverket
+  (function(){
+    var rorelse;
+    BILDER.push({
+      rubrik: "Samma vatten, varv efter varv",
+      text:
+        "<p>Ett ångkraftverk är en sluten slinga med fyra delar, och samma vatten går runt i den om och om igen. I <b>pannan</b> värmer elden vattnet tills det blir het ånga med högt tryck. Ångan strömmar genom <b>turbinen</b> och får den att snurra, och turbinen driver generatorn som ger el.</p>" +
+        "<p>Efter turbinen går ångan in i <b>kondensorn</b>. Där rinner kallt vatten från en sjö genom rör, och ångan kyls tills den blir vatten igen. <b>Pumpen</b> trycker sedan tillbaka vattnet in i pannan.</p>" +
+        "<p>För varje kilo vatten som går ett varv säljer kraftverket ungefär 1300 kJ som el och lämnar ungefär 1900 kJ till sjön.</p>" +
+        "<p class=\"not\">En investerare borde fråga: ångan efter turbinen är ju fortfarande ånga, så varför kyla bort den i stället för att skicka den rakt tillbaka till pannan?</p>",
+      svg: anlaggning("p1"),
+      init: function(r){ rorelse = anlaggningRorelse(r, "p1"); },
+      tick: function(dt){ rorelse(dt, 1, 1); }
+    });
+  })();
+
+  // 2  Turbinen
+  (function(){
+    var rorelse;
+    BILDER.push({
+      rubrik: "Ångan trycker sig igenom turbinen",
+      text:
+        "<p>Före turbinen har ångan ett tryck på ungefär 100 gånger lufttrycket och en temperatur på 500 °C. Efter turbinen är trycket bara en tiondel av lufttrycket, och det är den skillnaden som driver ångan genom turbinen.</p>" +
+        "<p>På vägen trycker ångan på skovlarna och sätter turbinen i rörelse. Samtidigt utvidgar den sig, och energin som går till turbinen tas från ångan själv, så den svalnar. När ett kilo ånga kommer ut tar det ungefär 350 gånger större plats än när det gick in.</p>" +
+        "<p>Ångan är ändå långt ifrån slut. Den håller fortfarande 46 °C, och för att göra den till vatten måste man ta ut mer energi ur den än turbinen nyss fick.</p>",
+      fall: [FALL_SVALNAR],
+      svg: turbinBild("p2"),
+      init: function(r){ rorelse = turbinRorelse(r, "p2"); },
+      tick: function(dt){ rorelse(dt); }
+    });
+  })();
+
+  // 3  Vägen tillbaka
+  (function(){
+    var rorelse;
+    var extra = "";
+    extra += '<path d="M604 300 H470" stroke="' + HET + '" stroke-width="8" stroke-dasharray="12 9" fill="none"/>';
+    extra += '<polygon points="470,270 470,330 384,314 384,286" fill="#f8e6de" stroke="' + HET + '" stroke-width="2.5" stroke-linejoin="round"/>';
+    extra += pil(384, 300, 246, 300, HET, 6).replace('<line', '<line stroke-dasharray="12 9"');
+    extra += text(427, 238, "A: tryck ihop ångan", "et", 'text-anchor="middle" font-weight="700" fill="' + HET + '"');
+    extra += text(427, 260, "kompressor", "liten", 'text-anchor="middle"');
+    extra += '<rect x="390" y="318" width="384" height="250" rx="16" fill="none" stroke="' + GRON + '" stroke-width="2.5" stroke-dasharray="9 7"/>';
+    extra += text(764, 560, "B: kyl till vatten och pumpa in", "et", 'text-anchor="end" font-weight="700" fill="' + GRON + '"');
+    BILDER.push({
+      rubrik: "Vattnet måste tillbaka in i pannan",
+      text:
+        "<p>I pannan är trycket högt, och allt som ska in där måste tryckas in mot det trycket. Det är som att pumpa ett cykeldäck som redan är hårt: varje ny pumpning måste tränga in mot trycket som redan finns i däcket.</p>" +
+        "<p>Det finns två vägar tillbaka till pannan.</p>" +
+        "<p><b style=\"color:" + HET + "\">A.</b> Tryck ihop ångan med en kompressor tills den har pannans tryck, och skicka in den.</p>" +
+        "<p><b style=\"color:" + GRON + "\">B.</b> Kyl först ångan tills den blir vatten, och pumpa sedan in vattnet.</p>" +
+        "<p>Väg B kostar ungefär 1900 kJ värme per kilo, och ändå väljer alla kraftverk den. För att förstå varför behöver vi först veta vad som bestämmer ångans tryck.</p>",
+      svg: anlaggning("p3", {utanEtiketter: true}) + extra,
+      init: function(r){ rorelse = anlaggningRorelse(r, "p3"); },
+      tick: function(dt){ rorelse(dt, 1, 1); }
+    });
+  })();
+
+  // 4  Vad bestämmer trycket?
+  (function(){
+    var rorelse;
+    BILDER.push({
+      rubrik: "Vad bestämmer ångans tryck?",
+      text:
+        "<p>Ångan består av vattenmolekyler som flyger omkring och studsar mot väggarna. Trycket på kolven är alla de små stötarna tillsammans.</p>" +
+        "<p>Två saker avgör hur hårt det trycker. Har ångan mer energi rör sig molekylerna snabbare, och då slår de både hårdare och oftare. Har ångan mindre plats når molekylerna kolven oftare. Pröva reglagen.</p>" +
+        "<p>Mer än så behövs inte. Har ångan en viss energi i en viss volym så har den ett visst tryck, och det spelar ingen roll hur den kom dit, för ångan har inget minne av sin historia.</p>" +
+        "<p>Den här regeln avgör resten av berättelsen: om ångan på vägen tillbaka har samma energi som på vägen ut, vid samma volym, så trycker den lika hårt.</p>",
+      fall: [{
+        knapp: "Temperatur, energi och gaslagen",
+        rubrik: "Temperatur är molekylernas rörelse",
+        html:
+          "<p>Temperaturen är ett mått på hur fort molekylerna rör sig i genomsnitt. När man värmer ångan får molekylerna mer rörelseenergi, och temperaturen stiger. Energi och temperatur hänger alltså ihop: mer energi i samma mängd ånga betyder högre temperatur.</p>" +
+          "<p>Den som har mött gaslagen pV = nRT känner igen regeln. Vid en viss volym är trycket proportionellt mot temperaturen, och alltså mot energin.</p>" +
+          "<p>Gaslagen stämmer bara ungefär för ånga nära kokpunkten, och inte alls när ångan börjar bli vatten. Men själva regeln gäller alltid: känner man energin och volymen hos ett kilo vatten, i vilken form det än är, så är trycket bestämt.</p>"
+      }],
+      svg: ladaBild("p4"),
+      styr: true,
+      init: function(r, styr){ rorelse = ladaRorelse(r, "p4", styr); },
+      tick: function(dt){ rorelse(dt); }
+    });
+  })();
+
+  // 5  Försök A
+  BILDER.push({
+    rubrik: "Försök A: samma väg tillbaka",
+    text:
+      "<p>Ett kilo ånga i en isolerad cylinder. Kolven gör turbinens jobb på vägen ut och kompressorns jobb på vägen tillbaka. Ingen värme kan komma in eller ut, så energi kan bara lämna eller komma in i ångan genom att kolven rör sig.</p>" +
+      "<p><b>Turbinslaget.</b> Ångan trycker ut kolven och ger ifrån sig arbete. Energin inne i cylindern sjunker, och med mindre energi i större volym sjunker trycket.</p>" +
+      "<p><b>Tillbaka.</b> I vändläget har ångan samma energi och volym som när den var där på vägen ut. I första lilla steget in trycker vi därför mot samma tryck som ångan tryckte med i sitt sista steg ut, och ångan får tillbaka precis den energi den gav bort där. Då är energi och volym lika igen i nästa läge, och så fortsätter det hela vägen, vilket jämförelsen till höger visar.</p>" +
+      "<p>Hemvägen kostar därför allt som utvägen gav, och det blir ingenting över.</p>",
+    fall: [FALL_ARBETE, FALL_SVALNAR],
+    svg: cylA.svg, init: cylA.init, tick: cylA.tick, styr: true
+  });
+
+  // 6  Försök B
+  BILDER.push({
+    rubrik: "Försök B: ta ut energi som värme",
+    text:
+      "<p>För att hemvägen ska bli billigare måste ångan trycka svagare emot än den tryckte på vägen ut. Vid samma volym betyder det att den måste ha mindre energi.</p>" +
+      "<p>På hemvägen går arbete bara <i>in</i> i ångan. Ska ångan ändå få mindre energi måste energi lämna den på något annat sätt än som arbete, och det enda andra sättet är värme. Därför tar vi bort isoleringen när kolven är ute och låter kylvattnet ta värme.</p>" +
+      "<p><b>Kyl.</b> Jämförelsen visar att ångan nu har mycket mindre energi än på vägen ut vid samma volym, och därför lägre tryck. Den blir till vatten, som tar mer än 10 000 gånger mindre plats, och kolven skjuts in mot det låga trycket nästan hela vägen.</p>" +
+      "<p><b>Pumpa.</b> Vattnet tar så liten plats att kolven knappt rör sig när trycket höjs till pannans, och det kostar nästan ingenting.</p>",
+    fall: [{
+      knapp: "Varför krymper ångan så mycket?",
+      rubrik: "Från ånga till vatten",
+      html:
+        "<p>I ånga är molekylerna långt från varandra och flyger fritt. I vatten ligger de tätt intill varandra och håller ihop. Vid kondensorns låga tryck tar ren ånga ungefär 15 000 gånger större plats än samma mängd vatten.</p>" +
+        "<p>För att molekylerna ska fastna i varandra måste de bli av med energi. Det är den energin som kylvattnet tar emot som värme, och därför går det inte att få ångan att bli vatten utan att kyla den.</p>" +
+        "<p>I kondensorn håller kylvattnet ångan vid ungefär 46 °C, och vid den temperaturen blir ånga till vatten redan vid en tiondel av lufttrycket. Hela kylningen sker alltså vid det låga trycket, och det är därför hemvägen blir så billig.</p>" +
+        "<p class=\"not\">I diagrammet är trycket bara ungefär 20 gånger lägre efter turbinen. I ett riktigt kraftverk är det tusen gånger lägre, och då blir hemvägen ännu billigare.</p>"
+    }, FALL_ARBETE],
+    svg: cylB.svg, init: cylB.init, tick: cylB.tick, styr: true
+  });
+
+  // 7  Hela varvet
+  BILDER.push({
+    rubrik: "Pannan sluter varvet",
+    text:
+      "<p>Efter pumpen har vi vatten med högt tryck men låg temperatur. I pannan värmer elden det, vattnet kokar och blir ånga, och ångan tar mer plats och trycker ut kolven, nu vid det höga trycket. Då är vi tillbaka där varvet började.</p>" +
+      "<p>Utvägen går vid högt tryck och hemvägen vid lågt. Skillnaden mellan arbetet ut och arbetet in är det som blir över att sälja, och i diagrammet är det ytan innanför slingan.</p>" +
+      "<p>Efter ett helt varv har kilot vatten samma energi som när det började. Allt som kom in som värme från elden har alltså gått ut igen, dels som arbete och dels som värme till kylvattnet, och den värmen var priset för en billig hemväg.</p>",
+    fall: [{
+      knapp: "Vad betyder ytan innanför slingan?",
+      rubrik: "Arbete ut minus arbete in",
+      html:
+        "<p>Ytan under utvägen är arbetet som ångan ger. Ytan under hemvägen är arbetet vi måste lägga tillbaka. Drar man den ena från den andra blir ytan mellan kurvorna kvar, och det är arbetet som blir över under ett helt varv.</p>" +
+        "<p>I försök A låg hemvägen ovanpå utvägen. Ytorna under kurvorna var lika stora, och skillnaden blev noll.</p>" +
+        "<p>Ju lägre hemvägen kan läggas, desto större blir ytan. Det är därför kraftverk vill ha så kallt kylvatten som möjligt.</p>",
+      fig: figArbete()
+    }],
+    svg: cylV.svg, init: cylV.init, tick: cylV.tick, styr: true
+  });
+
+  // 8  Kondensorn håller trycket nere
+  (function(){
+    var rorelse, kyl = true, pB = 0.001, E = {}, knapp;
+    var extra = "";
+    extra += '<rect x="352" y="40" width="22" height="104" rx="3" fill="#efece4" stroke="' + GRA2 + '"/>';
+    extra += '<rect x="352" y="40" width="22" height="104" rx="3" fill="' + HET + '"/>';
+    extra += text(384, 60, "tryck före turbinen", "liten");
+    extra += text(384, 80, "100 × lufttrycket", "et");
+    extra += '<rect x="566" y="246" width="22" height="80" rx="3" fill="#efece4" stroke="' + GRA2 + '"/>';
+    extra += '<rect id="p8efter" x="566" y="326" width="22" height="0" rx="3" fill="' + ROSA + '"/>';
+    extra += text(554, 262, "tryck efter turbinen", "liten", 'text-anchor="end"');
+    extra += '<text id="p8evarde" x="554" y="282" class="et" text-anchor="end"></text>';
+    extra += '<text id="p8status" x="20" y="30" class="fas"></text>';
+    BILDER.push({
+      rubrik: "Kylningen håller trycket nere",
+      text:
+        "<p>I kondensorn håller kylvattnet ångan vid ungefär 46 °C. Vid den temperaturen blir ånga till vatten redan vid en tiondel av lufttrycket, så trycket där inne kan inte stiga högre. Ångan från turbinen blir vatten lika fort som den kommer in.</p>" +
+        "<p>Stäng av kylningen och se vad som händer. Ångan har ingenstans att ta vägen, trycket efter turbinen stiger, och när det har blivit lika högt som före turbinen finns det ingenting som driver ångan igenom.</p>" +
+        "<p>Tryckskillnaden över turbinen finns alltså inte av sig själv. Pannan håller trycket uppe på ena sidan, och kondensorn håller det nere på den andra.</p>",
+      svg: anlaggning("p8", {utanEtiketter: true}) + extra,
+      styr: true,
+      init: function(r, styr){
+        rorelse = anlaggningRorelse(r, "p8");
+        ["efter", "evarde", "status", "kfyll"].forEach(function(n){ E[n] = r.querySelector("#p8" + n); });
+        knapp = document.createElement("button");
+        knapp.textContent = "Stäng av kylningen";
+        knapp.addEventListener("click", function(){ knapp.blur(); kyl = !kyl; knapp.textContent = kyl ? "Stäng av kylningen" : "Sätt på kylningen"; });
+        styr.appendChild(knapp);
+      },
+      tick: function(dt){
+        var mal = kyl ? 0.001 : 1;
+        pB += (mal - pB)*(1 - Math.exp(-dt/(kyl ? 0.7 : 1.8)));
+        var driv = klamp((1 - pB)/0.999, 0, 1);
+        rorelse(dt, driv, kyl ? 1 : 0);
+        var h = 80*pB;
+        E.efter.setAttribute("y", f(326 - h)); E.efter.setAttribute("height", f(h));
+        E.evarde.textContent = tryckText(0.1 + 99.9*pB) + " × lufttrycket";
+        E.kfyll.setAttribute("opacity", (0.55*Math.min(1, pB*3)).toFixed(2));
+        E.status.textContent = driv > 0.97 ? "TURBINEN GÅR" : driv < 0.03 ? "TURBINEN STÅR STILL: INGEN TRYCKSKILLNAD" : (kyl ? "TRYCKET EFTER TURBINEN SJUNKER" : "TRYCKET EFTER TURBINEN STIGER");
+      }
+    });
+  })();
+
+  // 9  Vart energin tar vägen
+  BILDER.push({
+    rubrik: "Vart energin tar vägen",
+    text:
+      "<p>Per kilo vatten som går ett varv ger elden ungefär 3200 kJ. Ungefär 1300 kJ blir el, och ungefär 1900 kJ går ut i sjön.</p>" +
+      "<p>Värmen till sjön är inte slarv som en bättre ingenjör kan bygga bort. Utan den skulle ångan ha samma energi på hemvägen som på utvägen, hemvägen skulle kosta lika mycket arbete som turbinen ger, och då blir det ingenting över att sälja.</p>" +
+      "<p>Det man kan påverka är hur stor del som måste gå ut. Ju kallare kylvattnet är, desto lägre blir trycket efter turbinen, och desto mer arbete hinner ångan göra innan den kyls.</p>" +
+      "<p class=\"not\">Stirlingmotorn gör samma sak med luft: kolven går ut när luften är varm och tillbaka när den är kall.</p>",
+    svg: flodeBild()
+  });
+
+  /* ---------- bygg sidorna ---------- */
+  var NS = "http://www.w3.org/2000/svg";
+  function hardaMellanslag(t){ return t.replace(/(\d) (°C|kJ|000)/g, "$1&nbsp;$2"); }
+  var bilder = document.getElementById("bilder"), prickar = document.getElementById("prickar");
+  var sektioner = BILDER.map(function(b, i){
+    var d = document.createElement("div"); d.className = "bild";
+    var fall = b.fall || [];
+    d.innerHTML = '<div class="text"><div class="over">Hur fungerar ett ångkraftverk?</div><div class="nr">' + (i + 1) + ' av ' + BILDER.length + '</div>' +
+      '<h2>' + b.rubrik + '</h2>' + hardaMellanslag(b.text) +
+      (fall.length ? '<div class="fallar"></div>' : '') + '</div>' +
+      '<div class="ram"><svg viewBox="0 0 1024 576" xmlns="' + NS + '">' + b.svg + '</svg></div>' +
+      (b.styr ? '<div class="styr"></div>' : '') +
+      (fall.length ? '<div class="ruta"><button class="stang">Stäng ✕</button><h3></h3><div class="inne"><div class="txt"></div><div class="fig"></div></div></div>' : '');
+    bilder.appendChild(d);
+    if (b.init) b.init(d.querySelector(".ram svg"), d.querySelector(".styr"));
+    if (fall.length){
+      var ruta = d.querySelector(".ruta"), lista = d.querySelector(".fallar"), knappar = [];
+      var oppnad = -1;
+      d.stangRuta = function(){ ruta.classList.remove("on"); knappar.forEach(function(k){ k.classList.remove("oppen"); }); oppnad = -1; };
+      fall.forEach(function(fa, k){
+        var kn = document.createElement("button"); kn.textContent = fa.knapp;
+        kn.addEventListener("click", function(){
+          kn.blur();
+          if (oppnad === k){ d.stangRuta(); return; }
+          d.stangRuta(); oppnad = k;
+          ruta.querySelector("h3").textContent = fa.rubrik;
+          ruta.querySelector(".txt").innerHTML = hardaMellanslag(fa.html);
+          var fg = ruta.querySelector(".fig"); fg.innerHTML = fa.fig || ""; fg.style.display = fa.fig ? "block" : "none";
+          ruta.classList.add("on"); kn.classList.add("oppen");
+        });
+        lista.appendChild(kn); knappar.push(kn);
+      });
+      ruta.querySelector(".stang").addEventListener("click", function(e){ e.currentTarget.blur(); d.stangRuta(); });
+    }
+    var p = document.createElement("button"); p.setAttribute("aria-label", "Bild " + (i + 1));
+    p.addEventListener("click", function(){ p.blur(); visa(i); });
+    prickar.appendChild(p);
+    return d;
+  });
+  var nu = 0, bak = document.getElementById("bak"), fram = document.getElementById("fram");
+  function visa(i){
+    nu = Math.max(0, Math.min(sektioner.length - 1, i));
+    sektioner.forEach(function(s, k){
+      s.classList.toggle("on", k === nu); prickar.children[k].classList.toggle("on", k === nu);
+      if (k !== nu && s.stangRuta) s.stangRuta();
+    });
+    bak.disabled = nu === 0; fram.disabled = nu === sektioner.length - 1;
+  }
+  bak.addEventListener("click", function(){ bak.blur(); visa(nu - 1); });
+  fram.addEventListener("click", function(){ fram.blur(); visa(nu + 1); });
+  document.addEventListener("keydown", function(e){
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown"){ e.preventDefault(); visa(nu + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); visa(nu - 1); }
+    else if (e.key === "Home") visa(0);
+    else if (e.key === "End") visa(sektioner.length - 1);
+    else if (e.key === "Escape" && sektioner[nu].stangRuta) sektioner[nu].stangRuta();
+  });
+  window.__visa = visa;
+
+  var sist = null;
+  function slinga(t){
+    var dt = sist === null ? 0 : Math.min(0.05, (t - sist)/1000); sist = t;
+    var b = BILDER[nu]; if (b.tick) b.tick(dt);
+    requestAnimationFrame(slinga);
+  }
+  requestAnimationFrame(slinga);
+
+  var stage = document.getElementById("stage");
+  function passa(){ var s = Math.min(window.innerWidth/1600, window.innerHeight/900);
+    stage.style.transform = "scale(" + s + ") translate(-50%, -50%)"; }
+  window.addEventListener("resize", passa); passa();
+  visa(0);
+})();
+</script>
+</body>
+</html>
