@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Värmemaskin, kylskåp och värmepump</title>
+<!--
+  VÄRMEMASKIN, KYLSKÅP OCH VÄRMEPUMP  En sida med fyra lägen (flikar under figuren):
+
+    Värmemaskin  värme in från den varma sidan, arbete ut, värme ut till den kalla
+    Kylskåp      arbete in, värme ur skåpet (kallt), värme ut i köket (varmt)
+    Värmepump    samma maskin som kylskåpet, men det är värmen till huset man vill ha
+    Jämför       de tre bredvid varandra: samma maskin, olika riktning
+
+  Pilarnas bredd är proportionell mot energin. Reglaget ändrar en temperatur och
+  därmed hur energin fördelas. Siffrorna kommer från en enkel modell som ger
+  rimliga verkliga värden, inte den bästa möjliga maskinen:
+    värmemaskin  verkningsgrad = 0.6 (1 - Tkall/Tvarm), kall sida 20 grader
+    kylskåp      köldfaktor = 0.5 Tf/(Tk - Tf) med Tf 15 K under skåpet och
+                 Tk 15 K över köket (22 grader)
+    värmepump    värmefaktor = 0.5 Tk/(Tk - Tf) med Tk = 45 grader (vattnet till
+                 elementen) och Tf 8 K under utomhustemperaturen
+  Det ger till exempel 35 J arbete av 100 J värme vid 500 grader, och 300 J värme
+  till huset för 100 J el vid 0 grader ute.
+
+  Vikbara rutor (knappar under texten) lägger sig över figuren.
+-->
+<style>
+  :root{ --papper:#fbfaf6; --linje:#2b2b28; --gra:#6b6b66; --ram:#5a8c3c; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--papper);overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;background:var(--papper)}
+  .ram{position:absolute;left:532px;top:96px;width:1024px;height:576px;border:1px solid #e3e0d7;border-radius:12px;overflow:hidden;background:var(--papper)}
+  .ram svg{width:1024px;height:576px;display:block}
+  .text{position:absolute;left:48px;top:96px;width:450px}
+  .over{font:700 15px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ram);margin-bottom:22px}
+  h2{font:700 28px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:14px}
+  .text p{font:400 18px/1.46 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:10px;text-wrap:pretty}
+  .text p.not{font-size:16px;color:var(--gra)}
+  .styr{position:absolute;left:532px;top:690px;width:1024px;display:flex;gap:10px;align-items:center}
+  .flik{font:500 17px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:11px 18px;border-radius:8px;
+    border:1px solid #d6d3c8;background:#fff;color:#1d1d1b;cursor:pointer}
+  .flik:hover{border-color:var(--ram)}
+  .flik.on{background:var(--ram);border-color:var(--ram);color:#fff}
+  .reglage{margin-left:auto;display:flex;align-items:center;gap:12px;font:400 17px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b}
+  .reglage input{width:200px;accent-color:var(--ram)}
+  .reglage b{min-width:70px;text-align:right}
+  .fallar{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:16px}
+  .fallar button{font:500 16px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:8px 14px;border-radius:8px;
+    border:1px solid #d6d3c8;background:#fff;color:#1d1d1b;cursor:pointer;text-align:left}
+  .fallar button::before{content:"+  ";color:var(--ram);font-weight:700}
+  .fallar button.oppen{border-color:var(--ram);color:var(--ram)}
+  .fallar button.oppen::before{content:"−  "}
+  /* rutan anpassar sig efter innehållet och läggs mitt på sidan; resten av sidan tonas ned */
+  .ruta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:1508px;max-height:760px;
+    background:#fffdf8;border:1px solid #d9d4c6;border-radius:12px;padding:34px 48px 30px;display:none;overflow:auto;
+    box-shadow:0 10px 40px rgba(0,0,0,.12);z-index:5}
+  .ruta.on{display:block}
+  #stage.rutaoppen .text, #stage.rutaoppen .styr{display:none}
+  #stage.rutaoppen .ram{opacity:.18}
+  .ruta h3{font:700 24px/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:14px;padding-right:90px}
+  .ruta .inne{display:flex;gap:56px;align-items:flex-start}
+  .ruta .txt{width:640px}
+  .ruta.tvaspalt .txt{width:1240px;columns:2;column-gap:64px}
+  .ruta p{font:400 19px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:11px;break-inside:avoid}
+  .ruta p:last-child{margin-bottom:0}
+  .ruta p.not{font-size:17px;color:var(--gra)}
+  .ruta .fig{flex:none;padding-top:4px}
+  .ruta .fig svg{width:100%;height:auto;display:block}
+  .ruta .stang{position:absolute;right:18px;top:16px;font:500 16px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:7px 12px;
+    border-radius:8px;border:1px solid #d6d3c8;background:#fff;cursor:pointer}
+  svg text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  .rub{font-weight:700;font-size:15px;letter-spacing:.08em;fill:#2b2b28}
+  .et{font-size:15px;fill:#2b2b28}
+  .liten{font-size:13.5px;fill:#6b6b66}
+  .tal{font-size:24px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="text">
+    <div class="over">Termofysik</div>
+    <h2 id="rubrik"></h2>
+    <div id="brod"></div>
+    <div class="fallar" id="fallar"></div>
+  </div>
+  <div class="ram"><svg id="fig" viewBox="0 0 1024 576" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="ruta" id="ruta"><button class="stang" id="stang">Stäng ✕</button><h3></h3><div class="inne"><div class="txt"></div><div class="fig"></div></div></div>
+  <div class="styr">
+    <button class="flik" data-l="motor">Värmemaskin</button>
+    <button class="flik" data-l="kyl">Kylskåp</button>
+    <button class="flik" data-l="pump">Värmepump</button>
+    <button class="flik" data-l="jamfor">Jämför</button>
+    <label class="reglage" id="reglage"><span id="rlab"></span><input type="range" id="rinp"><b id="rvarde"></b></label>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var L = "#2b2b28", GRA = "#6b6b66", GRA2 = "#b8b5ac";
+  var HET = "#c8553d", HETLJ = "#f4d2c4", KALL = "#3d7fb8", KALLJ = "#d3e4f2", ARB = "#c9962e", ARBLJ = "#f3e2b5";
+
+  function f(x){ return (+x).toFixed(1); }
+  function text(x, y, s, klass, extra){ return '<text x="' + x + '" y="' + y + '" class="' + (klass || "et") + '"' + (extra ? " " + extra : "") + '>' + s + '</text>'; }
+  function pil(x1, y1, x2, y2, farg, bredd){
+    var a = Math.atan2(y2 - y1, x2 - x1), h = 3*bredd + 7, w = h*0.55;
+    var bx = x2 - h*Math.cos(a), by = y2 - h*Math.sin(a);
+    return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(bx) + '" y2="' + f(by) + '" stroke="' + farg + '" stroke-width="' + bredd + '" stroke-linecap="round"/>' +
+      '<path d="M' + f(x2) + ' ' + f(y2) + ' L' + f(bx - w*Math.sin(a)) + ' ' + f(by + w*Math.cos(a)) + ' L' + f(bx + w*Math.sin(a)) + ' ' + f(by - w*Math.cos(a)) + ' Z" fill="' + farg + '"/>';
+  }
+  // ett brett band med pilspets, från (x1,y1) till (x2,y2), bara lodrätt eller vågrätt
+  function band(x1, y1, x2, y2, w, farg, flode){
+    var lod = x1 === x2, dir = lod ? Math.sign(y2 - y1) : Math.sign(x2 - x1), h = Math.min(44, 12 + w*0.32), hw = w/2 + 10, p;
+    if (lod){
+      var yb = y2 - dir*h;
+      p = [[x1 - w/2, y1], [x1 + w/2, y1], [x1 + w/2, yb], [x1 + hw, yb], [x1, y2], [x1 - hw, yb], [x1 - w/2, yb]];
+    } else {
+      var xb = x2 - dir*h;
+      p = [[x1, y1 - w/2], [x1, y1 + w/2], [xb, y1 + w/2], [xb, y1 + hw], [x2, y1], [xb, y1 - hw], [xb, y1 - w/2]];
+    }
+    var s = '<path d="' + p.map(function(q, i){ return (i ? "L" : "M") + f(q[0]) + " " + f(q[1]); }).join(" ") + ' Z" fill="' + farg + '" stroke="' + L + '" stroke-width="1.5" stroke-linejoin="round"/>';
+    if (flode){
+      var ex = lod ? x2 : x2 - dir*h, ey = lod ? y2 - dir*h : y2;
+      s += '<line class="flode" x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="#fff" stroke-opacity=".75" stroke-width="' + f(Math.min(7, Math.max(2.5, w/5))) + '" stroke-dasharray="3 24" stroke-linecap="round"/>';
+    }
+    return s;
+  }
+  function kugghjul(cx, cy, r, id){
+    var s = '<g id="' + id + '">', n = 10, d = "";
+    for (var i = 0; i < 2*n; i++){
+      var a1 = i*Math.PI/n, a2 = (i + 1)*Math.PI/n, rr = i % 2 ? r*0.8 : r;
+      d += (i ? " L" : "M") + f(cx + rr*Math.cos(a1)) + " " + f(cy + rr*Math.sin(a1)) + " L" + f(cx + rr*Math.cos(a2)) + " " + f(cy + rr*Math.sin(a2));
+    }
+    s += '<path d="' + d + ' Z" fill="#d5d9dd" stroke="' + L + '" stroke-width="1.8" stroke-linejoin="round"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + f(r*0.3) + '" fill="#fbfaf6" stroke="' + L + '" stroke-width="1.5"/>';
+    return s + '</g>';
+  }
+  function avrunda(x, steg){ return Math.round(x/steg)*steg; }
+
+  /* ---------- modellen ---------- */
+  var LAGE = {
+    motor: {min: 100, max: 600, start: 500, rlab: "Varma sidans temperatur",
+      varden: function(t){ var Th = t + 273, Tc = 293, W = avrunda(100*0.6*(1 - Tc/Th), 5); return {QH: 100, W: W, QL: 100 - W}; },
+      varm: function(t){ return "Varm sida: lågan eller den heta ångan, " + t + " °C"; },
+      kall: function(){ return "Kall sida: luften eller kylvattnet, 20 °C"; }},
+    kyl: {min: -20, max: 10, start: 4, rlab: "Temperatur inne i skåpet",
+      varden: function(t){ var Tf = t + 273 - 15, Tk = 22 + 273 + 15, QL = avrunda(100*0.5*Tf/(Tk - Tf), 10); return {W: 100, QL: QL, QH: 100 + QL}; },
+      varm: function(){ return "Varm sida: köket, 22 °C"; },
+      kall: function(t){ return "Kall sida: inne i kylskåpet, " + t + " °C"; }},
+    pump: {min: -25, max: 15, start: 0, rlab: "Temperatur utomhus",
+      varden: function(t){ var Tk = 318, Tf = t + 273 - 8, QH = avrunda(100*0.5*Tk/(Tk - Tf), 10); return {W: 100, QH: QH, QL: QH - 100}; },
+      varm: function(){ return "Varm sida: huset, 21 °C"; },
+      kall: function(t){ return "Kall sida: uteluften, " + t + " °C"; }}
+  };
+  var K = 0.34; // pixlar per joule
+
+  /* ---------- huvudfiguren ---------- */
+  var CX = 512, CY = 276, R = 76;
+  function stor(lage, t){
+    var m = LAGE[lage], v = m.varden(t), s = "";
+    // värmebehållarna
+    s += '<rect x="242" y="22" width="540" height="82" rx="12" fill="' + HETLJ + '" stroke="' + HET + '" stroke-width="2"/>';
+    s += text(512, 70, m.varm(t), "et", 'text-anchor="middle" style="font-size:19px" font-weight="700"');
+    s += '<rect x="242" y="448" width="540" height="82" rx="12" fill="' + KALLJ + '" stroke="' + KALL + '" stroke-width="2"/>';
+    s += text(512, 496, m.kall(t), "et", 'text-anchor="middle" style="font-size:19px" font-weight="700"');
+    // maskinen
+    s += '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="#f1ede6" stroke="' + L + '" stroke-width="2.5"/>';
+    s += kugghjul(CX, CY, 40, "hjul");
+    var wQH = v.QH*K, wQL = v.QL*K, wW = v.W*K;
+    function etikett(x, y, tal, ord, farg, anchor){
+      return text(x, y, tal + " J", "tal", 'text-anchor="' + anchor + '" fill="' + farg + '"') + text(x, y + 20, ord, "et", 'text-anchor="' + anchor + '"');
+    }
+    if (lage === "motor"){
+      s += band(CX, 104, CX, CY - R, wQH, HET, true);
+      s += band(CX, CY + R, CX, 448, wQL, KALL, true);
+      s += band(CX + R, CY, 820, CY, wW, ARB, true);
+      s += etikett(CX - wQH/2 - 22, 160, v.QH, "värme in", HET, "end");
+      s += etikett(CX - wQL/2 - 22, 392, v.QL, "värme ut", KALL, "end");
+      s += etikett(700, CY - wW/2 - 40, v.W, "arbete ut", "#9c7418", "middle");
+      s += text(840, CY - 6, "rörelse,", "liten") + text(840, CY + 12, "till exempel el", "liten");
+      // värmens naturliga riktning
+      s += pil(150, 130, 150, 420, GRA2, 2.5).replace('<line', '<line stroke-dasharray="6 6"');
+      s += text(166, 262, "av sig själv går", "liten") + text(166, 280, "värme från varmt", "liten") + text(166, 298, "till kallt", "liten");
+      s += text(512, 562, "värme in = arbete ut + värme ut:   " + v.QH + " J = " + v.W + " J + " + v.QL + " J", "et", 'text-anchor="middle" style="font-size:18px"');
+    } else {
+      s += band(CX, 448, CX, CY + R, wQL, KALL, true);
+      s += band(CX, CY - R, CX, 104, wQH, HET, true);
+      s += band(205, CY, CX - R, CY, wW, ARB, true);
+      s += etikett(CX + wQH/2 + 22, 160, v.QH, lage === "kyl" ? "värme ut i köket" : "värme in i huset", HET, "start");
+      s += etikett(CX + wQL/2 + 22, 392, v.QL, lage === "kyl" ? "värme ur skåpet" : "värme ur uteluften", KALL, "start");
+      s += etikett(320, CY - wW/2 - 40, v.W, "arbete in", "#9c7418", "middle");
+      s += text(190, CY - 6, "el till", "liten", 'text-anchor="end"') + text(190, CY + 12, "kompressorn", "liten", 'text-anchor="end"');
+      s += pil(874, 130, 874, 420, GRA2, 2.5).replace('<line', '<line stroke-dasharray="6 6"');
+      s += text(858, 262, "av sig själv går", "liten", 'text-anchor="end"') + text(858, 280, "värme från varmt", "liten", 'text-anchor="end"') + text(858, 298, "till kallt", "liten", 'text-anchor="end"');
+      s += text(512, 562, (lage === "kyl" ? "värme till köket" : "värme till huset") + " = arbete in + " + (lage === "kyl" ? "värme ur skåpet" : "värme ur uteluften") + ":   " + v.QH + " J = " + v.W + " J + " + v.QL + " J", "et", 'text-anchor="middle" style="font-size:18px"');
+    }
+    return s;
+  }
+
+  /* ---------- jämförelsen: tre små figurer ---------- */
+  function liten(lage, x0){
+    var s = "", cx = x0 + 160, cy = 262, r = 46, q = 26, ql = 16, w = 10;
+    var titel = {motor: "Värmemaskin", kyl: "Kylskåp", pump: "Värmepump"}[lage];
+    s += text(cx, 44, titel, "et", 'text-anchor="middle" style="font-size:21px" font-weight="700"');
+    s += '<rect x="' + (x0 + 30) + '" y="70" width="260" height="54" rx="10" fill="' + HETLJ + '" stroke="' + HET + '" stroke-width="2"/>';
+    s += '<rect x="' + (x0 + 30) + '" y="400" width="260" height="54" rx="10" fill="' + KALLJ + '" stroke="' + KALL + '" stroke-width="2"/>';
+    var varm = {motor: "lågan", kyl: "köket", pump: "huset"}[lage], kall = {motor: "omgivningen", kyl: "inne i skåpet", pump: "uteluften"}[lage];
+    s += text(cx, 103, varm, "et", 'text-anchor="middle" font-weight="700"');
+    s += text(cx, 433, kall, "et", 'text-anchor="middle" font-weight="700"');
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#f1ede6" stroke="' + L + '" stroke-width="2"/>';
+    if (lage === "motor"){
+      s += band(cx, 124, cx, cy - r, q, HET, true) + band(cx, cy + r, cx, 400, ql, KALL, true) + band(cx + r, cy, cx + 140, cy, w, ARB, true);
+      s += text(cx + 96, cy - 18, "arbete ut", "liten", 'text-anchor="middle"');
+    } else {
+      var qh = lage === "kyl" ? 30 : 30;
+      s += band(cx, 400, cx, cy + r, 20, KALL, true) + band(cx, cy - r, cx, 124, qh, HET, true) + band(cx - 140, cy, cx - r, cy, w, ARB, true);
+      s += text(cx - 96, cy - 18, "arbete in", "liten", 'text-anchor="middle"');
+    }
+    var rad = {motor: ["Värmen går från varmt till kallt,", "och en del blir arbete."],
+               kyl: ["Värmen flyttas från kallt till varmt.", "Det vi vill ha: kallt i skåpet."],
+               pump: ["Värmen flyttas från kallt till varmt.", "Det vi vill ha: varmt i huset."]}[lage];
+    s += text(cx, 496, rad[0], "et", 'text-anchor="middle"') + text(cx, 518, rad[1], "et", 'text-anchor="middle"');
+    return s;
+  }
+  function jamfor(){
+    var s = liten("motor", 12) + liten("kyl", 352) + liten("pump", 692);
+    s += '<line x1="347" y1="70" x2="347" y2="454" stroke="#e3e0d7" stroke-width="2"/><line x1="687" y1="70" x2="687" y2="454" stroke="#e3e0d7" stroke-width="2"/>';
+    return s;
+  }
+
+  /* ---------- figurer i de vikbara rutorna ---------- */
+  // två cylindrar: varm gas trycker hårt på väg ut, kall gas trycker svagt på väg tillbaka
+  function figCylindrar(){
+    var s = '<svg viewBox="0 0 470 420" xmlns="http://www.w3.org/2000/svg">';
+    function cyl(y0, farg, ljus, pilar, bredd, rubrik, rorelse, ord){
+      var t = text(20, y0, rubrik, "et", 'font-weight="700" style="font-size:17px" fill="' + farg + '"');
+      t += '<rect x="26" y="' + (y0 + 22) + '" width="180" height="100" fill="' + ljus + '"/>';
+      t += '<path d="M310 ' + (y0 + 20) + ' H20 V' + (y0 + 124) + ' H310" fill="none" stroke="' + L + '" stroke-width="4"/>';
+      pilar.forEach(function(yy){ t += pil(206 - (bredd > 4 ? 70 : 26), y0 + yy, 204, y0 + yy, farg, bredd); });
+      t += '<rect x="206" y="' + (y0 + 22) + '" width="18" height="100" fill="#d5d9dd" stroke="' + L + '" stroke-width="2"/>';
+      t += '<line x1="224" y1="' + (y0 + 72) + '" x2="330" y2="' + (y0 + 72) + '" stroke="' + GRA + '" stroke-width="7"/>';
+      t += rorelse;
+      t += text(344, y0 + 66, ord[0], "et", 'style="font-size:16px"') + text(344, y0 + 86, ord[1], "et", 'style="font-size:16px"');
+      return t;
+    }
+    s += cyl(24, HET, HETLJ, [48, 72, 96], 6, "På väg ut: varm gas", pil(236, 166, 306, 166, GRA, 3) + text(236, 188, "kolven går ut", "liten"), ["trycker hårt", "på kolven"]);
+    s += cyl(234, KALL, KALLJ, [48, 72, 96], 2.5, "På väg tillbaka: kall gas", pil(306, 376, 236, 376, GRA, 3) + text(236, 398, "kolven trycks in", "liten"), ["trycker svagt", "på kolven"]);
+    [60, 110, 160].forEach(function(x){ s += pil(x, 362, x, 394, KALL, 3.5); });
+    s += text(20, 414, "värme ut till den kalla sidan", "liten", 'fill="' + KALL + '"');
+    return s + '</svg>';
+  }
+
+  // köldmediets kretslopp: kall sida till vänster, varm sida till höger
+  function figKretslopp(kallNamn, varmNamn, varmRuta){
+    var s = '<svg viewBox="0 0 380 330" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="14" y="40" width="150" height="250" rx="8" fill="' + KALLJ + '" stroke="' + KALL + '" stroke-width="1.5"/>';
+    if (varmRuta) s += '<rect x="216" y="40" width="150" height="250" rx="8" fill="' + HETLJ + '" stroke="' + HET + '" stroke-width="1.5"/>';
+    s += text(89, 30, kallNamn, "liten", 'text-anchor="middle"') + text(varmRuta ? 291 : 300, 30, varmNamn, "liten", 'text-anchor="middle"');
+    s += '<path d="M190 80 H90 V250 H190" fill="none" stroke="' + KALL + '" stroke-width="9" stroke-linejoin="round"/>';
+    s += '<path d="M190 250 H290 V80 H190" fill="none" stroke="' + HET + '" stroke-width="9" stroke-linejoin="round"/>';
+    // flödesriktning: ner genom skåpet, till kompressorn, upp genom gallret, genom ventilen
+    s += pil(90, 130, 90, 200, L, 2.5) + pil(290, 200, 290, 130, L, 2.5);
+    s += '<circle cx="190" cy="250" r="22" fill="#fff" stroke="' + L + '" stroke-width="2"/><path d="M202 250 L184 239 L184 261 Z" fill="' + L + '"/>';
+    s += '<rect x="178" y="70" width="24" height="20" fill="#fff" stroke="' + L + '" stroke-width="2"/><path d="M182 80 H198" stroke="' + L + '" stroke-width="2"/>';
+    function nr(x, y, n){ return '<circle cx="' + x + '" cy="' + y + '" r="11" fill="#fff" stroke="' + L + '" stroke-width="1.5"/>' + text(x, y + 5, n, "et", 'text-anchor="middle" font-weight="700"'); }
+    s += nr(120, 165, "1") + nr(190, 296, "2") + nr(318, 165, "3") + nr(190, 54, "4");
+    s += pil(30, 215, 78, 215, KALL, 3) + pil(302, 215, 356, 215, HET, 3);
+    s += text(54, 236, "värme in", "liten", 'text-anchor="middle"') + text(330, 236, "värme ut", "liten", 'text-anchor="middle"');
+    return s + '</svg>';
+  }
+
+  /* ---------- texterna ---------- */
+  var TEXT = {
+    motor: {
+      rubrik: "Värmemaskinen: värme blir arbete",
+      brod:
+        "<p>En värmemaskin tar emot värme från något varmt, till exempel en låga eller het ånga, och gör en del av den till arbete: den får något att röra sig. Bilmotorn, ångturbinen i ett kraftverk och jetmotorn är värmemaskiner.</p>" +
+        "<p>Resten av värmen måste maskinen lämna ifrån sig till något kallare, till exempel luften eller kylvatten. Ingen värmemaskin klarar sig utan en kall sida.</p>" +
+        "<p>Energin går jämnt upp: värmen in är lika stor som arbetet ut plus värmen ut.</p>" +
+        "<p>Ändra temperaturen med reglaget. Ju varmare den varma sidan är jämfört med den kalla, desto större del av värmen kan bli arbete.</p>",
+      fall: [{
+        knapp: "Varför måste värme gå ut till den kalla sidan?",
+        rubrik: "Vägen tillbaka",
+        html:
+          "<p>En värmemaskin arbetar i en cykel. En gas trycker ut en kolv eller driver en turbin, och sedan måste gasen tillbaka dit den började för att kunna göra samma sak igen.</p>" +
+          "<p>Gasens tryck bestäms av hur mycket energi den har och hur stor plats den har. Trycker man tillbaka gasen utan att den lämnar ifrån sig värme, har den på vägen tillbaka precis lika mycket energi och tryck som på vägen ut. Då kostar vägen tillbaka lika mycket arbete som gasen gav, och ingenting blir över.</p>" +
+          "<p>Vägen tillbaka blir billigare bara om gasen har lägre tryck, alltså mindre energi, när den trycks ihop. Den energin måste lämna gasen som värme, och den går till den kalla sidan.</p>" +
+          "<p>Då trycker gasen hårt när den ger arbete och svagt när vi trycker tillbaka den, och skillnaden är det arbete som blir över.</p>",
+        fig: figCylindrar(), figBredd: 440
+      }, {
+        knapp: "Verkningsgrad",
+        rubrik: "Hur stor del av värmen blir arbete?",
+        html:
+          "<p>Verkningsgraden är den del av värmen som blir arbete. Ger 100 J värme 35 J arbete är verkningsgraden 35 procent.</p>" +
+          "<p>En bensinmotor i en bil har ungefär 30 procent, ett ångkraftverk ungefär 35 till 45 procent. Resten går ut som värme, i bilen genom kylaren och avgaserna.</p>" +
+          "<p>Även en perfekt maskin utan friktion måste lämna värme till den kalla sidan. Hur mycket den minst måste lämna beror bara på temperaturerna: ju större skillnad mellan den varma och den kalla sidan, desto större del kan bli arbete.</p>" +
+          "<p class=\"not\">För den nyfikne: en perfekt maskin har verkningsgraden 1 − T<sub>kall</sub>/T<sub>varm</sub>, med temperaturerna i kelvin. Mellan 500 °C och 20 °C blir det 62 procent. Riktiga maskiner når ungefär hälften av det.</p>"
+      }]
+    },
+    kyl: {
+      rubrik: "Kylskåpet: värme flyttas från kallt till varmt",
+      brod:
+        "<p>Av sig själv går värme alltid från varmt till kallt. Ett kylskåp gör tvärtom: det tar värme från maten där inne och lämnar den i köket.</p>" +
+        "<p>För att flytta värme åt det hållet behöver kylskåpet arbete, och det får det från elen som driver kompressorn. Både värmen inifrån skåpet och arbetet kommer ut i köket, och därför är gallret på kylskåpets baksida varmt.</p>" +
+        "<p>Energin går jämnt upp: värmen till köket är lika stor som arbetet in plus värmen ur skåpet.</p>" +
+        "<p>Ändra temperaturen med reglaget. Ju kallare det ska vara i skåpet, desto mer arbete går åt för samma mängd värme.</p>",
+      fall: [{
+        knapp: "Hur flyttar kylskåpet värmen?",
+        rubrik: "Ett ämne som kokar och blir vätska igen",
+        html:
+          "<p>I kylskåpets rör finns ett köldmedium, ett ämne som kokar vid mycket låg temperatur.</p>" +
+          "<p><b>1.</b> Inne i skåpet får köldmediet koka. När något kokar tar det upp värme, på samma sätt som svett som avdunstar kyler huden. Värmen tas från luften och maten i skåpet.</p>" +
+          "<p><b>2.</b> Kompressorn trycker ihop ångan. Den blir då varmare än köket.</p>" +
+          "<p><b>3.</b> I gallret på baksidan lämnar den heta ångan värme till köket och blir vätska igen.</p>" +
+          "<p><b>4.</b> Genom en trång ventil sjunker trycket. Vätskan blir mycket kall och går tillbaka in i skåpet, där allt börjar om.</p>",
+        fig: figKretslopp("inne i skåpet", "i köket", false), figBredd: 500
+      }, {
+        knapp: "Kan man kyla köket med öppen kylskåpsdörr?",
+        rubrik: "Kylskåpsdörren står öppen",
+        html:
+          "<p>Nej, köket blir varmare. Kylskåpet tar värme från luften framför dörren och lämnar den i köket genom gallret på baksidan, så den värmen bara flyttas runt i samma rum.</p>" +
+          "<p>Dessutom blir arbetet från elen också värme i köket. Totalt får köket alltså mer värme än det hade, och kylskåpet går hela tiden utan att hinna ikapp.</p>" +
+          "<p>En luftkonditionering fungerar därför bara om den varma sidan är ute: den tar värme inifrån rummet och lämnar den utomhus.</p>"
+      }]
+    },
+    pump: {
+      rubrik: "Värmepumpen: ett kylskåp åt andra hållet",
+      brod:
+        "<p>En värmepump är samma sorts maskin som ett kylskåp. Den tar värme från något kallt, till exempel uteluften, berget eller marken, och lämnar den inne i huset.</p>" +
+        "<p>Skillnaden är bara vad vi vill ha. Kylskåpet ska hålla det kalla kallt, värmepumpen ska hålla det varma varmt.</p>" +
+        "<p>Värmen till huset är arbetet in plus värmen från utomhus. För varje joule el får huset därför flera joule värme, medan ett vanligt elelement bara ger en joule värme för varje joule el.</p>" +
+        "<p>Ändra temperaturen med reglaget. Ju kallare det är ute, desto mindre värme får huset för samma mängd el.</p>",
+      fall: [{
+        knapp: "Hur flyttar värmepumpen värmen?",
+        rubrik: "Samma kretslopp som i kylskåpet",
+        html:
+          "<p>I värmepumpens rör finns ett köldmedium, ett ämne som kokar vid mycket låg temperatur. Det går runt mellan utedelen och huset.</p>" +
+          "<p><b>1.</b> I utedelen får köldmediet koka vid en temperatur som är lägre än uteluftens, till exempel −20 °C. En fläkt blåser uteluft förbi rören, och när köldmediet kokar tar det upp värme från luften.</p>" +
+          "<p><b>2.</b> Kompressorn trycker ihop ångan. Den blir då varmare än huset, ungefär 50 °C.</p>" +
+          "<p><b>3.</b> Inne i huset lämnar den heta ångan värme till rumsluften eller till vattnet i elementen, och blir vätska igen.</p>" +
+          "<p><b>4.</b> Genom en trång ventil sjunker trycket. Vätskan blir mycket kall och går tillbaka ut till utedelen, där allt börjar om.</p>" +
+          "<p class=\"not\">Kylskåpet gör exakt samma sak. Där är den kalla sidan inne i skåpet och den varma sidan köket; i värmepumpen är den kalla sidan ute och den varma sidan huset.</p>",
+        fig: figKretslopp("utedelen, i uteluften", "inne i huset", true), figBredd: 500
+      }, {
+        knapp: "Hur kan det finnas värme att hämta i kall luft?",
+        rubrik: "Värme i luft som är kall",
+        html:
+          "<p>Också luft som håller −10 °C består av molekyler som rör sig snabbt, och den har gott om energi att ge. Värme går bara över från luften om något är ännu kallare.</p>" +
+          "<p>Därför gör värmepumpen sitt köldmedium kallare än uteluften, till exempel −20 °C, i rören i utedelen. Då går värme från luften in i köldmediet, och kompressorn tar den vidare upp till en temperatur som räcker för att värma huset.</p>" +
+          "<p>Ju kallare det är ute, desto större temperaturskillnad måste värmepumpen klara, och desto mer arbete går åt.</p>"
+      }, {
+        knapp: "Värmefaktor",
+        rubrik: "Hur mycket värme per joule el?",
+        html:
+          "<p>Värmefaktorn är värmen till huset delat med arbetet in. Ger 100 J el 300 J värme är värmefaktorn 3.</p>" +
+          "<p>En luftvärmepump har ofta en värmefaktor mellan 2 och 4. Den sjunker när det blir kallt ute, just när huset behöver mest värme.</p>" +
+          "<p>Ett elelement har alltid värmefaktorn 1: all el blir värme, men inget mer. Värmepumpen bryter inte mot energiprincipen; den extra värmen kommer från utomhus, och elen behövs för att flytta den från kallt till varmt.</p>"
+      }]
+    },
+    jamfor: {
+      rubrik: "Samma maskin, olika riktning",
+      brod:
+        "<p>I värmemaskinen går värmen åt sitt naturliga håll, från varmt till kallt, och maskinen tar ut arbete på vägen.</p>" +
+        "<p>I kylskåpet och värmepumpen går värmen åt andra hållet, från kallt till varmt. Det går bara om maskinen får arbete.</p>" +
+        "<p>Kylskåpet och värmepumpen är samma maskin. Det som skiljer dem är vilken sida vi bryr oss om.</p>" +
+        "<p>I alla tre gäller energiprincipen: energin som kommer in är lika stor som energin som går ut.</p>",
+      fall: []
+    }
+  };
+
+  /* ---------- logik ---------- */
+  var stage = document.getElementById("stage");
+  var fig = document.getElementById("fig"), lage = "motor", temp = {}, off = 0, vinkel = 0, floden = [], hjul = null;
+  Object.keys(LAGE).forEach(function(k){ temp[k] = LAGE[k].start; });
+  var rinp = document.getElementById("rinp"), rlab = document.getElementById("rlab"), rvarde = document.getElementById("rvarde"), reg = document.getElementById("reglage");
+  var ruta = document.getElementById("ruta"), fallar = document.getElementById("fallar"), oppnad = -1;
+  function hardaMellanslag(t){ return t.replace(/(\d) (°C|J\b|procent)/g, "$1&nbsp;$2").replace(/(−?\d+) J/g, "$1&nbsp;J"); }
+
+  function ritaFigur(){
+    fig.innerHTML = lage === "jamfor" ? jamfor() : stor(lage, temp[lage]);
+    floden = Array.prototype.slice.call(fig.querySelectorAll(".flode"));
+    hjul = fig.querySelector("#hjul");
+  }
+  function stangRuta(){ ruta.classList.remove("on"); stage.classList.remove("rutaoppen"); oppnad = -1; Array.prototype.forEach.call(fallar.children, function(b){ b.classList.remove("oppen"); }); }
+  function valj(l){
+    lage = l; stangRuta();
+    Array.prototype.forEach.call(document.querySelectorAll(".flik"), function(b){ b.classList.toggle("on", b.dataset.l === l); });
+    var t = TEXT[l];
+    document.getElementById("rubrik").textContent = t.rubrik;
+    document.getElementById("brod").innerHTML = hardaMellanslag(t.brod);
+    fallar.innerHTML = "";
+    t.fall.forEach(function(fa, k){
+      var b = document.createElement("button"); b.textContent = fa.knapp;
+      b.addEventListener("click", function(){
+        b.blur();
+        if (oppnad === k){ stangRuta(); return; }
+        stangRuta(); oppnad = k;
+        ruta.querySelector("h3").textContent = fa.rubrik;
+        ruta.querySelector(".txt").innerHTML = hardaMellanslag(fa.html);
+        var fg = ruta.querySelector(".fig"); fg.innerHTML = fa.fig || ""; fg.style.display = fa.fig ? "block" : "none";
+        fg.style.width = (fa.figBredd || 480) + "px";
+        ruta.classList.remove("tvaspalt"); ruta.classList.add("on"); stage.classList.add("rutaoppen");
+        var txt = ruta.querySelector(".txt");
+        if (!fa.fig && txt.scrollHeight > 560) ruta.classList.add("tvaspalt"); b.classList.add("oppen");
+      });
+      fallar.appendChild(b);
+    });
+    if (l === "jamfor"){ reg.style.visibility = "hidden"; }
+    else {
+      var m = LAGE[l]; reg.style.visibility = "visible";
+      rlab.textContent = m.rlab; rinp.min = m.min; rinp.max = m.max; rinp.step = 1; rinp.value = temp[l];
+      rvarde.textContent = temp[l] + " °C";
+    }
+    ritaFigur();
+  }
+  rinp.addEventListener("input", function(){
+    temp[lage] = +rinp.value; rvarde.textContent = temp[lage] + " °C"; ritaFigur();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".flik"), function(b){
+    b.addEventListener("click", function(){ b.blur(); valj(b.dataset.l); });
+  });
+  document.getElementById("stang").addEventListener("click", function(e){ e.currentTarget.blur(); stangRuta(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") stangRuta();
+    if (e.target && e.target.tagName === "INPUT") return;
+    var ordning = ["motor", "kyl", "pump", "jamfor"], i = ordning.indexOf(lage);
+    if (e.key === "ArrowRight"){ e.preventDefault(); valj(ordning[Math.min(3, i + 1)]); }
+    if (e.key === "ArrowLeft"){ e.preventDefault(); valj(ordning[Math.max(0, i - 1)]); }
+  });
+
+  var sist = null;
+  function slinga(t){
+    var dt = sist === null ? 0 : Math.min(0.05, (t - sist)/1000); sist = t;
+    off -= dt*45;
+    for (var i = 0; i < floden.length; i++) floden[i].setAttribute("stroke-dashoffset", f(off));
+    vinkel += dt*(lage === "motor" ? 60 : -60);
+    if (hjul) hjul.setAttribute("transform", "rotate(" + f(vinkel) + " " + CX + " " + CY + ")");
+    requestAnimationFrame(slinga);
+  }
+  requestAnimationFrame(slinga);
+
+  function passa(){ var s = Math.min(window.innerWidth/1600, window.innerHeight/900);
+    stage.style.transform = "scale(" + s + ") translate(-50%, -50%)"; }
+  window.addEventListener("resize", passa); passa();
+  window.__valj = valj;
+  valj("motor");
+})();
+</script>
+</body>
+</html>
