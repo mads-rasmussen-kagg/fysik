@@ -7,7 +7,7 @@
 <!--
   POTENTIELL ENERGI. Fem bilder utan text som läraren pratar över, i samma
   visuella stil som Varifrån kom energin? (papperbakgrund, tunna mörka konturer, den
-  orange tråden är energin vi följer). Ligger utanför github_versioner.
+  orange tråden är energin vi följer).
 
     1  Lägesenergi: en boll ligger stilla på en hylla högt upp. Ett tunt mått vid sidan
        visar höjden över golvet. Bilden visar bara läget, ingen rörelse och ingen tråd.
@@ -188,7 +188,7 @@
   /* =====================================================================
      2  BATTERIET OCH LAMPAN
      ===================================================================== */
-  var ELEKTRON = "#5b84c4", JON = "#b49ad6";
+  var ELEKTRON = "#5b84c4", JON = "#a88fd4";
   function elektron(x, y){ return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="6.5" fill="' + ELEKTRON + '" stroke="' + L + '" stroke-width="1.2"/>'; }
   // elektroner med jämna mellanrum längs en bruten linje [[x,y], ...]; var var:e plats
   // får i stället en vinkel som visar åt vilket håll de går
@@ -260,7 +260,10 @@
       s += elektron(zx - 100, y) + pil(zx - 110, y, zx - 152, y);
       s += pil(zx + 150, y, zx + 112, y) + elektron(zx + 100, y); });
     // en jon på väg genom skiktet
-    s += '<circle cx="' + (zx + 22) + '" cy="' + zy + '" r="9" fill="' + JON + '" stroke="' + L + '" stroke-width="1.3"/>' + pil(zx + 8, zy, zx - 44, zy);
+    // jonen (hydroxid) ritas som en liten molekyl, större än elektronerna och i en annan färg,
+    // så att den inte kan tas för en elektron som tar sig genom skiktet
+    s += '<circle cx="' + (zx + 40) + '" cy="' + (zy - 11) + '" r="8" fill="#f6f4ee" stroke="' + L + '" stroke-width="1.3"/>';
+    s += '<circle cx="' + (zx + 26) + '" cy="' + zy + '" r="13" fill="' + JON + '" stroke="' + L + '" stroke-width="1.3"/>' + pil(zx + 8, zy, zx - 44, zy);
     s += '</g>';
     s += '<circle cx="' + zx + '" cy="' + zy + '" r="' + zr + '" fill="none" stroke="' + L + '" stroke-width="2.4"/>';
 
