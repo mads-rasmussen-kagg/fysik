@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potentiell energi</title>
+<!--
+  POTENTIELL ENERGI. Fem bilder utan text som läraren pratar över, i samma
+  visuella stil som Varifrån kom energin? (papperbakgrund, tunna mörka konturer, den
+  orange tråden är energin vi följer). Ligger utanför github_versioner.
+
+    1  Lägesenergi: en boll ligger stilla på en hylla högt upp. Ett tunt mått vid sidan
+       visar höjden över golvet. Bilden visar bara läget, ingen rörelse och ingen tråd.
+    2  Ett batteri driver en lampa. Batteriet är uppskuret: zink med ett metallstift i
+       mitten, brunsten runt om och ett tunt skikt emellan. En förstoring av gränsen
+       visar elektroner som lämnar zinken åt stiftet, elektroner som kommer in i
+       brunstenen från höljet och en jon som går genom skiktet. Elektronerna (blå) går
+       ut genom minuspolen i botten, genom lampan och in vid pluspolen. Tråden följer
+       elektronerna från stiftet till lampan.
+    3  Vattenkraftverk i genomskärning: magasinet bakom dammen, röret genom dammen,
+       turbinen och generatorn i stationen, kraftledningen till ett hus. Berättelsen
+       är vattnets läge: ett mått visar fallhöjden från ytan i magasinet till ytan i
+       älven, och tråden går bara från vattnet högt upp, genom röret, till turbinen.
+       Resten av kraftverket står med men
+       har ingen tråd.
+    4  Fission av U-235 i tre lägen från vänster till höger: en neutron kommer in mot
+       kärnan, kärnan blir avlång, kärnan har delats i två fragment som flyger isär
+       med två eller tre nya neutroner. Tråden går genom kärnan och delar sig vid
+       klyvningen, följer fragmenten och sprids ut som värme.
+    5  En fjäder som töjs: fjädern sitter i en vägg och klossen är dragen åt höger.
+       Klossens läge när fjädern är ospänd är streckat, och ett tunt mått ovanför visar
+       hur mycket fjädern är förlängd. På klossen verkar fjäderns kraft åt vänster och
+       kraften som håller den åt höger, längs samma linje. Släpps klossen återstår
+       bara fjäderns kraft. Ingen tråd, bilden visar läget.
+
+  Framsidan har rubriken och de fem bilderna i små rutor som leder till respektive bild.
+
+  Knappen Förklaring nere till vänster skjuter bilden åt vänster och förminskar den,
+  och visar en kort text till höger: vilken sorts potentiell energi det är och varför
+  bilden handlar om den. Texterna står i listan TEXTER. Förklaringen fälls ihop när
+  man byter bild.
+
+  Fast scen 1600x900 som skalas som en enhet. Bläddra med höger- och vänsterpil
+  (också PageUp/PageDown och mellanslag), knapparna nere till höger eller punkterna
+  nere i mitten. Inga animationer.
+-->
+<style>
+  :root{ --papper:#fbfaf6; --ram:#5a8c3c; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--papper);overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;background:var(--papper)}
+  .bild{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none}
+  .bild.on{opacity:1;pointer-events:auto}
+  .bild .fig{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;transition:transform .5s ease}
+  .bild .fig svg{width:1600px;height:900px;display:block;border-radius:19px;overflow:hidden}
+  .bild.oppen .fig{transform:translate(40px,171px) scale(.62)}
+  .bild .ramlinje{position:absolute;left:40px;top:171px;width:992px;height:558px;border:1px solid #e3e0d7;border-radius:12px;
+    opacity:0;transition:opacity .5s ease;pointer-events:none}
+  .bild.oppen .ramlinje{opacity:1}
+  .forklaring{position:absolute;left:1086px;top:171px;width:456px;opacity:0;transform:translateX(40px);
+    transition:opacity .4s ease, transform .5s ease;pointer-events:none}
+  .bild.oppen .forklaring{opacity:1;transform:none;pointer-events:auto}
+  .forklaring .over{font:700 15px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ram);margin-bottom:10px}
+  .forklaring h2{font:700 32px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:16px}
+  .forklaring p{font:400 21px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;margin-bottom:12px;text-wrap:pretty}
+  .forklaring p.not{font-size:17px;color:#6b6b66}
+  .framsida h1{position:absolute;left:0;right:0;top:272px;text-align:center;
+    font:700 76px/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;letter-spacing:-.01em}
+  .framsida .smabilder{position:absolute;left:0;right:0;top:452px;display:flex;justify-content:center;gap:22px}
+  .framsida .smabilder button{width:256px;height:144px;padding:0;border:1px solid #e3e0d7;border-radius:10px;background:var(--papper);
+    overflow:hidden;cursor:pointer;touch-action:manipulation}
+  .framsida .smabilder button:hover{border-color:var(--ram)}
+  .framsida .smabilder svg{width:256px;height:144px;display:block}
+  #visaText.dold{visibility:hidden}
+  #visaText{position:absolute;left:40px;bottom:20px;height:40px;padding:0 18px;border-radius:8px;border:1px solid #d6d3c8;background:#fff;
+    cursor:pointer;font:500 17px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1b;touch-action:manipulation}
+  #visaText:hover{border-color:var(--ram)}
+  #prickar{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:12px}
+  #prickar button{width:12px;height:12px;border-radius:50%;border:1.5px solid #b8b5ac;background:transparent;cursor:pointer;padding:0}
+  #prickar button.on{background:var(--ram);border-color:var(--ram)}
+  #knappar{position:absolute;right:40px;bottom:20px;display:flex;gap:10px}
+  #knappar button{width:46px;height:40px;border-radius:8px;border:1px solid #d6d3c8;background:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+  #knappar button:disabled{opacity:.35;cursor:default}
+  #knappar button:hover:not(:disabled){border-color:var(--ram)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bilder"></div>
+  <div id="prickar"></div>
+  <button id="visaText">Förklaring</button>
+  <div id="knappar">
+    <button id="bak" aria-label="Föregående"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M12 1 L2 8 L12 15 Z" fill="#2b2b28"/></svg></button>
+    <button id="fram" aria-label="Nästa"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M2 1 L12 8 L2 15 Z" fill="#2b2b28"/></svg></button>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+
+  /* ---------- färger (samma som i Varifrån kom energin?) ---------- */
+  var L = "#2b2b28", GRA = "#6b6b66", GRA2 = "#b8b5ac", BORD = "#e6e1d4", PAPPER = "#fbfaf6",
+      VARME = "#c9a46a", SOL = "#f0c75e", SOLKANT = "#c9962e", SOLINRE = "#f3d27a",
+      PROTON = "#c9d3e0", NEUTRON = "#e8e6de", TRAD = "#d9822b",
+      VATTEN = "#cfe1ef", VATTENKANT = "#6f9cc0", BETONG = "#dcd8cd", METALL = "#c9d3e0", BOLL = "#f4cdc5", BOLLKANT = "#b5675a", LADA = "#b9c3cc";
+
+  /* ---------- små hjälpare ---------- */
+  function slump(fro){ var a = fro >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function f(x){ return (+x).toFixed(1); }
+  function slinga(x, y, h, farg, bredd){
+    return '<path d="M' + x + ' ' + y + ' q-7 -' + (h/6) + ' 0 -' + (h/3) + ' t0 -' + (h/3) + ' t0 -' + (h/3) +
+      '" fill="none" stroke="' + (farg || VARME) + '" stroke-width="' + (bredd || 3) + '" stroke-linecap="round"/>';
+  }
+  // energitråden: ett mjukt sken under och en linje ovanpå, med pil i slutet
+  var pilnr = 0;
+  function trad(d, opt){
+    opt = opt || {};
+    var id = "pil" + (++pilnr);
+    var s = '<defs><marker id="' + id + '" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse">' +
+      '<path d="M0 0 L10 5 L0 10 Z" fill="' + TRAD + '"/></marker></defs>';
+    s += '<path d="' + d + '" fill="none" stroke="' + TRAD + '" stroke-opacity=".17" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<path d="' + d + '" fill="none" stroke="' + TRAD + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"' +
+      (opt.utanPil ? '' : ' marker-end="url(#' + id + ')"') + '/>';
+    return s;
+  }
+  // energi som sprids ut: orange prickar som tunnas ut
+  // med uppat sprids prickarna bara uppåt, till exempel från ett golv
+  function spridning(cx, cy, r, n, fro, uppat){
+    var R = slump(fro), s = "";
+    for (var i = 0; i < n; i++){ var a = R()*2*Math.PI, d = r*Math.sqrt(R()), sy = Math.sin(a)*0.8;
+      if (uppat) sy = -Math.abs(sy);
+      s += '<circle cx="' + f(cx + d*Math.cos(a)) + '" cy="' + f(cy + d*sy) + '" r="' + f(2.2 + 2.5*R()) +
+        '" fill="' + TRAD + '" opacity="' + f(0.15 + 0.5*(1 - d/r)) + '"/>'; }
+    return s;
+  }
+  function blixt(x, y, r1, r2, farg, bredd){
+    var s = '<g stroke="' + (farg || SOLKANT) + '" stroke-width="' + (bredd || 2.4) + '" stroke-linecap="round">';
+    for (var k = 0; k < 8; k++){ var a = k*Math.PI/4 + Math.PI/8;
+      s += '<line x1="' + f(x + r1*Math.cos(a)) + '" y1="' + f(y + r1*Math.sin(a)) + '" x2="' + f(x + r2*Math.cos(a)) + '" y2="' + f(y + r2*Math.sin(a)) + '"/>'; }
+    return s + '</g>';
+  }
+  // en kort svart pil från (x1,y1) mot (x2,y2)
+  function pil(x1, y1, x2, y2){
+    var dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy), ux = dx/l, uy = dy/l, nx = -uy, ny = ux;
+    var bx = x2 - 14*ux, by = y2 - 14*uy;
+    return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(bx + 2*ux) + '" y2="' + f(by + 2*uy) + '" stroke="' + L + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M' + f(x2) + ' ' + f(y2) + ' L' + f(bx + 7*nx) + ' ' + f(by + 7*ny) + ' L' + f(bx - 7*nx) + ' ' + f(by - 7*ny) + ' Z" fill="' + L + '" stroke="' + L + '" stroke-width="1.5" stroke-linejoin="round"/>';
+  }
+
+  // ett mått: en tunn grå dubbelpil från (x1,y1) till (x2,y2)
+  function matt(x1, y1, x2, y2){
+    var dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy), ux = dx/l, uy = dy/l, nx = -uy*7, ny = ux*7;
+    function spets(x, y, sx, sy){ return '<path d="M' + f(x) + ' ' + f(y) + ' L' + f(x + 16*sx + nx) + ' ' + f(y + 16*sy + ny) + ' L' + f(x + 16*sx - nx) + ' ' + f(y + 16*sy - ny) + ' Z"/>'; }
+    return '<g stroke="' + GRA + '" stroke-width="2" fill="' + GRA + '" stroke-linejoin="round">' +
+      '<line x1="' + f(x1 + 14*ux) + '" y1="' + f(y1 + 14*uy) + '" x2="' + f(x2 - 14*ux) + '" y2="' + f(y2 - 14*uy) + '"/>' +
+      spets(x1, y1, ux, uy) + spets(x2, y2, -ux, -uy) + '</g>';
+  }
+  // en vågrät kraftpil som börjar där kraften verkar, i (x1,y), och slutar i x2
+  function kraft(x1, y, x2){
+    var r = x2 > x1 ? 1 : -1;
+    return '<line x1="' + x1 + '" y1="' + y + '" x2="' + (x2 - 10*r) + '" y2="' + y + '" stroke="' + L + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M' + (x2 - 22*r) + ' ' + (y - 12) + ' L' + x2 + ' ' + y + ' L' + (x2 - 22*r) + ' ' + (y + 12) + ' Z" fill="' + L + '" stroke="' + L + '" stroke-width="2" stroke-linejoin="round"/>';
+  }
+
+  var BILD = [];
+
+  /* =====================================================================
+     1  LÄGESENERGI: EN BOLL HÖGT UPP
+     ===================================================================== */
+  BILD.push(function(){
+    var s = "", x = 800, r = 44, golvY = 790, hylla = 300, y0 = hylla - r;
+    s += '<line x1="200" y1="' + golvY + '" x2="1400" y2="' + golvY + '" stroke="' + L + '" stroke-width="2.5"/>';
+    // väggen och hyllan med sitt stöd
+    s += '<rect x="470" y="120" width="30" height="' + (golvY - 120) + '" fill="' + BORD + '" stroke="' + L + '" stroke-width="2.4"/>';
+    s += '<path d="M500 ' + (hylla + 16) + ' L500 ' + (hylla + 120) + ' L620 ' + (hylla + 16) + '" fill="none" stroke="' + L + '" stroke-width="3" stroke-linejoin="round"/>';
+    s += '<rect x="500" y="' + hylla + '" width="400" height="16" fill="' + BORD + '" stroke="' + L + '" stroke-width="2.4"/>';
+    // höjden över golvet, från golvet upp till bollens mitt
+    s += '<line x1="' + (x + r + 14) + '" y1="' + y0 + '" x2="1030" y2="' + y0 + '" stroke="' + GRA2 + '" stroke-width="1.6" stroke-dasharray="6 6"/>';
+    s += matt(1010, golvY, 1010, y0);
+    // bollen som ligger stilla på hyllan
+    s += '<circle cx="' + x + '" cy="' + y0 + '" r="' + r + '" fill="' + BOLL + '" stroke="' + L + '" stroke-width="2.6"/>';
+    s += '<path d="M' + (x - 26) + ' ' + (y0 - 14) + ' A30 30 0 0 1 ' + (x - 6) + ' ' + (y0 - 28) + '" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>';
+    return s;
+  });
+  /* =====================================================================
+     2  BATTERIET OCH LAMPAN
+     ===================================================================== */
+  var ELEKTRON = "#5b84c4", JON = "#b49ad6";
+  function elektron(x, y){ return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="6.5" fill="' + ELEKTRON + '" stroke="' + L + '" stroke-width="1.2"/>'; }
+  // elektroner med jämna mellanrum längs en bruten linje [[x,y], ...]; var var:e plats
+  // får i stället en vinkel som visar åt vilket håll de går
+  function langs(pts, steg, fors, var_){
+    var s = "", kvar = fors || steg/2, nr = 0;
+    for (var i = 1; i < pts.length; i++){
+      var a = pts[i-1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = kvar;
+      var g = Math.atan2(b[1] - a[1], b[0] - a[0])*180/Math.PI;
+      while (t < l){ var x = a[0] + (b[0] - a[0])*t/l, y = a[1] + (b[1] - a[1])*t/l;
+        s += (var_ && ++nr % var_ === 0) ? vinkel(x, y, g) : elektron(x, y); t += steg; }
+      kvar = t - l;
+    }
+    return s;
+  }
+  // en liten vinkel som visar åt vilket håll elektronerna går
+  function vinkel(x, y, g){
+    var a = g*Math.PI/180, c = Math.cos(a), sn = Math.sin(a);
+    function p(u, v){ return f(x + u*c - v*sn) + " " + f(y + u*sn + v*c); }
+    return '<path d="M' + p(-7, -10) + ' L' + p(5, 0) + ' L' + p(-7, 10) + '" fill="none" stroke="' + L + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  BILD.push(function(){
+    var s = "";
+    var ovre = [[420, 222], [420, 150], [1330, 150], [1330, 600], [1205, 600]],
+        nedre = [[420, 742], [420, 800], [1150, 800], [1150, 640]];
+    function linje(pts){ return pts.map(function(p, i){ return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" "); }
+    s += '<path d="' + linje(ovre) + '" fill="none" stroke="' + L + '" stroke-width="3.4" stroke-linejoin="round"/>';
+    s += '<path d="' + linje(nedre) + '" fill="none" stroke="' + L + '" stroke-width="3.4" stroke-linejoin="round"/>';
+
+    // batteriet
+    s += '<rect x="395" y="216" width="50" height="34" rx="5" fill="' + METALL + '" stroke="' + L + '" stroke-width="2.4"/>';
+    s += '<rect x="330" y="246" width="180" height="496" rx="12" fill="' + METALL + '" stroke="' + L + '" stroke-width="2.6"/>';
+    s += '<path d="M330 334 L330 258 Q330 246 342 246 L498 246 Q510 246 510 258 L510 334 Z" fill="#e3c98e" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    s += '<path d="M420 272 L420 308 M402 290 L438 290" stroke="' + L + '" stroke-width="3.4" stroke-linecap="round"/>';
+    // det uppskurna fönstret: brunsten runt om, zink i mitten med metallstiftet, ett tunt skikt emellan
+    var R = slump(7), korn = "";
+    s += '<rect x="352" y="380" width="136" height="320" rx="8" fill="#8f8c84" stroke="' + L + '" stroke-width="2.2"/>';
+    for (var i = 0; i < 130; i++){ var x = 358 + 124*R(), y = 386 + 308*R(); if (x > 392 && x < 448) continue;
+      korn += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(1.6 + 1.6*R()) + '" fill="#5f5d57"/>'; }
+    s += korn;
+    s += '<rect x="394" y="380" width="52" height="320" fill="#f1efe8"/>';
+    korn = "";
+    for (i = 0; i < 70; i++){ x = 400 + 40*R(); y = 386 + 308*R(); if (Math.abs(x - 420) < 6) continue;
+      korn += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(1.6 + 1.8*R()) + '" fill="#b4b2aa"/>'; }
+    s += korn;
+    s += '<line x1="394" y1="380" x2="394" y2="700" stroke="' + L + '" stroke-width="1.6" stroke-dasharray="6 5"/>';
+    s += '<line x1="446" y1="380" x2="446" y2="700" stroke="' + L + '" stroke-width="1.6" stroke-dasharray="6 5"/>';
+    s += '<rect x="352" y="380" width="136" height="320" rx="8" fill="none" stroke="' + L + '" stroke-width="2.2"/>';
+    s += '<line x1="420" y1="420" x2="420" y2="700" stroke="#b07a3a" stroke-width="5" stroke-linecap="round"/>';
+
+    // förstoringen av gränsen mellan zinken och brunstenen
+    var zx = 790, zy = 470, zr = 170, kx = 446, ky = 520, kr = 24;
+    s += '<circle cx="' + kx + '" cy="' + ky + '" r="' + kr + '" fill="none" stroke="' + L + '" stroke-width="2"/>';
+    var dx = zx - kx, dy = zy - ky, dl = Math.hypot(dx, dy), nx = -dy/dl, ny = dx/dl;
+    s += '<path d="M' + f(kx + kr*nx) + ' ' + f(ky + kr*ny) + ' L' + f(zx + zr*nx) + ' ' + f(zy + zr*ny) +
+      ' M' + f(kx - kr*nx) + ' ' + f(ky - kr*ny) + ' L' + f(zx - zr*nx) + ' ' + f(zy - zr*ny) + '" stroke="' + GRA2 + '" stroke-width="1.6"/>';
+    var klipp = "zoom" + (++pilnr);
+    s += '<defs><clipPath id="' + klipp + '"><circle cx="' + zx + '" cy="' + zy + '" r="' + zr + '"/></clipPath></defs>';
+    s += '<g clip-path="url(#' + klipp + ')">';
+    s += '<rect x="' + (zx - zr) + '" y="' + (zy - zr) + '" width="' + zr + '" height="' + (2*zr) + '" fill="#f1efe8"/>';
+    s += '<rect x="' + zx + '" y="' + (zy - zr) + '" width="' + zr + '" height="' + (2*zr) + '" fill="#8f8c84"/>';
+    // en rad zinkkorn till vänster och en rad brunstenskorn till höger om skiktet
+    [-110, -55, 55, 110].forEach(function(v){
+      s += '<circle cx="' + (zx - 62) + '" cy="' + (zy + v) + '" r="24" fill="#d6d4cc" stroke="' + GRA + '" stroke-width="1.4"/>';
+      s += '<circle cx="' + (zx + 62) + '" cy="' + (zy + v) + '" r="24" fill="#5f5d57" stroke="' + L + '" stroke-width="1.4"/>'; });
+    s += '<rect x="' + (zx - 7) + '" y="' + (zy - zr) + '" width="14" height="' + (2*zr) + '" fill="' + PAPPER + '"/>';
+    s += '<path d="M' + (zx - 7) + ' ' + (zy - zr) + ' L' + (zx - 7) + ' ' + (zy + zr) + ' M' + (zx + 7) + ' ' + (zy - zr) + ' L' + (zx + 7) + ' ' + (zy + zr) + '" stroke="' + L + '" stroke-width="1.6" stroke-dasharray="6 5"/>';
+    // elektroner lämnar zinken åt vänster (mot stiftet) och kommer in i brunstenen från höger (från höljet)
+    [-55, 55].forEach(function(v){ var y = zy + v;
+      s += elektron(zx - 100, y) + pil(zx - 110, y, zx - 152, y);
+      s += pil(zx + 150, y, zx + 112, y) + elektron(zx + 100, y); });
+    // en jon på väg genom skiktet
+    s += '<circle cx="' + (zx + 22) + '" cy="' + zy + '" r="9" fill="' + JON + '" stroke="' + L + '" stroke-width="1.3"/>' + pil(zx + 8, zy, zx - 44, zy);
+    s += '</g>';
+    s += '<circle cx="' + zx + '" cy="' + zy + '" r="' + zr + '" fill="none" stroke="' + L + '" stroke-width="2.4"/>';
+
+    // energin följer elektronerna: ned genom stiftet, ut genom minuspolen och längs sladden till lampan
+    s += trad("M420 520 L420 800 L1150 800 L1150 654");
+    s += langs([[420, 760], [420, 800], [1150, 800], [1150, 700]], 80, 30);
+    // elektronerna på väg tillbaka in i batteriet vid pluspolen
+    s += langs([[1205, 600], [1330, 600], [1330, 150], [420, 150], [420, 205]], 80, 40, 4);
+
+    // lampan: sken, glödlampa, glödtråd och sockel
+    s += '<circle cx="1150" cy="430" r="150" fill="' + SOLINRE + '" opacity=".28"/>';
+    s += '<g stroke="' + SOLKANT + '" stroke-width="3" stroke-linecap="round">';
+    [200, 235, 305, 340].forEach(function(g){ var a = g*Math.PI/180;
+      s += '<line x1="' + f(1150 + 112*Math.cos(a)) + '" y1="' + f(430 + 112*Math.sin(a)) + '" x2="' + f(1150 + 162*Math.cos(a)) + '" y2="' + f(430 + 162*Math.sin(a)) + '"/>'; });
+    s += '</g>';
+    s += '<path d="M1112 540 C1112 505 1070 490 1070 432 A80 80 0 1 1 1230 432 C1230 490 1188 505 1188 540 Z" fill="#fbecb6" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    s += '<path d="M1128 540 L1128 470 L1140 440 M1172 540 L1172 470 L1160 440" fill="none" stroke="' + GRA + '" stroke-width="1.8"/>';
+    s += '<path d="M1140 440 q5 -12 10 0 t10 0" fill="none" stroke="' + SOLKANT + '" stroke-width="3" stroke-linecap="round"/>';
+    s += '<rect x="1095" y="540" width="110" height="100" rx="6" fill="' + BORD + '" stroke="' + L + '" stroke-width="2.4"/>';
+    s += '<path d="M1110 566 L1190 566 M1110 588 L1190 588 M1110 610 L1190 610" stroke="' + GRA2 + '" stroke-width="2"/>';
+    s += slinga(1128, 316, 60, VARME, 3) + slinga(1172, 316, 60, VARME, 3);
+    return s;
+  });
+
+  /* =====================================================================
+     3  VATTENKRAFTVERKET
+     ===================================================================== */
+  BILD.push(function(){
+    var s = "";
+    var botten = "C150 560 380 740 580 750";
+    // vattnet i magasinet och marken
+    s += '<path d="M62 300 ' + botten + ' L580 300 Z" fill="' + VATTEN + '"/>';
+    s += '<line x1="62" y1="300" x2="580" y2="300" stroke="' + VATTENKANT + '" stroke-width="2.6"/>';
+    s += '<path d="M120 330 L230 330 M300 352 L420 352 M180 380 L260 380" stroke="' + VATTENKANT + '" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>';
+    var mark = "M0 285 L62 300 " + botten + " L780 790 L1080 790 L1092 836 L1306 836 L1318 790 L1600 790 L1600 900 L0 900 Z";
+    s += '<path d="' + mark + '" fill="' + BORD + '"/>';
+    // älven nedströms
+    s += '<path d="M1084 806 L1314 806 L1306 836 L1092 836 Z" fill="' + VATTEN + '"/>';
+    s += '<line x1="1084" y1="806" x2="1314" y2="806" stroke="' + VATTENKANT + '" stroke-width="2.2"/>';
+    s += '<path d="M0 285 L62 300 ' + botten + ' M780 790 L1080 790 L1092 836 L1306 836 L1318 790 L1600 790" fill="none" stroke="' + L + '" stroke-width="2.5" stroke-linejoin="round"/>';
+
+    // dammen
+    s += '<path d="M576 236 L640 236 L780 790 L576 790 Z" fill="' + BETONG + '" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    // röret genom dammen till turbinen, och utloppet till älven
+    s += '<path d="M576 690 L910 730 L910 772 L576 732 Z" fill="' + VATTEN + '" stroke="' + L + '" stroke-width="2.2" stroke-linejoin="round"/>';
+
+    // stationen i genomskärning
+    s += '<rect x="860" y="600" width="230" height="190" fill="#f2efe6" stroke="' + L + '" stroke-width="2.6"/>';
+    s += '<path d="M852 600 L1098 600" stroke="' + L + '" stroke-width="4" stroke-linecap="round"/>';
+    s += '<path d="M576 690 L910 730 L910 772 L576 732 Z" fill="' + VATTEN + '" stroke="' + L + '" stroke-width="2.2" stroke-linejoin="round"/>';
+    s += '<path d="M950 742 L1090 788 L1090 812 L950 770 Z" fill="' + VATTEN + '" stroke="' + L + '" stroke-width="2" stroke-linejoin="round"/>';
+    // turbinen
+    s += '<circle cx="940" cy="752" r="34" fill="' + METALL + '" stroke="' + L + '" stroke-width="2.4"/>';
+    var bl = "";
+    for (var k = 0; k < 6; k++){ var a = k*Math.PI/3;
+      bl += '<path d="M' + f(940 + 8*Math.cos(a)) + ' ' + f(752 + 8*Math.sin(a)) + ' Q' + f(940 + 26*Math.cos(a + .5)) + ' ' + f(752 + 26*Math.sin(a + .5)) +
+        ' ' + f(940 + 31*Math.cos(a + .9)) + ' ' + f(752 + 31*Math.sin(a + .9)) + '" fill="none" stroke="' + L + '" stroke-width="2"/>'; }
+    s += bl + '<circle cx="940" cy="752" r="7" fill="' + L + '"/>';
+    // axeln och generatorn
+    s += '<line x1="940" y1="718" x2="940" y2="690" stroke="' + L + '" stroke-width="5"/>';
+    s += '<rect x="896" y="628" width="88" height="62" rx="8" fill="' + METALL + '" stroke="' + L + '" stroke-width="2.4"/>';
+    s += '<path d="M908 642 L972 642 M908 659 L972 659 M908 676 L972 676" stroke="#b07a3a" stroke-width="3"/>';
+    s += '<path d="M984 650 L1040 650 L1040 600" fill="none" stroke="' + L + '" stroke-width="2.6"/>';
+
+    // kraftledningen: stolpen och huset
+    s += '<path d="M1040 600 L1040 566" stroke="' + L + '" stroke-width="3"/>';
+    s += '<path d="M1268 790 L1300 430 L1332 790 M1278 680 L1322 680 M1286 590 L1314 590 M1293 510 L1307 510 M1278 680 L1314 590 M1322 680 L1286 590 M1286 590 L1307 510 M1314 590 L1293 510" fill="none" stroke="' + L + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += '<path d="M1244 448 L1356 448" stroke="' + L + '" stroke-width="3.4" stroke-linecap="round"/>';
+    s += '<path d="M1040 566 Q1160 560 1250 452 M1350 452 Q1400 600 1446 676" fill="none" stroke="' + L + '" stroke-width="2"/>';
+    s += '<path d="M1424 700 L1490 624 L1562 700" fill="' + BORD + '" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    s += '<rect x="1434" y="698" width="118" height="92" fill="#f2efe6" stroke="' + L + '" stroke-width="2.6"/>';
+    s += '<rect x="1462" y="718" width="54" height="40" fill="' + SOLINRE + '" stroke="' + L + '" stroke-width="2"/>';
+    s += '<path d="M1489 718 L1489 758 M1462 738 L1516 738" stroke="' + L + '" stroke-width="1.6"/>';
+
+    // fallhöjden: från vattenytan i magasinet ned till ytan i älven nedanför
+    s += '<line x1="664" y1="300" x2="1222" y2="300" stroke="' + GRA2 + '" stroke-width="1.6" stroke-dasharray="6 6"/>';
+    s += matt(1200, 806, 1200, 300);
+    // energin: från vattnet högt upp, ned genom röret till turbinen
+    s += trad("M536 320 L536 676 Q536 706 568 709 L898 750");
+    return s;
+  });
+
+  /* =====================================================================
+     4  FISSION AV U-235
+     ===================================================================== */
+  // en kärna: nukleoner som knuffats isär tills de ligger tätt utan att överlappa, inom en
+  // form som är en eller två cirklar [dx, dy, R] (R mäts till nukleonernas mittpunkter)
+  function karna(cx, cy, former, rr, fro){
+    var R = slump(fro), d = 2*rr*0.97, yta = 0;
+    former.forEach(function(c){ yta += Math.PI*(c[2] + rr)*(c[2] + rr); });
+    if (former.length > 1) yta *= 0.9;
+    var n = Math.round(0.84*yta/(Math.PI*rr*rr)), p = [];
+    function iForm(q){
+      var bast = null, bd = 1e9;
+      former.forEach(function(c){ var dx = q[0] - c[0], dy = q[1] - c[1], l = Math.hypot(dx, dy);
+        if (l <= c[2]){ bd = 0; bast = null; } else if (bd > 0 && l - c[2] < bd){ bd = l - c[2]; bast = [c, dx, dy, l]; } });
+      if (bast){ var c = bast[0]; q[0] = c[0] + bast[1]*c[2]/bast[3]; q[1] = c[1] + bast[2]*c[2]/bast[3]; }
+    }
+    for (var i = 0; i < n; i++){ var c = former[i % former.length], a = 2*Math.PI*R(), r = c[2]*Math.sqrt(R());
+      p.push([c[0] + r*Math.cos(a), c[1] + r*Math.sin(a), R() < .39]); }
+    for (var it = 0; it < 260; it++){
+      for (i = 0; i < n; i++) for (var j = i + 1; j < n; j++){
+        var dx = p[j][0] - p[i][0], dy = p[j][1] - p[i][1], l = Math.hypot(dx, dy) || 0.01;
+        if (l < d){ var k = (d - l)/l*0.5; p[i][0] -= dx*k; p[i][1] -= dy*k; p[j][0] += dx*k; p[j][1] += dy*k; }
+      }
+      p.forEach(iForm);
+    }
+    var s = "";
+    p.forEach(function(q){ s += '<circle cx="' + f(cx + q[0]) + '" cy="' + f(cy + q[1]) + '" r="' + rr + '" fill="' + (q[2] ? PROTON : NEUTRON) + '" stroke="' + GRA + '" stroke-width="1.2"/>'; });
+    return s;
+  }
+  function neutron(x, y){ return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="9" fill="' + NEUTRON + '" stroke="' + GRA + '" stroke-width="1.2"/>'; }
+  BILD.push(function(){
+    var s = "", rr = 9;
+    var A = [1352, 330], B = [1128, 588], C = [1240, 459];
+    // energin: genom kärnan, delar sig vid klyvningen och följer fragmenten ut, där den sprids som värme
+    s += trad("M330 450 L1240 459", { utanPil: true });
+    s += trad("M1240 459 L1490 192");
+    s += trad("M1240 459 L1006 708");
+    s += spridning(1510, 172, 70, 40, 5) + spridning(986, 728, 70, 40, 9);
+
+    // läge 1: en neutron på väg in mot kärnan
+    s += '<circle cx="330" cy="450" r="124" fill="' + PAPPER + '"/>';
+    s += karna(330, 450, [[0, 0, 108]], rr, 1);
+    s += neutron(110, 282) + pil(128, 296, 196, 348);
+    // läge 2: kärnan har blivit avlång
+    s += '<circle cx="712" cy="452" r="102" fill="' + PAPPER + '"/><circle cx="828" cy="452" r="102" fill="' + PAPPER + '"/>';
+    s += karna(770, 452, [[-60, 0, 86], [60, 0, 86]], rr, 2);
+    // läge 3: två fragment som flyger isär, nya neutroner och strålning
+    s += blixt(C[0], C[1], 18, 46, SOLKANT, 3);
+    s += '<circle cx="' + A[0] + '" cy="' + A[1] + '" r="98" fill="' + PAPPER + '"/><circle cx="' + B[0] + '" cy="' + B[1] + '" r="82" fill="' + PAPPER + '"/>';
+    s += karna(A[0], A[1], [[0, 0, 82]], rr, 3) + karna(B[0], B[1], [[0, 0, 66]], rr, 4);
+    // fragmentens rörelse: pilar vid sidan av tråden
+    s += pil(A[0] + 96, A[1] + 34, A[0] + 150, A[1] - 24) + pil(B[0] - 82, B[1] - 26, B[0] - 136, B[1] + 32);
+    // nya neutroner
+    [[1150, 352, -1, -0.8], [1346, 572, 1, 0.75], [1468, 470, 1, 0.05]].forEach(function(n){
+      var l = Math.hypot(n[2], n[3]), ux = n[2]/l, uy = n[3]/l;
+      s += neutron(n[0], n[1]) + pil(n[0] + 16*ux, n[1] + 16*uy, n[0] + 66*ux, n[1] + 66*uy);
+    });
+    return s;
+  });
+
+  /* =====================================================================
+     5  EN FJÄDER SOM TÖJS
+     ===================================================================== */
+  // en skruvfjäder sedd från sidan, från x1 till x2 på höjden y, med n varv
+  function fjader(x1, x2, y, n, a, c){
+    var d = "M" + x1 + " " + y + " L" + (x1 + 24) + " " + y, L2 = x2 - x1 - 48 - 2*c, m = 40*n;
+    for (var i = 0; i <= m; i++){ var t = i/m, v = 2*Math.PI*n*t;
+      d += " L" + f(x1 + 24 + L2*t + c*(1 - Math.cos(v))) + " " + f(y - a*Math.sin(v)); }
+    return d + " L" + x2 + " " + y;
+  }
+  BILD.push(function(){
+    var s = "", y = 540, golvY = 610, ospand = 640, kx = 1000, kb = 150, kh = 130, my = golvY - kh - 44;
+    // golvet och väggen
+    s += '<line x1="150" y1="' + golvY + '" x2="1450" y2="' + golvY + '" stroke="' + L + '" stroke-width="2.5"/>';
+    s += '<rect x="150" y="360" width="50" height="' + (golvY - 360) + '" fill="' + BORD + '" stroke="' + L + '" stroke-width="2.4"/>';
+    // där klossen stod när fjädern var ospänd
+    s += '<rect x="' + ospand + '" y="' + (golvY - kh) + '" width="' + kb + '" height="' + kh + '" rx="3" fill="none" stroke="' + GRA2 + '" stroke-width="2.2" stroke-dasharray="8 7"/>';
+    // hur mycket fjädern är förlängd: från klossens högra kant i det ospända läget till den nu
+    s += '<path d="M' + (ospand + kb) + ' ' + (golvY - kh - 8) + ' L' + (ospand + kb) + ' ' + (my - 16) + ' M' + (kx + kb) + ' ' + (golvY - kh - 8) + ' L' + (kx + kb) + ' ' + (my - 16) + '" stroke="' + GRA2 + '" stroke-width="1.6" stroke-dasharray="6 6"/>';
+    s += matt(ospand + kb, my, kx + kb, my);
+    // fjädern
+    s += '<path d="' + fjader(200, kx - 76, y, 12, 40, 22) + ' L' + kx + ' ' + y + '" fill="none" stroke="' + L + '" stroke-width="3" stroke-linejoin="round"/>';
+    // klossen, fjäderns kraft på den (åt vänster) och kraften som håller den (åt höger)
+    s += '<rect x="' + kx + '" y="' + (golvY - kh) + '" width="' + kb + '" height="' + kh + '" rx="3" fill="' + LADA + '" stroke="' + L + '" stroke-width="2.4"/>';
+    s += kraft(kx, y, kx - 104) + kraft(kx + kb, y, kx + kb + 104);
+    return s;
+  });
+  /*SLUT-BILDER*/
+
+  /* ---------- förklaringarna, en per bild i samma ordning ---------- */
+  var TEXTER = [
+    ["Lägesenergi",
+     "<p>Bollen ligger stilla, men den har energi lagrad i sitt läge. Jorden drar i bollen, och om hyllan inte fanns skulle bollen falla och få fart.</p>" +
+     "<p>Ju högre upp bollen ligger och ju tyngre den är, desto mer energi kan den lämna ifrån sig på vägen ned.</p>" +
+     "<p class=\"not\">Energin hör egentligen till bollen och jorden tillsammans. Det är avståndet mellan dem som bestämmer hur mycket som är lagrat.</p>"],
+    ["Kemisk energi",
+     "<p>Zinken och brunstenen i batteriet skulle gärna reagera med varandra. Zinken lämnar lätt ifrån sig elektroner och brunstenen tar gärna emot dem.</p>" +
+     "<p>Skiktet emellan stoppar elektronerna, så de måste ta vägen genom sladden och lampan. Reaktionen driver dem runt, och lampan gör om energin till ljus och värme.</p>" +
+     "<p>Energin är lagrad i hur elektronerna sitter i de två ämnena. I brunstenen hamnar de i ett läge med lägre energi än i zinken, och skillnaden är det som batteriet levererar.</p>"],
+    ["Lägesenergi i vattnet",
+     "<p>Vattnet i magasinet ligger högt, precis som bollen på hyllan, och har lägesenergi jämfört med älven nedanför.</p>" +
+     "<p>När vattnet rinner ned genom röret blir lägesenergin rörelseenergi, och vattnet sätter fart på turbinen. Generatorn gör sedan om turbinens rörelse till elektrisk energi.</p>" +
+     "<p>Fallhöjden, skillnaden mellan ytan i magasinet och ytan i älven, bestämmer hur mycket energi varje kilogram vatten kan lämna ifrån sig.</p>"],
+    ["Kärnenergi",
+     "<p>Protonerna och neutronerna i en atomkärna hålls ihop av starka krafter som bara verkar på mycket korta avstånd. Samtidigt stöter protonerna bort varandra, eftersom alla är positivt laddade.</p>" +
+     "<p>En kärna av uran-235 är så stor att den nätt och jämnt hålls ihop. När den fångar in en neutron börjar den dra ut sig, och då vinner frånstötningen. Kärnan delas i två mindre kärnor som skjuts isär med stor fart.</p>" +
+     "<p>Energin var lagrad ungefär som i en hoptryckt fjäder: protonerna satt tätt ihop fast de stöter bort varandra. Delarna krockar sedan med atomerna omkring, och rörelseenergin blir värme som kan driva ett kärnkraftverk.</p>"],
+    ["Elastisk energi",
+     "<p>Fjädern är förlängd jämfört med när den är ospänd. Därför drar den i klossen, åt det håll där den får tillbaka sin ursprungliga längd.</p>" +
+     "<p>Så länge något håller i klossen tar krafterna ut varandra. Släpps klossen finns bara fjäderns kraft kvar, och klossen får fart åt vänster. Energin som var lagrad i den töjda fjädern blir rörelseenergi.</p>" +
+     "<p>Ju mer fjädern är förlängd, desto mer energi har den lagrat.</p>"]
+  ];
+
+  /* ---------- bläddringen ---------- */
+  var bilder = document.getElementById("bilder"), prickar = document.getElementById("prickar");
+  // framsidan: rubriken och de fem bilderna i små rutor som går att klicka på
+  var fram0 = document.createElement("div"); fram0.className = "bild framsida";
+  fram0.innerHTML = '<h1>Potentiell energi</h1><div class="smabilder">' + BILD.map(function(rita, i){
+    return '<button aria-label="Bild ' + (i + 1) + '"><svg viewBox="0 0 1600 900" xmlns="' + NS + '">' + rita() + '</svg></button>'; }).join("") + '</div>';
+  bilder.appendChild(fram0);
+  Array.prototype.forEach.call(fram0.querySelectorAll(".smabilder button"), function(b, i){ b.addEventListener("click", function(){ visa(i + 1); }); });
+  var sektioner = [fram0].concat(BILD.map(function(rita, i){
+    var d = document.createElement("div"); d.className = "bild";
+    d.innerHTML = '<div class="ramlinje"></div><div class="fig"><svg viewBox="0 0 1600 900" xmlns="' + NS + '">' + rita() + '</svg></div>' +
+      '<div class="forklaring"><div class="over">Potentiell energi</div><h2>' + TEXTER[i][0] + '</h2>' + TEXTER[i][1] + '</div>';
+    bilder.appendChild(d);
+    return d;
+  }));
+  sektioner.forEach(function(d, i){
+    var p = document.createElement("button"); p.setAttribute("aria-label", i ? "Bild " + i : "Framsidan");
+    p.addEventListener("click", function(){ visa(i); });
+    prickar.appendChild(p);
+  });
+  var nu = 0, bak = document.getElementById("bak"), fram = document.getElementById("fram"), visaText = document.getElementById("visaText");
+  // förklaringen fälls ihop när man byter bild, så att varje bild först visas ensam
+  function oppna(ja){
+    sektioner[nu].classList.toggle("oppen", ja);
+    visaText.textContent = ja ? "Dölj förklaringen" : "Förklaring";
+  }
+  function visa(i){
+    var ny = Math.max(0, Math.min(sektioner.length - 1, i));
+    if (ny !== nu) oppna(false);
+    nu = ny;
+    sektioner.forEach(function(s, k){ s.classList.toggle("on", k === nu); prickar.children[k].classList.toggle("on", k === nu); });
+    bak.disabled = nu === 0; fram.disabled = nu === sektioner.length - 1;
+    visaText.classList.toggle("dold", nu === 0);
+  }
+  visaText.addEventListener("click", function(){ oppna(!sektioner[nu].classList.contains("oppen")); });
+  bak.addEventListener("click", function(){ visa(nu - 1); });
+  fram.addEventListener("click", function(){ visa(nu + 1); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " "){ e.preventDefault(); visa(nu + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); visa(nu - 1); }
+    else if (e.key === "Home") visa(0);
+    else if (e.key === "End") visa(sektioner.length - 1);
+  });
+
+  var stage = document.getElementById("stage");
+  function passa(){ var s = Math.min(window.innerWidth/1600, window.innerHeight/900);
+    stage.style.transform = "scale(" + s + ") translate(-50%, -50%)"; }
+  window.addEventListener("resize", passa); passa();
+  visa(0);
+})();
+</script>
+</body>
+</html>
