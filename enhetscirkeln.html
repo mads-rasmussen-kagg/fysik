@@ -31,6 +31,13 @@
   decimaler, och bågen på enhetscirkeln från (1, 0) till punkten ritas tjock:
   dess längd är vinkeln i radianer.
 
+  Vinkeln går från 0 till två hela varv (720°, 4π) med glidaren, och
+  inskrivna värden mellan −720° och 720° godtas. Vinkelbågarna vid origo
+  ritas som spiraler som växer 16 bildpunkter per varv, så att det andra
+  varvet syns utanför det första, och sektorn för v fylls varv för varv. I
+  radianläget ligger det första varvet av den tjocka bågen på cirkeln och
+  resten strax utanför.
+
   Punkten kan dras runt cirkeln, och ett tryck var som helst i figuren flyttar
   den dit. Vinkelns värde går att skriva in genom att klicka på det (pi/6,
   -35, 1.2 och så vidare).
@@ -254,7 +261,7 @@
     if (!isFinite(x)) return null;
     if (m[1] === "-") x = -x;
     if (st.enhet === "rad") x /= GRAD;
-    return Math.max(-360, Math.min(360, x));
+    return Math.max(-720, Math.min(720, x));
   }
   // Snäpp till hela grader, eller i radianläget till hundradelar och till
   // jämna multipler av π/12 när man är så nära att det inte går att se.
@@ -273,8 +280,8 @@
   document.getElementById("knY").innerHTML = '<span>Spegling i <span class="m">' + kursiv("y") + "</span>-axeln</span>";
 
   function stallGlidare(){
-    if (st.enhet === "grad"){ glid.min = 0; glid.max = 360; glid.step = 1; glid.value = st.v; }
-    else { glid.min = 0; glid.max = 6.28; glid.step = 0.01; glid.value = st.v*GRAD; }
+    if (st.enhet === "grad"){ glid.min = 0; glid.max = 720; glid.step = 1; glid.value = st.v; }
+    else { glid.min = 0; glid.max = 12.57; glid.step = 0.01; glid.value = st.v*GRAD; }
   }
   glid.addEventListener("input", function(){
     var x = parseFloat(glid.value);
@@ -355,17 +362,26 @@
   function farg(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
   // Båge med radien r (bildpunkter) från 0 till g grader, som punktlista
-  function bage(r, g){
-    var n = Math.max(2, Math.ceil(Math.abs(g)/2)), d = "";
+  // Vinkelbågarna vid origo är spiraler: radien växer VAXT bildpunkter per
+  // varv, så att vinklar över ett varv syns varv för varv i stället för att
+  // bågen ritas ovanpå sig själv. Under ett varv märks det knappt.
+  var VAXT = 16;
+  function spiralr(r, g){ return r + VAXT*Math.abs(g)/360; }
+  // Båge från a0 till g grader (a0 = 0 om den utelämnas), som punktlista.
+  // Med fast = true ritas den med fast radie r, annars som spiral.
+  function bage(r, g, a0, fast){
+    a0 = a0 || 0;
+    var n = Math.max(2, Math.ceil(Math.abs(g - a0)/2)), d = "";
     for (var i = 0; i <= n; i++){
-      var a = g*GRAD*i/n;
-      d += (i ? "L" : "M") + (C + r*Math.cos(a)).toFixed(2) + " " + (C - r*Math.sin(a)).toFixed(2);
+      var gi = a0 + (g - a0)*i/n, a = gi*GRAD, rr = fast ? r : spiralr(r, gi);
+      d += (i ? "L" : "M") + (C + rr*Math.cos(a)).toFixed(2) + " " + (C - rr*Math.sin(a)).toFixed(2);
     }
     return d;
   }
   // Pilspets i bågens slut, riktad i omloppsriktningen
   function pil(r, g, fargen){
     if (Math.abs(g)*GRAD*r < 22) return;
+    r = spiralr(r, g);
     var a = g*GRAD, s = g < 0 ? -1 : 1;
     var ex = C + r*Math.cos(a), ey = C - r*Math.sin(a);
     var tx = -s*Math.sin(a), ty = -s*Math.cos(a);       // tangent i bildkoordinater
@@ -415,22 +431,35 @@
     // Cirkeln
     el("circle", {cx:C, cy:C, r:R, fill:"none", stroke:lin, "stroke-width":2.5});
 
-    // Radianläget: bågen på enhetscirkeln, vars längd är vinkeln
-    if (st.enhet === "rad" && Math.abs(st.v) > 0.01)
-      el("path", {d:bage(R, st.v), fill:"none", stroke:gron, "stroke-width":9, "stroke-opacity":0.4, "stroke-linecap":"round"});
+    // Radianläget: bågen på enhetscirkeln, vars längd är vinkeln. Ett helt
+    // varv ligger på cirkeln; det som går utöver ritas strax utanför den.
+    if (st.enhet === "rad" && Math.abs(st.v) > 0.01){
+      var sgn = st.v < 0 ? -1 : 1, forsta = sgn*Math.min(Math.abs(st.v), 360);
+      var band = {fill:"none", stroke:gron, "stroke-width":9, "stroke-opacity":0.4, "stroke-linecap":"round"};
+      el("path", Object.assign({d:bage(R, forsta, 0, true)}, band));
+      if (Math.abs(st.v) > 360.01)
+        el("path", Object.assign({d:bage(R + 11, st.v, forsta, true)}, band));
+    }
 
     // vis: punkterna som syns. det: de som får egen vinkel, radie och egna
     // sträckor, vilket de speglade bara får med "Vinklar och värden" påslaget.
     var vis = [["v", true], ["x", st.sx], ["y", st.sy]];
     var det = [["v", true], ["x", st.sx && st.info], ["y", st.sy && st.info]];
-    var radie = {v:50, x:102, y:154};   // 52 bildpunkter mellan bågarna ger plats åt ett π-bråk
+    var radie = {v:46, x:108, y:170};   // 62 bildpunkter mellan bågarna: plats för ett π-bråk även när spiralerna växer
 
     // Vinklarna: v som fylld sektor, de speglade som bågar
     det.forEach(function(p){
       if (!p[1]) return;
       var g = vinkel(p[0]), r = radie[p[0]];
-      if (p[0] === "v")
-        el("path", {d:"M" + C + " " + C + "L" + bage(r, g).slice(1) + "Z", fill:gron, "fill-opacity":0.16});
+      // Sektorn för v fylls varv för varv, så att ett helt varv och resten
+      // syns som två lager
+      if (p[0] === "v"){
+        var sg = g < 0 ? -1 : 1;
+        for (var k = 0; k*360 < Math.abs(g); k++){
+          var a1 = sg*k*360, a2 = sg*Math.min(Math.abs(g), (k + 1)*360);
+          el("path", {d:"M" + C + " " + C + "L" + bage(r, a2, a1).slice(1) + "Z", fill:gron, "fill-opacity":0.16});
+        }
+      }
       el("path", {d:bage(r, g), fill:"none", stroke:gron, "stroke-width":p[0] === "v" ? 2.4 : 2});
       pil(r, g, gron);
     });
@@ -481,8 +510,9 @@
     det.forEach(function(p){
       if (!p[1] || Math.abs(vinkel(p[0])) < 0.5) return;
       // Mitt på bågen, men aldrig så nära x-axeln att talet hamnar på den
-      var g = vinkel(p[0]), r = radie[p[0]] + 26, m = g*GRAD/2;
-      var sida = (g < 0 ? -1 : 1), am = Math.abs(m), m0 = Math.asin((st.enhet === "rad" ? 26 : 17)/r);
+      var g = vinkel(p[0]), r = spiralr(radie[p[0]], g/2) + 26, m = g*GRAD/2;
+      m = Math.atan2(Math.sin(m), Math.cos(m));     // samma riktning, inom ett halvt varv
+      var sida = (m < 0 || (m === 0 && g < 0)) ? -1 : 1, am = Math.abs(m), m0 = Math.asin((st.enhet === "rad" ? 26 : 17)/r);
       am = am <= P/2 ? Math.max(am, m0) : Math.min(am, P - m0);
       m = sida*am;
       boxar.push(vinkelSVG(C + r*Math.cos(m), C - r*Math.sin(m), g, gron).getBBox());
@@ -546,10 +576,12 @@
     var b = svg.getBoundingClientRect();
     var x = (e.clientX - b.left)/b.width*900 - C, y = C - (e.clientY - b.top)/b.height*900;
     if (Math.hypot(x, y) < 25) return false;
+    // Riktningen ger vinkeln bara upp till hela varv; av de möjliga väljs den
+    // som ligger närmast nuvarande vinkel, så att man kan dra vidare in i
+    // andra varvet. Hålls inom glidarens 0 till 720°.
     var g = Math.atan2(y, x)/GRAD;
-    if (g < 0) g += 360;
-    g = snapp(g);
-    if (g >= 360) g -= 360;
+    g += 360*Math.round((st.v - g)/360);
+    g = Math.max(0, Math.min(720, snapp(g)));
     st.v = g;
     glid.value = st.enhet === "grad" ? g : g*GRAD;
     uppdatera(false);
