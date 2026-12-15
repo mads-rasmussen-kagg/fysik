@@ -60,26 +60,34 @@
   canvas{
     display:block; width:100%; aspect-ratio:2.65/1;
     /* figuren tar hela bredden men lämnar plats för reglage och knappar */
-    max-height:max(300px, calc(100vh - 254px));
+    max-height:max(300px, calc(100vh - 206px));
     background:var(--panel); border:1px solid var(--kant); border-radius:10px;
     touch-action:manipulation;
   }
   canvas.over{cursor:grab}
   canvas.drar{cursor:grabbing}
   .avlas{
-    display:flex; gap:22px; flex-wrap:wrap; align-items:baseline;
-    margin:12px 2px 14px; font-variant-numeric:tabular-nums;
+    display:flex; gap:22px; flex-wrap:wrap; align-items:baseline; justify-content:center;
+    margin:12px 2px 14px; padding-left:28px;   /* väger upp luften i höjdens fasta bredd */
+    font-variant-numeric:tabular-nums;
   }
   .avlas span{font-size:1.05rem}
   .avlas b{font-weight:600}
+  /* fasta bredder, så att texten inte flyttar sig när siffrorna blir fler */
+  .avlas .vinkelfarg{min-width:7.4em}
+  .avlas .hojdfarg{min-width:11.5em}
+  /* reglagen till vänster, knapparna till höger, i linje med figurens kanter */
+  .styr{display:flex; justify-content:space-between; align-items:center; gap:14px 40px}
   .vinkelfarg{color:var(--vinkel)}
   .hojdfarg{color:var(--hojd)}
-  .reglage{display:flex; gap:22px 40px; flex-wrap:wrap; margin-bottom:14px}
+  .reglage{display:flex; gap:14px 40px; flex:0 1 640px}
   .skjut{flex:0 1 300px; min-width:220px}   /* kort nog att dras hela vägen i ett drag */
   .skjut label{display:block; font-size:.9rem; color:var(--svag); margin-bottom:2px}
   .skjut input{width:100%; accent-color:var(--vinkel); touch-action:manipulation}
   .andar{display:flex; justify-content:space-between; font-size:.78rem; color:var(--svag)}
-  .knappar{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .knappar{display:flex; gap:8px; flex:none; align-items:center}
+  #k-spela{min-width:78px}
+  #k-enhet{min-width:128px}
   button{
     font:inherit; font-size:.95rem; color:var(--text);
     background:var(--knapp); border:1px solid var(--knapp-kant);
@@ -88,12 +96,18 @@
   }
   button:hover{border-color:var(--axel)}
   button.pa{background:var(--vinkel); border-color:var(--vinkel); color:#fff}
+  @media (max-width:1080px){
+    canvas{max-height:max(300px, calc(100vh - 254px))}
+    .styr{flex-direction:column}
+    .reglage{flex:none; width:100%; justify-content:center}
+    .knappar{flex-wrap:wrap; justify-content:center}
+  }
   @media (max-width:720px){
     /* Scenen är bredbunden på smala skärmar: extra höjd blir bara tom yta */
     canvas{aspect-ratio:2.05/1}
     main{padding:12px 12px 22px}
-    .reglage{gap:12px}
-    .avlas{gap:14px; margin:10px 2px 12px}
+    .reglage{gap:12px; flex-wrap:wrap}
+    .avlas{padding-left:0; gap:14px; margin:10px 2px 12px}
     button{padding:8px 12px}
   }
 </style>
@@ -109,6 +123,7 @@
     <span class="hojdfarg">höjd <b id="ut-h">sin 0° = 0,00</b></span>
   </div>
 
+  <div class="styr">
   <div class="reglage">
     <div class="skjut">
       <label for="r-vrid">Vrid cirkeln</label>
@@ -128,6 +143,7 @@
     <button id="k-fram">15° ▶</button>
     <button id="k-om">Börja om</button>
     <button id="k-enhet">Visa radianer</button>
+  </div>
   </div>
 
 <script>
@@ -248,7 +264,7 @@
     var R  = Math.min(H/2.55, W/5.6);
     var cy = (H - 2.55*R)/2 + 1.20*R;
     var Wg = W - 3.05*R;                       // grafens fulla bredd
-    var cx = 1.35*R + (1-S.ut)*Wg/2;           // cirkeln glider vänsterut
+    var cx = 1.35*R + (1-S.ut)*(W/2 - 1.35*R); // från mitten glider cirkeln vänsterut
     return { R:R, cx:cx, cy:cy, x0:cx + 1.45*R, Wg:Wg, bredd:S.ut*Wg };
   }
 
