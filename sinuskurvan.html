@@ -531,6 +531,7 @@
   id('k-bak').addEventListener('click',  function(){ stega(-1); });
   id('k-fram').addEventListener('click', function(){ stega(1); });
   id('k-om').addEventListener('click', function(){
+    satt(false);          // nollställ även rörelsen, den startar bara med Spela
     S.v = 0; visaVarden();
   });
   id('k-enhet').addEventListener('click', function(){
