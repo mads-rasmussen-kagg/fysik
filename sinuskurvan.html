@@ -24,28 +24,25 @@
   eller att hela bilden vrids ett kvarts varv. Det är den enda kvarvarande
   biten och den är medvetet inte gjord här.
 
+  ATT DRA PUNKTEN: punkten går att ta tag i och dra runt, i hela grader. Så
+  länge cirkeln syns följer den pekarens riktning från mitten. Är cirkeln vriden
+  (nästan) ända till kanten finns bara höjden kvar att gå på, och då fortsätter
+  punkten åt samma håll som förut när den passerar högsta eller lägsta läget.
+
   KONVENTIONER: en fil, inga beroenden, vanilla JS i IIFE, canvas med
-  devicePixelRatio-skalning, CSS-variabler för färg, ljust/mörkt via
-  prefers-color-scheme, inga tangentbordsgenvägar (chromebooks och telefoner),
-  klick i stället för pointerdown, och total höjd som designparameter eftersom
+  devicePixelRatio-skalning, CSS-variabler för färg, alltid ljust tema med
+  linjer mörka nog för en projektor, ingen autoplay, inga tangentbordsgenvägar
+  (chromebooks och telefoner), och total höjd som designparameter eftersom
   demon kan bäddas in i en annan sida.
 -->
 <style>
   :root{
-    --bg:#fbf7f0; --panel:#fffdf9; --text:#2c2521; --svag:#8b7f72;
-    --linje:#c3b4a0; --axel:#9c8f80; --ruta:#e6dccd;
-    --hojd:#c2503a; --hojd-svag:#c2503a55;
-    --vinkel:#2f6d86; --fyll:#8b7f7212; --vinkelfyll:#2f6d861f;
-    --knapp:#efe6d8; --knapp-kant:#d8c9b4;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#1a1714; --panel:#221e1a; --text:#f0e7db; --svag:#a2948444;
-      --svag:#9d9083; --linje:#5f5548; --axel:#7a6e60; --ruta:#332c25;
-      --hojd:#e8775c; --hojd-svag:#e8775c55;
-      --vinkel:#6fb2ca; --fyll:#ffffff0d; --vinkelfyll:#6fb2ca22;
-      --knapp:#2e2822; --knapp-kant:#463d33;
-    }
+    color-scheme:only light;
+    --bg:#fbf7f0; --panel:#fffdf9; --text:#2c2521; --svag:#5c5248;
+    --linje:#5a5048; --axel:#6b6056; --ruta:#948671; --kant:#d8c9b4;
+    --hojd:#b5351f;
+    --vinkel:#1d5c78; --fyll:#8b7f721a; --vinkelfyll:#1d5c7833;
+    --knapp:#efe6d8; --knapp-kant:#cbb99f;
   }
   *{box-sizing:border-box}
   body{
@@ -57,9 +54,11 @@
   h1{font-size:1.25rem; font-weight:600; margin:0 0 12px; letter-spacing:.01em}
   canvas{
     display:block; width:100%; aspect-ratio:2.25/1;
-    background:var(--panel); border:1px solid var(--ruta); border-radius:10px;
+    background:var(--panel); border:1px solid var(--kant); border-radius:10px;
     touch-action:manipulation;
   }
+  canvas.over{cursor:grab}
+  canvas.drar{cursor:grabbing}
   .avlas{
     display:flex; gap:22px; flex-wrap:wrap; align-items:baseline;
     margin:12px 2px 14px; font-variant-numeric:tabular-nums;
@@ -120,14 +119,14 @@
   </div>
 
   <div class="knappar">
-    <button id="k-spela">Pausa</button>
+    <button id="k-spela" class="pa">Spela</button>
     <button id="k-bak">◀ 15°</button>
     <button id="k-fram">15° ▶</button>
     <button id="k-om">Börja om</button>
     <button id="k-enhet">Visa radianer</button>
   </div>
 
-  <p class="txt">Punkten går runt enhetscirkeln med jämn fart. Det enda vi följer är hur högt över mitten den befinner sig, den röda sträckan. Vrid cirkeln så krymper bredden bort medan höjden står kvar orörd: till slut finns bara en punkt som guppar upp och ner.</p>
+  <p class="txt">Tryck på Spela så går punkten runt enhetscirkeln med jämn fart, eller dra den själv. Det enda vi följer är hur högt över mitten den befinner sig, den röda sträckan. Vrid cirkeln så krymper bredden bort medan höjden står kvar orörd: till slut finns bara en punkt som guppar upp och ner.</p>
   <p class="txt">Dra sedan ut vinkelaxeln. Då lämnar höjden ett spår efter sig, ett spår för varje vinkel. <em>Rött är höjden, alltså sinusvärdet. Blått är vinkeln.</em></p>
 
 <script>
@@ -147,7 +146,7 @@
                       bredd:function(g){ return Math.sin(g*Math.PI/180); } }
   };
 
-  var S = { v:0, varv:0, spelar:true, vrid:0, ut:0, radianer:false, koord:'sin' };
+  var S = { v:0, varv:0, spelar:false, vrid:0, ut:0, radianer:false, koord:'sin' };
   var PERIOD = 9000;   // ms per varv
   var L = { w:0, h:0 };
   var F = {};
@@ -269,17 +268,17 @@
     /* --- grafen: rutnät, axlar och streck --- */
     if(harGraf){
       [1,0.5,-0.5,-1].forEach(function(y){
-        linje(G.x0, cy - y*R, G.x0+G.bredd, cy - y*R, F.ruta, 1, [3,4]);
+        linje(G.x0, cy - y*R, G.x0+G.bredd, cy - y*R, F.ruta, 1.2, [3,4]);
       });
       for(g = storSteg; g <= 360; g += storSteg){            // lodrätt rutnät
-        linje(gx(g), cy-R, gx(g), cy+R, F.ruta, 1, [3,4]);
+        linje(gx(g), cy-R, gx(g), cy+R, F.ruta, 1.2, [3,4]);
       }
-      linje(G.x0, cy-R, G.x0, cy+R, F.axel, 1.2);            // lodrät axel
-      linje(G.x0, cy, G.x0+G.bredd, cy, F.axel, 1.2);        // vinkelaxeln
+      linje(G.x0, cy-R, G.x0, cy+R, F.axel, 1.6);            // lodrät axel
+      linje(G.x0, cy, G.x0+G.bredd, cy, F.axel, 1.6);        // vinkelaxeln
       for(g = 30; g <= 360; g += 30){
         x = gx(g);
         var stor = (g % storSteg === 0);
-        linje(x, cy - (stor?6:3), x, cy + (stor?6:3), F.axel, 1);
+        linje(x, cy - (stor?6:3), x, cy + (stor?6:3), F.axel, 1.3);
       }
 
       // kurvan: färdiga varv blekt, pågående varv fullt
@@ -297,22 +296,22 @@
         }
         ctx.stroke(); ctx.restore();
       };
-      if(S.varv >= 1) ritaBit(0,360,0.28,Math.max(1.6,R*0.02));
-      ritaBit(0,vm,1,Math.max(2,R*0.025));
+      if(S.varv >= 1) ritaBit(0,360,0.55,Math.max(2,R*0.02));
+      ritaBit(0,vm,1,Math.max(2.5,R*0.028));
     }
 
     /* --- cirkeln --- */
     if(c > 0.02){                              // vågrät axel, tonar bort
       ctx.save(); ctx.globalAlpha = Math.max(0,Math.min(1,c*1.4));
-      linje(cx - 1.28*R*c, cy, cx + 1.28*R*c, cy, F.axel, 1.2);
+      linje(cx - 1.28*R*c, cy, cx + 1.28*R*c, cy, F.axel, 1.6);
       ctx.restore();
     }
-    linje(cx, cy - 1.22*R, cx, cy + 1.22*R, F.axel, 1.2);    // lodrät axel
+    linje(cx, cy - 1.22*R, cx, cy + 1.22*R, F.axel, 1.6);    // lodrät axel
 
     ctx.save();                                // skivan smalnar till en sträcka
     ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(R*c,0.01), R, 0, 0, Math.PI*2);
     ctx.fillStyle = F.fyll; ctx.fill();
-    ctx.strokeStyle = F.linje; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = F.linje; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
 
     // vinkelsektorn: fylld, annars läses ett stort varv som en sluten ögla
@@ -326,13 +325,13 @@
       ctx.fillStyle = F.vinkelfyll; ctx.fill();
       ctx.beginPath();
       ctx.ellipse(cx, cy, ar*c, ar, 0, 0, -vm*Math.PI/180, true);
-      ctx.strokeStyle = F.vinkel; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.strokeStyle = F.vinkel; ctx.lineWidth = 2.2; ctx.stroke();
       ctx.restore();
     }
 
-    linje(cx, cy, px, py, F.axel, 1.4);                      // radien
+    linje(cx, cy, px, py, F.linje, 2);                       // radien
     linje(px, cy, px, py, F.hojd, Math.max(2.5, R*0.032));   // höjden
-    if(harGraf) linje(px, py, gx(vm), py, F.hojd, 1.2, [4,4]);
+    if(harGraf) linje(px, py, gx(vm), py, F.hojd, 1.8, [5,4]);
 
     ctx.save();                                              // punkten
     ctx.beginPath(); ctx.arc(px, py, Math.max(5, R*0.055), 0, Math.PI*2);
@@ -349,10 +348,12 @@
     }
 
     /* --- etiketterna allra sist --- */
-    text('1',  cx - R*0.10, cy - R, F.svag, pxEtt, 'right');
-    text('−1', cx - R*0.10, cy + R, F.svag, pxEtt, 'right');
+    var ute = R*(1 + 0.10*Math.min(1, c*3));   // utanför cirkellinjen när den syns
+    text('1',  cx - R*0.10, cy - ute, F.svag, pxEtt, 'right');
+    text('−1', cx - R*0.10, cy + ute, F.svag, pxEtt, 'right');
     if(aA > 0.01 && S.koord === 'sin'){
-      ctx.save(); ctx.globalAlpha = aA;
+      // nära 0° och 360° skulle bokstaven hamna på den vågräta axeln
+      ctx.save(); ctx.globalAlpha = aA*Math.max(0, Math.min(1, (Math.min(vm,360-vm)-9)/6));
       text('v', cx + ar*1.5*Math.cos(mv)*c, cy - ar*1.5*Math.sin(mv),
            F.vinkel, Math.max(13, Math.round(R*0.145)), 'center', 'middle', true);
       ctx.restore();
@@ -399,7 +400,8 @@
 
   function stega(riktning){
     satt(false);
-    var k = Math.round(S.v/15) + riktning;
+    // närmaste 15-graderssteg åt rätt håll, även när punkten dragits till 29°
+    var k = (riktning > 0) ? Math.floor(S.v/15 + 1e-6) + 1 : Math.ceil(S.v/15 - 1e-6) - 1;
     S.v = k*15;
     while(S.v >= 360){ S.v -= 360; S.varv++; }
     while(S.v < 0){ S.v += 360; if(S.varv > 0) S.varv--; }
@@ -411,6 +413,85 @@
     id('k-spela').textContent = spelar ? 'Pausa' : 'Spela';
     id('k-spela').classList.toggle('pa', !spelar);
   }
+
+  /* ---------- dra punkten själv ---------- */
+
+  var drag = null;   // { id, ox, oy, tot, hall } medan punkten hålls
+
+  function pekare(e){
+    var r = cv.getBoundingClientRect();
+    return { x:e.clientX - r.left, y:e.clientY - r.top };
+  }
+
+  function punktLage(){
+    var K = KOORD[S.koord], G = layout(), c = Math.cos(S.vrid*Math.PI/180);
+    return { x:G.cx + G.R*K.bredd(S.v)*c, y:G.cy - G.R*K.hojd(S.v), G:G, c:c };
+  }
+
+  function traffar(p, grov){
+    var q = punktLage();
+    return Math.hypot(p.x - q.x, p.y - q.y) <= (grov ? 34 : 22);
+  }
+
+  // Pekarens läge blir en vinkel räknad från start, över flera varv. Den räknas
+  // alltid vidare från där punkten är, så att kurvan växer och krymper mjukt.
+  function nyTotal(x, y, q){
+    var dx = x - q.G.cx, dy = q.G.cy - y, gr = 180/Math.PI, d;
+    if(q.c > 0.25){
+      if(Math.hypot(dx/q.c, dy) < q.G.R*0.08) return drag.tot;   // mitt i cirkeln
+      d = Math.atan2(dy, dx/q.c)*gr - drag.tot;
+      return drag.tot + d - 360*Math.round(d/360);
+    }
+    // Från kanten syns bara höjden. Halvvarv n går från bottenläge till toppläge
+    // (n jämnt) eller tvärtom, och i vändlägena avgör rörelseriktningen.
+    var a = Math.asin(Math.max(-1, Math.min(1, dy/q.G.R)))*gr;
+    var n = Math.round((drag.tot + drag.hall*0.5)/180);
+    return 180*n + (n % 2 === 0 ? a : -a);
+  }
+
+  function draTill(p){
+    var fore = drag.tot;
+    var t = Math.round(nyTotal(p.x - drag.ox, p.y - drag.oy, punktLage()));
+    // Strax bakom starten stannar punkten på noll, annars skulle en darrning på
+    // handen rita hela kurvan på en gång. Längre bakåt följer den med.
+    if(t <= -10) t += 360;
+    if(t !== fore) drag.hall = (t - fore > 180 || t < fore) ? -1 : 1;
+    drag.tot = t;
+    var syns = Math.max(0, t);
+    S.varv = Math.floor(syns/360);
+    S.v = syns - 360*S.varv;
+    visaVarden();
+  }
+
+  function slapp(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    cv.classList.remove('drar');
+  }
+
+  cv.addEventListener('pointerdown', function(e){
+    if(drag || e.button > 0) return;
+    var p = pekare(e);
+    if(!traffar(p, e.pointerType !== 'mouse')) return;
+    satt(false);
+    S.v = Math.round(S.v);
+    var q = punktLage();
+    drag = { id:e.pointerId, ox:p.x - q.x, oy:p.y - q.y, tot:360*S.varv + S.v, hall:1 };
+    cv.setPointerCapture(e.pointerId);
+    cv.classList.add('drar');
+    visaVarden();
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(drag){ if(e.pointerId === drag.id) draTill(pekare(e)); return; }
+    cv.classList.toggle('over', traffar(pekare(e), false));
+  });
+  cv.addEventListener('pointerup', slapp);
+  cv.addEventListener('pointercancel', slapp);
+  // Med finger på själva punkten ska sidan inte skrolla, i övrigt som vanligt
+  cv.addEventListener('touchstart', function(e){
+    if(drag || traffar(pekare(e.touches[0]), true)) e.preventDefault();
+  }, {passive:false});
 
   /* ---------- koppling ---------- */
 
@@ -431,10 +512,6 @@
 
   window.addEventListener('resize', storlek);
   if(window.ResizeObserver) new ResizeObserver(storlek).observe(cv);
-  if(window.matchMedia){
-    var mm = window.matchMedia('(prefers-color-scheme: dark)');
-    if(mm.addEventListener) mm.addEventListener('change', lasFarger);
-  }
 
   lasFarger();
   storlek();
