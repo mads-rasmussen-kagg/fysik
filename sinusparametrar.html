@@ -26,6 +26,11 @@
   axel sträcks för sig genom att dra i dess siffror (som i GeoGebra).
   Hjälplinjerna visar mittlinjen y = C och startpunkten där argumentet är 0.
 
+  Dubbelklick (eller dubbeltryck) på en glidares knapp ställer tillbaka just
+  den parametern, och knappen Nollställ ställer tillbaka alla fyra. Nolläget är
+  y = sin x, alltså A = 1, k = 1, C = 0 och fasparametern 0. Vyn, skrivsättet,
+  enheten och hjälplinjerna lämnas som de är.
+
   Matten sätts i en inbäddad delmängd av Latin Modern Math, samma grund som
   produktregeln.html.
 -->
@@ -93,7 +98,8 @@
   .varde{display:inline-flex;align-items:center;min-width:120px;height:44px;padding:0 10px;margin-left:4px;
          border-bottom:2px dashed var(--knapp-kant);cursor:text}
   .varde input{font:inherit;width:130px;border:none;background:var(--panel);outline:2px solid var(--kurva);padding:2px 4px}
-  #hjalp{width:100%;height:58px;font-size:27px}
+  #knappar{display:flex;gap:14px}
+  #knappar button{flex:1;height:58px;font-size:27px}
 
   input[type=range]{
     -webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;
@@ -147,7 +153,10 @@
         <input type="range" data-p="fas" aria-label="Fasparameter"></div>
     </div>
 
-    <button id="hjalp">Hjälplinjer</button>
+    <div id="knappar">
+      <button id="hjalp">Hjälplinjer</button>
+      <button id="nollstall">Nollställ</button>
+    </div>
   </div>
 </div>
 
@@ -290,6 +299,43 @@
       satt(p, parseFloat(glid[p].value));
       uppdatera(false);
     });
+  });
+
+  // ---------- Nollställning ----------
+  // Nolläget är y = sin x: med A = 0 eller k = 0 vore kurvan bara en rät linje.
+  var NOLL = {A:1, C:0, k:1, fas:0};
+  function nollstall(p){
+    satt(p, NOLL[p]);
+    uppdatera(true);
+  }
+  // Träffar x-koordinaten glidarens knapp (34 px bred, med lite marginal)?
+  function paKnappen(g, clientX){
+    var r = g.getBoundingClientRect(), s = r.width/g.offsetWidth;
+    var del = (g.value - g.min)/(g.max - g.min);
+    var mitt = r.left + (17 + del*(g.offsetWidth - 34))*s;
+    return Math.abs(clientX - mitt) <= 22*s;
+  }
+  // Båda trycken ska börja på knappen. Två snabba klick längs spåret flyttar
+  // alltså bara glidaren. Egen räkning i stället för dblclick, så att
+  // dubbeltryck på pekskärm fungerar på samma sätt.
+  Object.keys(glid).forEach(function(p){
+    var g = glid[p], forra = null, dubbel = false, nerX = 0;
+    g.addEventListener("pointerdown", function(e){
+      var pa = e.isPrimary && e.button === 0 && paKnappen(g, e.clientX);
+      dubbel = pa && forra !== null && e.timeStamp - forra.t < 450 && Math.abs(e.clientX - forra.x) < 12;
+      forra = pa && !dubbel ? {t:e.timeStamp, x:e.clientX} : null;
+      nerX = e.clientX;
+    });
+    // pointerup, för på pekskärm skickar glidaren inget click. Väntan låter
+    // webbläsaren avsluta sin egen flyttning av knappen först.
+    g.addEventListener("pointerup", function(e){
+      if (dubbel && Math.abs(e.clientX - nerX) < 12) setTimeout(function(){ nollstall(p); }, 0);
+      dubbel = false;
+    });
+  });
+  document.getElementById("nollstall").addEventListener("click", function(){
+    st.A = NOLL.A; st.C = NOLL.C; st.k = NOLL.k; st.v = 0; st.w = 0;
+    uppdatera(true);
   });
 
   Object.keys(varde).forEach(function(p){
