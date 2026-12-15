@@ -29,7 +29,13 @@
   Dubbelklick (eller dubbeltryck) på en glidares knapp ställer tillbaka just
   den parametern, och knappen Nollställ ställer tillbaka alla fyra och dessutom
   vyn. Nolläget är y = sin x, alltså A = 1, k = 1, C = 0 och fasparametern 0.
-  Skrivsättet, enheten och hjälplinjerna lämnas som de är.
+  Skrivsättet, enheten, hjälplinjerna och förklaringarna lämnas som de är.
+
+  Knappen Förklaringar är till för den som sitter själv med demon och är
+  avslagen från början. När den är på visas en kort text om den parameter man
+  senast rörde, i ytan uppe till vänster, och samma sak märks ut i grafen:
+  amplituden (A), mittlinjens läge (C), en period (k) eller förskjutningen i
+  sidled från den streckade kurvan med fasparametern 0 (v och w).
 
   Matten sätts i en inbäddad delmängd av Latin Modern Math, samma grund som
   produktregeln.html.
@@ -98,8 +104,14 @@
   .varde{display:inline-flex;align-items:center;min-width:120px;height:44px;padding:0 10px;margin-left:4px;
          border-bottom:2px dashed var(--knapp-kant);cursor:text}
   .varde input{font:inherit;width:130px;border:none;background:var(--panel);outline:2px solid var(--kurva);padding:2px 4px}
-  #knappar{display:flex;gap:14px}
-  #knappar button{flex:1;height:58px;font-size:27px}
+  #knappar{display:flex;flex-wrap:wrap;gap:14px}
+  #knappar button{flex:1 1 40%;height:58px;font-size:27px}
+  #knappar #nollstall{flex-basis:100%}
+
+  #forkl{position:absolute;left:40px;top:22px;width:540px;font-size:23px;line-height:29px;text-wrap:pretty}
+  #forkl[hidden]{display:none}
+  #forkl .m{font-size:25px;line-height:1}
+  #forkl .frac{font-size:.78em;line-height:1.05}
 
   input[type=range]{
     -webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;
@@ -123,6 +135,8 @@
     <div class="vl" data-form="v"></div><div data-form="v" id="allmV"></div><div class="ins" data-form="v" id="insV"></div>
     <div class="vl" data-form="w"></div><div data-form="w" id="allmW"></div><div class="ins" data-form="w" id="insW"></div>
   </div>
+
+  <div id="forkl" hidden></div>
 
   <svg id="graf" viewBox="0 0 1050 710" aria-label="Graf till sinusfunktionen"></svg>
 
@@ -155,6 +169,7 @@
 
     <div id="knappar">
       <button id="hjalp">Hjälplinjer</button>
+      <button id="forklKnapp">Förklaringar</button>
       <button id="nollstall">Nollställ</button>
     </div>
   </div>
@@ -180,7 +195,9 @@
   // ---------- Tillstånd ----------
   // v och w lagras i den enhet som visas. I formen k(x + v) är v given och
   // w = kv följer; i formen kx + w är det tvärtom.
-  var st = {A:1, C:0, k:1, v:0, w:0, form:"v", enhet:"grad", hjalp:false};
+  var st = {A:1, C:0, k:1, v:0, w:0, form:"v", enhet:"grad", hjalp:false, forkl:false};
+  // Den parameter som förklaringen gäller: "A", "C", "k", "fas" eller null
+  var aktiv = null;
   var vy;
 
   function fas(){ return st.form === "v" ? st.v : st.w; }
@@ -294,11 +311,18 @@
     else { g.min = -max*GRAD; g.max = max*GRAD; g.step = 0.01; }
   }
 
+  function valjAktiv(p){
+    if (aktiv === p) return;
+    aktiv = p;
+    if (st.forkl){ visaForkl(); rita(); }
+  }
   Object.keys(glid).forEach(function(p){
     glid[p].addEventListener("input", function(){
+      aktiv = p;
       satt(p, parseFloat(glid[p].value));
       uppdatera(false);
     });
+    glid[p].addEventListener("pointerdown", function(){ valjAktiv(p); });
   });
 
   // ---------- Nollställning ----------
@@ -335,6 +359,7 @@
   });
   document.getElementById("nollstall").addEventListener("click", function(){
     st.A = NOLL.A; st.C = NOLL.C; st.k = NOLL.k; st.v = 0; st.w = 0;
+    aktiv = null;
     standardVy();   // efter parametrarna, för vyns höjd beror på A och C
     uppdatera(true);
   });
@@ -343,6 +368,7 @@
     var sp = varde[p];
     sp.addEventListener("click", function(){
       if (sp.querySelector("input")) return;
+      valjAktiv(p);
       var inp = document.createElement("input");
       inp.value = vardeText(p);
       inp.setAttribute("inputmode", "text");
@@ -399,6 +425,70 @@
     rita();
   });
 
+  document.getElementById("forklKnapp").addEventListener("click", function(){
+    st.forkl = !st.forkl;
+    aktiv = null;
+    this.classList.toggle("på", st.forkl);
+    visaForkl();
+    rita();
+  });
+
+  // ---------- Förklaringar ----------
+  function varv(){ return st.enhet === "grad" ? 360 : 2*P; }
+  // Hur långt åt vänster kurvan är flyttad, jämfört med fasparametern 0
+  function skift(){ return st.form === "v" ? st.v : st.w/st.k; }
+  function brak(t, n){ return '<span class="frac"><span class="num">' + t + '</span><span class="den">' + n + '</span></span>'; }
+  function m(h){ return '<span class="m">' + h + '</span>'; }
+  // "= värde", eller "≈ värde" när det visade värdet är avrundat
+  function lika(a){
+    var exakt = st.enhet === "grad" ? Math.abs(a*10 - Math.round(a*10)) < 1e-6
+                                    : piBrak(a) !== null || Math.abs(a*100 - Math.round(a*100)) < 1e-6;
+    return rel(exakt ? "=" : "≈") + fasHTML(a);
+  }
+  function forklText(){
+    var k = Math.abs(st.k), k0 = fmt(st.k, 2) === "0", kt = fmt(k, 2);
+    var hel = st.enhet === "grad" ? "360°" : "2" + PI;
+    if (aktiv === "A"){
+      if (fmt(st.A, 2) === "0") return "Med " + m(I("A") + rel("=") + "0") + " är amplituden 0, och kurvan blir en rät linje som sammanfaller med mittlinjen.";
+      return m(I("A")) + " bestämmer amplituden, alltså avståndet från mittlinjen till en topp. " +
+        "Ett negativt " + m(I("A")) + " speglar kurvan i mittlinjen.";
+    }
+    if (aktiv === "C")
+      return m(I("C")) + " flyttar hela kurvan uppåt eller nedåt. Den streckade mittlinjen är " + m(I("y") + rel("=") + I("C")) + ".";
+    if (aktiv === "k"){
+      if (k0) return "Med " + m(I("k") + rel("=") + "0") + " beror värdet inte längre på " + m(I("x")) + ", så kurvan blir en vågrät linje.";
+      // Bara värdet när divisionen redan är färdig, som 360°/1 eller 2π/3
+      var T = varv()/k, pb = st.enhet === "rad" ? piBrak(T) : null;
+      var per = m(kt === "1" || (pb && pb.p === 2 && pb.q > 1) ? fasHTML(T) : brak(hel, kt) + lika(T)) + ".";
+      if (st.k > 0)
+        return m(I("k")) + " är antalet perioder som ryms på " + m(hel) + ". Ett större " + m(I("k")) + " ger en kortare period. Här är perioden " + per;
+      return "Minustecknet speglar kurvan i " + (st.form === "v" ? "mittlinjen" : m(I("y")) + "-axeln") +
+        ". Perioden beror bara på storleken av " + m(I("k")) + " och är här " + per;
+    }
+    if (aktiv === "fas"){
+      var n = st.form, N = m(I(n));
+      if (k0) return "Med " + m(I("k") + rel("=") + "0") + " är kurvan en vågrät linje, så det går inte att se någon förflyttning i sidled.";
+      var t = (n === "w" && st.k < 0)
+        ? "När " + m(I("k")) + " är negativt flyttar ett positivt " + N + " kurvan åt höger och ett negativt " + N + " åt vänster. "
+        : "Ett positivt " + N + " flyttar kurvan åt vänster och ett negativt " + N + " åt höger. ";
+      if (n === "v") t += "Sträckan är lika stor som " + N + ", oavsett " + m(I("k")) + ". ";
+      else if (arNoll(Math.abs(st.w))) t += "Sträckan beror också på " + m(I("k")) + ". ";
+      else {
+        // Inget bråk i ett bråk: är w ett π-bråk skrivs bara resultatet
+        var wa = Math.abs(st.w), wb = st.enhet === "rad" ? piBrak(wa) : null;
+        t += (st.k < 0 ? "Sträckan är här " : "Sträckan beror också på " + m(I("k")) + " och är här ") +
+          m(kt === "1" || (wb && wb.q > 1) ? fasHTML(wa/k) : brak(fasHTML(wa), kt) + lika(wa/k)) + ". ";
+      }
+      return t + "Den streckade kurvan har " + m(I(n) + rel("=") + "0") + ".";
+    }
+    return "Dra i en glidare för att se vad parametern gör med kurvan. Du kan också klicka på ett värde och skriva in det själv. Dubbelklicka på en glidare för att nollställa den.";
+  }
+  function visaForkl(){
+    var e = document.getElementById("forkl");
+    e.hidden = !st.forkl;
+    if (st.forkl) e.innerHTML = forklText();
+  }
+
   function uppdatera(alla){
     valjSeg("segForm", st.form);
     valjSeg("segEnhet", st.enhet);
@@ -429,6 +519,7 @@
       if (!varde[p].querySelector("input")) varde[p].innerHTML = vardeHTML(p);
       if (alla) glid[p].value = vardeAv(p);
     });
+    visaForkl();
     rita();
   }
 
@@ -525,6 +616,113 @@
     text(String(q), Object.assign({x:X, y:yc + 18, "font-size":19}, attr), g);
   }
 
+  // Pil från (x1, y1) till (x2, y2), med spets i båda ändar om dubbel är sann
+  function pil(g, x1, y1, x2, y2, fargen, dubbel){
+    var L = Math.hypot(x2 - x1, y2 - y1);
+    if (L < 5) return;
+    var ux = (x2 - x1)/L, uy = (y2 - y1)/L, h = Math.min(14, L*(dubbel ? 0.4 : 0.6)), b = h*0.45;
+    function spets(x, y, s){
+      el("path", {d:"M" + x + " " + y + "L" + (x - s*ux*h - uy*b) + " " + (y - s*uy*h + ux*b) +
+        "L" + (x - s*ux*h + uy*b) + " " + (y - s*uy*h - ux*b) + "z", fill:fargen}, g);
+    }
+    var a = dubbel ? h*0.8 : 0, c = h*0.8;
+    el("line", {x1:x1 + ux*a, y1:y1 + uy*a, x2:x2 - ux*c, y2:y2 - uy*c, stroke:fargen, "stroke-width":3}, g);
+    spets(x2, y2, 1);
+    if (dubbel) spets(x1, y1, -1);
+  }
+  // En längd längs x-axeln, centrerad kring (X, yc)
+  function langd(g, X, yc, a, fargen){
+    var b = st.enhet === "rad" ? piBrak(a) : null;
+    if (b) xEtikett(g, X, yc, b.p, [0, 0, 1, b.q], fargen);
+    else text(fmt(a, st.enhet === "grad" ? 1 : 2) + (st.enhet === "grad" ? "°" : ""),
+      {x:X, y:yc + 7, "font-size":24, "text-anchor":"middle", "class":"halo", style:"fill:" + fargen}, g);
+  }
+  // Första x i följden x + nT som syns i vyn, helst till höger om y-axeln
+  function forstaSynliga(x, T){
+    var marg = 30*(vy.x1 - vy.x0)/GW, bast = null;
+    for (var n = Math.ceil((vy.x0 + marg - x)/T); x + n*T <= vy.x1 - marg; n++){
+      bast = x + n*T;
+      if (bast >= 0) break;
+    }
+    return bast;
+  }
+  // Första sträckan [x, x + s] + nT som ryms helt i vyn, helst till höger om
+  // y-axeln. Returnerar vänsterkanten, eller null.
+  function forstaRymda(x, s, T){
+    var marg = 8*(vy.x1 - vy.x0)/GW, bast = null;
+    for (var n = Math.ceil((vy.x0 + marg - x)/T); x + n*T + s <= vy.x1 - marg; n++){
+      bast = x + n*T;
+      if (bast >= -1e-9) break;
+    }
+    return bast;
+  }
+  // Höjd för en vågrät pil ovanför topparna (upp = 1) eller under dalarna
+  // (upp = -1), inne i vyn och fri från zoomknapparna
+  function pilHojd(upp, X1, X2){
+    var Y = py(st.C + upp*Math.abs(st.A)) - upp*20;
+    var min = Math.max(X1, X2) > 830 ? 130 : 56;
+    return Math.max(min, Math.min(GH - 56, Y));
+  }
+
+  // Det som förklaringen handlar om. Ritas i g (linjer) och lg (siffror).
+  function ritaForkl(g, lg){
+    var fg = farg("--hjalp"), A = Math.abs(st.A), platt = fmt(st.k, 2) === "0" || fmt(A, 2) === "0";
+    var YC = py(st.C), T = varv()/Math.abs(st.k), X, x;
+    // x för en topp, där argumentet är en kvarts period från startpunkten
+    var topp0 = (st.A >= 0 ? 1 : -1)*varv()/4/st.k, topp = topp0 - skift();
+
+    if (aktiv === "A" && !platt){
+      x = forstaSynliga(topp, T);
+      if (x === null) return;
+      X = px(x);
+      var YT = py(st.C + A);
+      pil(g, X, YC, X, YT, fg, true);
+      var ym = (Math.max(YT, 0) + Math.min(YC, GH))/2;
+      if (ym > 20 && ym < GH - 20) text(fmt(A, 2), {x:X + 12, y:ym + 8, "font-size":24, "class":"halo", style:"fill:" + fg}, lg);
+    }
+    if (aktiv === "C" && fmt(st.C, 2) !== "0"){
+      // Vid en topp om C > 0 och en dal om C < 0, där kurvan inte är i vägen
+      x = platt ? null : forstaSynliga(st.C > 0 ? topp : topp + T/2, T);
+      X = x === null ? GW*0.4 : px(x);
+      pil(g, X, py(0), X, YC, fg, false);
+      var yt = st.C > 0 ? YC - 12 : YC + 28;
+      if (yt > 20 && yt < GH - 8)
+        text(kursiv("y") + " = " + minus(fmt(st.C, 2)), {x:X, y:yt, "font-size":24, "text-anchor":"middle", "class":"halo", style:"fill:" + fg}, lg);
+    }
+    if (aktiv === "k" && !platt){
+      // En period, från startpunkten om den ryms, annars från topp till topp,
+      // dal till dal eller mellan två nedåtgående nollgenomgångar
+      var start = topp - (st.A*st.k >= 0 ? 1 : -1)*T/4, fran = null;
+      [start, topp, topp + T/2, start + T/2].some(function(q){ fran = forstaRymda(q, T, T); return fran !== null; });
+      if (fran === null) fran = start + Math.round(((vy.x0 + vy.x1)/2 - T/2 - start)/T)*T;
+      var X1 = px(fran), X2 = px(fran + T);
+      if (X2 - X1 < 24) return;
+      var Yk = pilHojd(1, Math.min(X1, GW), Math.min(X2, GW));
+      [X1, X2].forEach(function(q, i){
+        el("line", {x1:q, x2:q, y1:Yk - 8, y2:py(f(fran + i*T)), stroke:fg, "stroke-width":2, "stroke-dasharray":"6 5"}, g);
+      });
+      pil(g, X1, Yk, X2, Yk, fg, true);
+      langd(lg, (Math.max(X1, 0) + Math.min(X2, GW))/2, Yk - 28, T, fg);
+    }
+    if (aktiv === "fas" && !platt){
+      var s = skift(), till = null, upp = 1;
+      if (Math.abs(px(s) - px(0)) < 5) return;
+      // Från den streckade kurvans topp (eller dal) till samma ställe på kurvan
+      function prova(q){
+        var v = forstaRymda(Math.min(q, q + s), Math.abs(s), T);
+        return v === null ? null : (s > 0 ? v : v + Math.abs(s));
+      }
+      till = prova(topp);
+      if (till === null){ till = prova(topp + T/2); if (till !== null) upp = -1; }
+      if (till === null) till = forstaSynliga(topp, T);
+      if (till === null) return;
+      var Xt = px(till), Xf = px(till + s);
+      var Yf = pilHojd(upp, Math.min(Xt, GW), Math.min(Xf, GW));
+      pil(g, Xf, Yf, Xt, Yf, fg, false);
+      langd(lg, (Math.max(Math.min(Xt, Xf), 0) + Math.min(Math.max(Xt, Xf), GW))/2, Yf - upp*28, Math.abs(s), fg);
+    }
+  }
+
   function rita(){
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var defs = el("defs", {});
@@ -562,21 +760,28 @@
     // Hjälplinjer under kurvan: mittlinjen y = C och startpunktens lodlinje
     var hj = farg("--hjalp"), x0 = startX(), X0 = x0 === null ? null : px(x0);
     var yc = Math.min(Math.max(yA + 28, 24), GH - 26);
-    if (st.hjalp){
-      var YC = py(st.C);
+    var YC = py(st.C);
+    if (st.hjalp || (st.forkl && (aktiv === "A" || aktiv === "C")))
       el("line", {x1:0, x2:GW, y1:YC, y2:YC, stroke:hj, "stroke-width":2, "stroke-dasharray":"10 7"}, g);
+    if (st.hjalp){
       if (X0 !== null && X0 > -10 && X0 < GW + 10)
         el("line", {x1:X0, x2:X0, y1:YC, y2:Math.min(Math.max(yA, 0), GH), stroke:hj, "stroke-width":2, "stroke-dasharray":"6 5"}, g);
     }
 
-    // Kurvan, en punkt per bildpunkt
-    var d = "";
-    for (var i = 0; i <= GW; i++){
-      var y = py(f(dx(i)));
-      y = Math.max(-5000, Math.min(GH + 5000, y));
-      d += (i ? "L" : "M") + i + " " + y.toFixed(2);
+    // Kurvan, en punkt per bildpunkt. flytt är en förskjutning i x-led.
+    function bana(flytt){
+      var d = "";
+      for (var i = 0; i <= GW; i++){
+        var y = py(f(dx(i) - flytt));
+        y = Math.max(-5000, Math.min(GH + 5000, y));
+        d += (i ? "L" : "M") + i + " " + y.toFixed(2);
+      }
+      return d;
     }
-    el("path", {d:d, fill:"none", stroke:farg("--kurva"), "stroke-width":3.5, "stroke-linejoin":"round"}, g);
+    // Samma kurva med fasparametern 0, som jämförelse i förklaringen
+    if (st.forkl && aktiv === "fas" && st.k !== 0 && !arNoll(Math.abs(fas())))
+      el("path", {d:bana(skift()), fill:"none", stroke:farg("--kurva"), "stroke-width":2.5, "stroke-dasharray":"9 7", opacity:.6}, g);
+    el("path", {d:bana(0), fill:"none", stroke:farg("--kurva"), "stroke-width":3.5, "stroke-linejoin":"round"}, g);
 
     if (st.hjalp && X0 !== null && X0 > -10 && X0 < GW + 10)
       el("circle", {cx:X0, cy:py(st.C), r:7, fill:hj, stroke:farg("--panel"), "stroke-width":2}, g);
@@ -604,6 +809,8 @@
     if (xSyns && ySyns) text("0", {x:xA - 10, y:yc + 7, "font-size":22, "text-anchor":"end", "class":"halo"}, lg);
     if (ySyns) text(kursiv("x"), {x:GW - 14, y:yA - 14, "font-size":26, "text-anchor":"end", "class":"halo"}, lg);
     if (xSyns) text(kursiv("y"), {x:xA + 14, y:26, "font-size":26, "class":"halo"}, lg);
+
+    if (st.forkl) ritaForkl(g, lg);
 
     // Startpunktens läge på x-axeln, i hjälplinjernas färg
     if (hjEtikett){
