@@ -216,7 +216,9 @@
   }
 
   function tal(x,d){
-    return x.toFixed(d).replace('.',',').replace('-','−');
+    var s = x.toFixed(d);
+    if(+s === 0) s = s.replace('-','');          // aldrig −0,00
+    return s.replace('.',',').replace('-','−');
   }
 
   // pi-form för vinklar som är hela multiplar av 15 grader, annars null
@@ -322,9 +324,12 @@
     ctx.restore();
 
     // vinkelsektorn: fylld, annars läses ett stort varv som en sluten ögla.
-    // Efter ett helt varv är den full, och nästa varv läggs ovanpå i mörkare ton.
-    var aA = Math.max(0, Math.min(1, (c-0.10)/0.35));
-    var varv = Math.floor(vm/360), rest = vm - 360*varv;
+    // Efter ett helt varv är den full, och andra varvet läggs ovanpå i mörkare ton.
+    // Sedan tonar den bort: fler toner går inte att skilja åt, och bokstaven v,
+    // som sitter mitt i varvets sektor, ser då ut att släpa efter punkten.
+    var borta = Math.max(0, Math.min(1, (vm-720)/40));
+    var aA = Math.max(0, Math.min(1, (c-0.10)/0.35)) * (1-borta);
+    var varv = Math.min(1, Math.floor(vm/360)), rest = Math.min(360, vm - 360*varv);
     var ar = R*0.32, mv = rest/2*Math.PI/180;
     if(aA > 0.01 && S.koord === 'sin'){
       var ton = function(n){ return 0.55*(1 - Math.pow(0.62, n)); };
