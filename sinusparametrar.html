@@ -27,9 +27,9 @@
   Hjälplinjerna visar mittlinjen y = C och startpunkten där argumentet är 0.
 
   Dubbelklick (eller dubbeltryck) på en glidares knapp ställer tillbaka just
-  den parametern, och knappen Nollställ ställer tillbaka alla fyra. Nolläget är
-  y = sin x, alltså A = 1, k = 1, C = 0 och fasparametern 0. Vyn, skrivsättet,
-  enheten och hjälplinjerna lämnas som de är.
+  den parametern, och knappen Nollställ ställer tillbaka alla fyra och dessutom
+  vyn. Nolläget är y = sin x, alltså A = 1, k = 1, C = 0 och fasparametern 0.
+  Skrivsättet, enheten och hjälplinjerna lämnas som de är.
 
   Matten sätts i en inbäddad delmängd av Latin Modern Math, samma grund som
   produktregeln.html.
@@ -335,6 +335,7 @@
   });
   document.getElementById("nollstall").addEventListener("click", function(){
     st.A = NOLL.A; st.C = NOLL.C; st.k = NOLL.k; st.v = 0; st.w = 0;
+    standardVy();   // efter parametrarna, för vyns höjd beror på A och C
     uppdatera(true);
   });
 
