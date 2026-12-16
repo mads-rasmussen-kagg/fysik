@@ -133,7 +133,7 @@
         <button data-mu="0.050">Hög</button>
         <button data-mu="0.080">Mycket hög</button>
       </div>
-      <button class="btn on" id="stop">Stanna vid vändpunkten</button>
+      <button class="btn" id="stop">Stanna vid vändpunkten</button>
       <div class="seg" id="speed">
         <button data-s="0.5" class="on">Normal</button>
         <button data-s="0.25">Långsam</button>
@@ -407,7 +407,7 @@ var st = {
      vilket är för fort för att hinna se något. Tiden i avläsningen är den
      verkliga, inte den vi tittar i. */
   running:false, k:0.4, speed:0.5, turn:null, dh:null, turns:0, sTurn:0,
-  mu:0, autostop:1, shape:'u', randF:null
+  mu:0, autostop:0, vila:false, shape:'u', randF:null
 };
 
 function reset(){
@@ -419,8 +419,9 @@ function reset(){
   st.s = sForHeight(st.h0);
   st.he = st.h0;                                 // energin, uttryckt som höjd
   st.v = 0; st.dir = 1; st.t = 0; st.dist = 0; st.rot = 0;
-  st.running = false; st.turn = null; st.dh = null; st.turns = 0; st.sTurn = -9;
-  st.armed = true;                               // stannar vid första vändpunkten
+  st.running = false; st.turn = null; st.dh = null; st.turns = 0; st.sTurn = -9; st.tTurn = -9;
+  st.vila = false;                               // sann när kulan har rullat ut
+  st.armed = true;                               // med knappen på: stanna vid första vändpunkten
   goBtn.textContent = 'Släpp kulan';
   readout();
 }
@@ -473,14 +474,15 @@ function step(dt){
   st.v = st.dir*Math.sqrt(2*G*avail/(1+st.k));   // energiprojektion
 }
 
-/* Bokför en vändpunkt. Den första är den kulan når efter att ha gått hela vägen
-   över — det är den höjden som ska jämföras med starthöjden. */
+/* Bokför en vändpunkt. Vändhöjd och höjdskillnad gäller alltid den senaste, så
+   att de hör ihop även när kulan får rulla fram och tillbaka. */
 function turnAt(){
   st.turn = yAt(st.s);
   st.turns++;
-  if(st.turns === 1) st.dh = st.h0 - st.turn;
-  if(Math.abs(st.s - st.sTurn) < 0.01) st.running = false;   // utgungen
-  st.sTurn = st.s;
+  st.dh = Math.max(0, st.h0 - st.turn);
+  // utrullad: två vändningar nästan på samma ställe, eller nästan samtidigt
+  if(Math.abs(st.s - st.sTurn) < 0.01 || st.t - st.tTurn < 0.02){ st.running = false; st.vila = true; }
+  st.sTurn = st.s; st.tTurn = st.t;
 }
 
 /* rullsträckan är vägens längd, rotationen är den med tecken */
@@ -684,7 +686,7 @@ function draw(){
     ctx.beginPath(); ctx.moveTo(X(0), Y(st.he)); ctx.lineTo(högerkant(), Y(st.he)); ctx.stroke();
     ctx.restore();
     // höjdskillnaden, utsatt vid kulan när den har vänt
-    if(st.dh !== null && !st.running){
+    if(st.dh !== null && !st.running && st.v === 0){
       // markeringen läggs på den sida av kulan där det finns plats för texten
       var px = X(xAt(st.s)), vänster = px > W*0.55;
       var bx = px + (vänster ? -24 : 24);
@@ -769,7 +771,10 @@ function pick(id){
 var goBtn=document.getElementById('go');
 goBtn.addEventListener('click',function(){
   if(st.running){ st.running=false; goBtn.textContent='Fortsätt'; }
-  else{ st.running=true; goBtn.textContent='Pausa'; last=0; }
+  else{
+    if(st.vila) reset();                         // utrullad: släpp från starthöjden igen
+    st.running=true; goBtn.textContent='Pausa'; last=0;
+  }
 });
 document.getElementById('reset').addEventListener('click',function(){ reset(); draw(); });
 
@@ -832,7 +837,7 @@ function frame(ts){
       }
       if(!st.running) break;                                      // utrullad
     }
-    if(!st.running) goBtn.textContent = 'Fortsätt';
+    if(!st.running) goBtn.textContent = st.vila ? 'Släpp kulan' : 'Fortsätt';
     draw(); readout();
   } else last=0;
   requestAnimationFrame(frame);
