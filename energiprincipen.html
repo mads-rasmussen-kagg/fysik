@@ -50,15 +50,15 @@
   i en sektion kommer knappen tillbaka på den sidan.
 
   ENERGISTAPLARNA (gemensamma för alla sidor)
-  Tre staplar bredvid varandra som alla står på golvet: lägesenergi (ljusblå),
+  Tre staplar bredvid varandra som alla står på golvet: potentiell energi (ljusblå),
   rörelseenergi (korallrosa) och värme (ljus sand). En tidigare version
   staplade dem på varandra, men då förskjuts rörelseenergins fält uppåt och
-  nedåt och läses som rörelse. Ett mörkt streck över läges- och
-  rörelsestapeln är den mekaniska energin, och båda staplarnas ramar når upp
+  nedåt och läses som rörelse. Ett mörkt streck över den potentiella
+  stapeln och rörelsestapeln är den mekaniska energin, och båda staplarnas ramar når upp
   dit, så det som saknas i den ena står i den andra. Den streckade linjen
   över alla tre är energin från början. Inga siffror.
   På sida 1 bokförs energin som en höjd i samma skala som scenen, så
-  lägesenergins överkant står exakt i höjd med bollens underkant, och
+  den potentiella energins överkant står exakt i höjd med bollens underkant, och
   energin från början står i höjd med starthöjden. Det som kan nås efter en
   studs är därför den mekaniska energins nivå.
 
@@ -72,7 +72,7 @@
   1.6 m försvinner ungefär 10 % i första fallet; med 7 m/s var det 26 %). Integreras med
   mittpunktsmetoden i steg om 1 ms; utan luftmotstånd är den exakt.
   Bollen läggs till vila när nästa studs skulle bli lägre än 2 mm.
-  Värmen ritas som starthöjden minus läges- och rörelseenergi, så summan av
+  Värmen ritas som starthöjden minus potentiell energi och rörelseenergi, så summan av
   de tre staplarna är exakt konstant.
   Under figuren står en kort text om den valda bollen: hur stor andel av den
   mekaniska energin den tappar i varje studs (1 - e^2, avrundat: 19, 36 och
@@ -146,14 +146,14 @@
   tillbaka utan fortsätter med samma fart och allt snabbare,
   e = A w (exp(kt) - 1)/k, tills loberna når delningsavståndet; formen går
   då över utan ryck i två kärnor som behåller farten (den rörelseenergin
-  räknas av från den elektriska lägesenergin), barium-141 och krypton-92 (radier efter
+  räknas av från den elektriska potentiella energin), barium-141 och krypton-92 (radier efter
   A^(1/3)), plus tre neutroner. Uran-238 svänger upp och dör ut på 5 s och
   skickar ut strålning. Efter delningen stöter bitarna bort varandra längs
   axeln, tyngdpunkten står still (den lättare biten far fortare), och
   bortom 110 bildpunkter bromsas de exponentiellt (1.2 per sekund) av materialet runt
   omkring, med värmeslingor. Staplarna heter Kärnenergi, Rörelse och Värme
   och visar bråkdelar av den energi som frigörs; under isärflygningen är
-  kärnenergin den elektriska lägesenergin, här (SSC/s)^4 i stället för
+  kärnenergin den elektriska potentiella energin, här (SSC/s)^4 i stället för
   SSC/s eftersom skalorna är hoptryckta (se koden). Detta är medvetet en
   bild och inte en beräkning: tidsskalor och svängningens form är valda
   för att se ut som en vätska.
@@ -171,7 +171,7 @@
   bildpunkter, valfri riktning) från det valda startlägets punkt. Banan
   förutsägs ett varv framåt och visas prickad innan man släpper; under
   färden ritas spåret och en fartpil.
-  Lägesenergin i gravitationsfältet, -GMm/r, räknas från banans närmaste
+  Den potentiella energin i gravitationsfältet, -GMm/r, räknas från banans närmaste
   punkt, så den är noll där och växer utåt; vid krock räknas den från
   solens yta. Staplarna visar bråkdelar av banans totala energi, så ramen
   alltid är fylld. Krockar planeten med solen blir rörelseenergin värme på
@@ -194,7 +194,7 @@
   kudden som trycks ihop, inte vikten eller vagnen.
   Rörelsestapeln är delad i vagnens och viktens rörelseenergi (två ljusheter
   av samma färg), med namnet inuti när det får plats. Energin räknas i joule,
-  ramen motsvarar viktens lägesenergi från 1.4 m.
+  ramen motsvarar viktens potentiella energi från 1.4 m.
 -->
 <style>
   /* Delmängd av Latin Modern Math (GUST Font License), inbäddad så att talen
@@ -408,7 +408,7 @@
       <h1>Energiprincipen</h1>
       <div class="undertitel">Undersök hur energin omvandlas i olika fysikaliska system</div>
       <div class="titelstreck"></div>
-      <p>Energi kan inte skapas och inte försvinna, den kan bara byta form. I modellerna kan du släppa, dra och sätta fart på saker och se hur energin flyttar mellan lägesenergi, rörelseenergi och värme.</p>
+      <p>Energi kan inte skapas och inte försvinna, den kan bara byta form. I modellerna kan du släppa, dra och sätta fart på saker och se hur energin flyttar mellan potentiell energi, rörelseenergi och värme.</p>
       <div class="kortrutor"></div>
     </div>
   </section>
@@ -419,9 +419,9 @@
       <h5>Frågan</h5>
       <p>Hur fort slår bollen i golvet, och hur högt studsar den?</p>
       <h5>Räkningen</h5>
-      <p>Vid golvet har all lägesenergi blivit rörelseenergi:</p>
+      <p>Bollens potentiella energi beror på läget (höjden) och kallas därför också lägesenergi. Vid golvet har den blivit rörelseenergi:</p>
       <div class="formel"><span>𝑚𝑔ℎ = <span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span></span> ⇒ <span>𝑣 = <span class="rot">2𝑔ℎ</span></span></div>
-      <p>Massan tar ut sig själv. I studsen krymper farten till <span class="m">𝑒𝑣</span>, där <span class="m">𝑒</span> är bollens studstal. På väg upp blir rörelseenergin lägesenergi igen, tills den är slut:</p>
+      <p>Massan tar ut sig själv. I studsen krymper farten till <span class="m">𝑒𝑣</span>, där <span class="m">𝑒</span> är studstalet. På väg upp blir allt potentiell energi igen:</p>
       <div class="formel rader">
         <span>𝑚𝑔ℎ<sub>efter</sub></span><span>= <span class="brak"><span>𝑚(𝑒𝑣)<sup>2</sup></span><span>2</span></span></span>
         <span>ℎ<sub>efter</sub></span><span>= 𝑒<sup>2</sup> ⋅ <span class="brak"><span>𝑣<sup>2</sup></span><span>2𝑔</span></span> = 𝑒<sup>2</sup>ℎ</span>
@@ -468,7 +468,7 @@
       <h5>Räkningen</h5>
       <p>Snöret drar hela tiden vinkelrätt mot kulans rörelse, och en sådan kraft utför inget arbete. Varken snöret eller spiken kan alltså ge eller ta energi, och då gäller hela vägen</p>
       <div class="formel">𝑚𝑔ℎ + <span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span> = konstant</div>
-      <p>Kulan vänder när rörelseenergin är slut, alltså när all energi är lägesenergi igen. Det sker på starthöjden, vilken väg kulan än tar dit.</p>
+      <p>Kulan vänder när rörelseenergin är slut, alltså när all energi är potentiell energi igen. Det sker på starthöjden, vilken väg kulan än tar dit.</p>
       <h5>Ett exempel</h5>
       <p>Kulan släpps 0.30 m över sitt lägsta läge, och längst ned är farten</p>
       <div class="formel">𝑣 = <span class="rot">2 ⋅ 9.82 ⋅ 0.30</span> m/s ≈ 2.4 m/s</div>
@@ -508,7 +508,7 @@
       <div class="formel">𝑊 = 𝐹 ⋅ 𝑠 = 𝜇𝑚𝑔 cos 𝛼 ⋅ 𝑠 = 𝜇𝑚𝑔 Δ𝑥</div>
       <p>Här är <span class="m">𝑠 cos 𝛼</span> sträckan i sidled, <span class="m">Δ𝑥</span>, så lutningen tar ut sig själv. Friktionens arbete blir värme, och det beror bara på sträckan i sidled.</p>
       <h5>Ett exempel</h5>
-      <p>Med största friktionen, <span class="m">𝜇 = 0.4</span>, stannar pulkan när friktionens arbete är lika stort som lägesenergin:</p>
+      <p>Med största friktionen, <span class="m">𝜇 = 0.4</span>, stannar pulkan när friktionens arbete är lika stort som den potentiella energin:</p>
       <div class="formel rader">
         <span>𝑚𝑔ℎ</span><span>= 𝜇𝑚𝑔 Δ𝑥</span>
         <span>Δ𝑥</span><span>= <span class="brak"><span>ℎ</span><span>𝜇</span></span> = <span class="brak"><span>1 m</span><span>0.4</span></span> = 2.5 m</span>
@@ -541,9 +541,9 @@
   <section data-demo="vagn" data-meny="Vagnen" data-titel="Vikten som drar vagnen" data-kort="En fallande vikt sätter fart på både sig själv och en vagn.">
     <template class="info">
       <h5>Frågan</h5>
-      <p>Hur stor del av viktens lägesenergi hamnar i vagnen?</p>
+      <p>Hur stor del av viktens potentiella energi hamnar i vagnen?</p>
       <h5>Räkningen</h5>
-      <p>Snöret ger vikten (<span class="m">𝑚</span>) och vagnen (<span class="m">𝑀</span>) samma fart <span class="m">𝑣</span>. Utan friktion blir viktens lägesenergi rörelseenergi hos båda:</p>
+      <p>Snöret ger vikten (<span class="m">𝑚</span>) och vagnen (<span class="m">𝑀</span>) samma fart <span class="m">𝑣</span>. Utan friktion blir den potentiella energin rörelseenergi hos båda:</p>
       <div class="formel">𝑚𝑔ℎ = <span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span> + <span class="brak"><span>𝑀𝑣<sup>2</sup></span><span>2</span></span></div>
       <p>Vagnens andel är dess rörelseenergi delad med all rörelseenergi. Bråket kan förkortas med <span class="m"><span class="brak"><span>𝑣<sup>2</sup></span><span>2</span></span></span>:</p>
       <div class="formel">andel = <span class="brak"><span><span class="brak"><span>𝑀𝑣<sup>2</sup></span><span>2</span></span></span><span><span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span> + <span class="brak"><span>𝑀𝑣<sup>2</sup></span><span>2</span></span></span></span> = <span class="brak"><span>𝑀</span><span>𝑚 + 𝑀</span></span></div>
@@ -588,13 +588,13 @@
       <h5>Frågan</h5>
       <p>Varför går planeten fortast när den är närmast solen?</p>
       <h5>Räkningen</h5>
-      <p>Solens dragningskraft fungerar som tyngdkraften vid marken. På väg in mot solen utför den ett positivt arbete och planeten får fart, och på väg ut bromsas den. Summan av lägesenergi och rörelseenergi är konstant:</p>
+      <p>Solens dragningskraft fungerar som tyngdkraften vid marken. På väg in mot solen utför den ett positivt arbete och planeten får fart, och på väg ut bromsas den. Summan av potentiell energi och rörelseenergi är konstant:</p>
       <div class="formel">𝐸<sub>p</sub> + <span class="brak"><span>𝑚𝑣<sup>2</sup></span><span>2</span></span> = konstant</div>
-      <p>Kraften blir svagare längre ut, så lägesenergin är inte <span class="m">𝑚𝑔ℎ</span>. Den ökar utåt, men allt långsammare. Var nollan ligger är ett val, eftersom det bara är ändringen som byter form.</p>
+      <p>Kraften blir svagare längre ut, så den potentiella energin är inte <span class="m">𝑚𝑔ℎ</span>. Den ökar utåt, men allt långsammare. Var nollan ligger är ett val, eftersom bara ändringen byter form.</p>
       <h5>Ett exempel</h5>
       <p>Jorden går 30.3 km/s när den är närmast solen i januari och 29.3 km/s när den är längst bort i juli. För varje kilogram av jorden skiljer rörelseenergin</p>
       <div class="formel"><span class="brak"><span>30 300<sup>2</sup> − 29 300<sup>2</sup></span><span>2</span></span> J ≈ 3.0 ⋅ 10<sup>7</sup> J</div>
-      <p>Lika mycket lägesenergi vinner varje kilogram på vägen ut.</p>
+      <p>På vägen ut ökar den potentiella energin lika mycket.</p>
       <h5>Vad modellen förenklar</h5>
       <p>Solen står still, och planeten påverkas bara av solen. Avstånd och tider är inte i skala, och ett varv tar några sekunder.</p>
     </template>
@@ -709,9 +709,9 @@
   }
 
   /* Energistaplar, tre stycken bredvid varandra som alla står på golvet:
-     lägesenergi, rörelseenergi och värme. Allt i "energihöjd" (meter):
-     lägesenergin är h, rörelseenergin v^2/2g, och skala är bildpunkter per meter.
-     Ett mörkt streck tvärs över läges- och rörelsestapeln visar den mekaniska
+     potentiell energi, rörelseenergi och värme. Allt i "energihöjd" (meter):
+     den potentiella energin är h, rörelseenergin v^2/2g, och skala är bildpunkter per meter.
+     Ett mörkt streck tvärs över den potentiella stapeln och rörelsestapeln visar den mekaniska
      energin, alltså summan av de två; båda staplarnas tunna ram når upp dit, så
      det som saknas i den ena står i den andra. Den streckade linjen över alla tre
      är energin från början. När den mekaniska energin sjunker växer värmen lika
@@ -725,9 +725,9 @@
     var xA = x - W - 20, start = val.arbete ? xA : x;
     if (val.arbete) text("Arbete", {x:xA+W/2, y:golv+27, "font-size":W < 60 ? 16 : 18, "text-anchor":"middle", class:"h"}, stat);
     if (val.rubrik) text("Energi", {x:(start+slut)/2, y:golv-hmax*skala-16, "font-size":21, "font-weight":700, "text-anchor":"middle", class:"h"}, stat);
-    var namn3 = val.etiketter || ["Läge", "Rörelse", "Värme"];
+    var namn3 = val.etiketter || ["Potentiell", "Rörelse", "Värme"];
     [[namn3[0], xL], [namn3[1], xR], [namn3[2], xV]].forEach(function(f){
-      text(f[0], {x:f[1]+W/2, y:golv+27, "font-size":val.etikettStorlek || (W < 60 ? 16 : 18), "text-anchor":"middle", class:"h"}, stat);
+      text(f[0], {x:f[1]+W/2, y:golv+27, "font-size":val.etikettStorlek || (W < 60 ? 15 : 16), "text-anchor":"middle", class:"h"}, stat);
     });
     var ly = golv + 52, lx = x + 18;
     if (val.forklaring){
@@ -765,7 +765,7 @@
         if (delar.length > 1 && rorelse > 0) el("line", {x1:xR, y1:golv-Math.min(delar[0].v,hmax)*skala, x2:xR+W, y2:golv-Math.min(delar[0].v,hmax)*skala, stroke:"var(--papper)", "stroke-width":1.5}, dyn);
       } else el("rect", {x:xR, y:golv-rorelse*skala, width:W, height:rorelse*skala, fill:"var(--rorelse)"}, dyn);
       el("rect", {x:xV, y:golv-varme*skala, width:W, height:varme*skala, fill:"var(--varme)"}, dyn);
-      // tunna ramar: läge och rörelse upp till den mekaniska energin, värme upp till totalen
+      // tunna ramar: potentiell och rörelse upp till den mekaniska energin, värme upp till totalen
       var ram = {fill:"none", stroke:"var(--stapellinje)", "stroke-width":1.1};
       el("rect", Object.assign({x:xL, y:yM, width:W, height:mek*skala}, ram), dyn);
       el("rect", Object.assign({x:xR, y:yM, width:W, height:mek*skala}, ram), dyn);
@@ -1320,8 +1320,8 @@
       for (var x = X0-30; x < X0 + SC*4.1; x += 18) el("line", {x1:x, y1:gy+13, x2:x+13, y2:gy}, m);
     });
     var stapelRita = [
-      Stapel(el("g", {}, svg), 720, 48, GOLV[0], SC, H, {rubrik:true, forklaring:false}),
-      Stapel(el("g", {}, svg), 720, 48, GOLV[1], SC, H, {rubrik:false, forklaring:true})
+      Stapel(el("g", {}, svg), 720, 56, GOLV[0], SC, H, {rubrik:true, forklaring:false}),
+      Stapel(el("g", {}, svg), 720, 56, GOLV[1], SC, H, {rubrik:false, forklaring:true})
     ];
     var fotgrepp = spar.map(function(sp){
       return el("circle", {r:28, fill:"transparent", class:"grepp", style:"cursor:ew-resize"}, svg);
@@ -1407,7 +1407,7 @@
       var t;
       if (mu === 0){
         t = "<b>Utan friktion har pulkorna samma fart när de når botten,</b> hur brant backen än är. "
-          + "Båda har förlorat lika mycket lägesenergi och fått lika mycket rörelseenergi. "
+          + "Båda har förlorat lika mycket potentiell energi och fått lika mycket rörelseenergi. "
           + "Sedan glider de upp i den andra backen till samma höjd som de startade från.";
       } else {
         t = "<b>Med friktion tappar pulkan i den flacka backen mer energi på vägen ned,</b> eftersom den glider längre. "
@@ -1531,7 +1531,7 @@
       var e = Math.sqrt(Math.max(0, 1 + 2*eps*hh*hh/(GM*GM)));
       var rp = hh*hh/(GM*(1 + e));                    // närmaste avståndet
       var typ = rp <= RKROCK ? "krock" : (eps >= 0 ? "flyr" : (e < 0.02 ? "cirkel" : "ellips"));
-      var rref = typ === "krock" ? RKROCK : rp;        // lägesenergin räknas härifrån
+      var rref = typ === "krock" ? RKROCK : rp;        // den potentiella energin räknas härifrån
       return {eps:eps, e:e, rp:rp, typ:typ, rref:rref, total:eps + GM/rref};
     }
     function energi(){
@@ -1707,8 +1707,8 @@
     /* ---------- texten under figuren ---------- */
     var besk = sek.querySelector(".beskrivning");
     function beskriv(){
-      var t = "<b>Här beror lägesenergin på avståndet till solen:</b> ju längre bort planeten är, desto mer lägesenergi har den, "
-        + "ungefär som en sten som kastats rakt upp. Stapeln räknar lägesenergin från banans närmaste punkt. ";
+      var t = "<b>Här beror den potentiella energin på avståndet till solen:</b> ju längre bort planeten är, desto mer potentiell energi har den, "
+        + "ungefär som en sten som kastats rakt upp. Stapeln räknar den potentiella energin från banans närmaste punkt. ";
       if (bana.typ === "cirkel") t += "I en cirkelbana är avståndet hela tiden detsamma, så ingenting byts.";
       else if (bana.typ === "ellips") t += "Närmast solen går planeten fortast och längst bort långsammast, men summan är hela tiden densamma.";
       else if (bana.typ === "flyr") t += "Med tillräckligt stor fart kommer planeten aldrig tillbaka, men den har kvar en del rörelseenergi hur långt bort den än kommer.";
@@ -1991,7 +1991,7 @@
     var E1 = 0.58*SSC;                        // ungefär det största utslaget i svängningarna
     var VREL = 420, MU_R = A1*A2/M, ETOT = 0.5*MU_R*VREL*VREL;   // all energi som frigörs
     var MATERIAL = 110, GAMMA = 1.2;
-    var ECOUL = ETOT;                         // den del som är elektrisk lägesenergi vid delningen (sätts vid delningen)
+    var ECOUL = ETOT;                         // den del som är elektrisk potentiell energi vid delningen (sätts vid delningen)
     // Svängningen: utslaget e växer glidande, e = A(t) sin(wt), med A(t) som
     // växer exponentiellt. Positivt e är avlångt längs axeln, negativt
     // tillplattat. Uran-235: efter fyra hela svängningar vänder den sista
@@ -2155,7 +2155,7 @@
         if (delas() && utslag() >= SSC){
           // droppen går av; bitarna har redan lite fart isär från sista svängningen
           // Farten isär är densamma som i den sista svängningen, så att rörelsen
-          // fortsätter utan ryck; den rörelseenergin räknas av från lägesenergin.
+          // fortsätter utan ryck; den rörelseenergin räknas av från den potentiella energin.
           var tau = t - T_STAR, vs = Math.min(0.5*VREL, A_F*W_SV*Math.exp(KAPPA*tau));
           bit = [{x:-SSC*A2/M, v:-vs*A2/M}, {x:SSC*A1/M, v:vs*A1/M}];
           ECOUL = ETOT - 0.5*MU_R*vs*vs;
@@ -2169,7 +2169,7 @@
       } else if (fas === "isar"){
         // Skalorna är hoptryckta: i verkligheten är repulsionen över långt innan
         // bitarna kommit en atomdiameter bort, medan bromsningen sker över
-        // tusentals atomer. Därför avtar lägesenergin här som (SSC/s)^4 i stället
+        // tusentals atomer. Därför avtar den potentiella energin här som (SSC/s)^4 i stället
         // för SSC/s, så att den hinner bli rörelseenergi innan bitarna bromsas.
         var s = bit[1].x - bit[0].x, F = 4*ECOUL*Math.pow(SSC/s, 4)/s;
         bit[0].v -= F/A1*dt; bit[1].v += F/A2*dt;
@@ -2322,14 +2322,14 @@
        ikon:'<path d="M60 30 C48 20 30 24 30 46 C30 66 44 82 54 80 C57 79 63 79 66 80 C76 82 90 66 90 46 C90 24 72 20 60 30 Z" fill="#e3a593" ' + S + '/>' +
          '<path d="M60 30 C60 22 62 16 66 12" fill="none" ' + S + '/>' +
          '<path d="M64 20 C70 12 80 12 84 16 C78 22 70 22 64 20 Z" fill="#b9c99c" stroke="#5f6b48" stroke-width="1.6"/>'},
-      {namn:"Vikten lyfts", form:"Lägesenergi", klass:"lage",
-       text:"Vikten står på golvet. Du drar vagnen bakåt över bordet, och snöret lyfter vikten. Musklerna gör ett arbete, och vikten får lägesenergi.",
+      {namn:"Vikten lyfts", form:"Potentiell energi", klass:"lage",
+       text:"Vikten står på golvet. Du drar vagnen bakåt över bordet, och snöret lyfter vikten. Musklerna gör ett arbete, och vikten får potentiell energi.",
        ikon:BORD + VAGN(12) + SNORE(42, 'L94 26 L101 32 L101 40') +
          '<rect x="94" y="70" width="14" height="14" fill="none" stroke="#b8b5ac" stroke-width="1.4" stroke-dasharray="3 3"/>' +
          '<path d="M112 72 L112 50 M108.5 55 L112 50 L115.5 55" fill="none" stroke="#b8b5ac" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' + VIKT(40) +
          '<path d="M40 9 L16 9 M22 4 L16 9 L22 14" fill="none" stroke="#4a4a46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'},
       {namn:"Vikten faller", form:"Rörelseenergi", klass:"rorelse",
-       text:"Du släpper vagnen. Vikten faller och drar vagnen med sig, och lägesenergin blir rörelseenergi hos både vikten och vagnen, precis som på sidan Vikten som drar vagnen.",
+       text:"Du släpper vagnen. Vikten faller och drar vagnen med sig, och den potentiella energin blir rörelseenergi hos både vikten och vagnen, precis som på sidan Vikten som drar vagnen.",
        ikon:BORD + VAGN(46) + SNORE(76, 'L94 26 L101 32 L101 58') + VIKT(58) +
          '<g stroke="#b8b5ac" stroke-width="2" stroke-linecap="round"><line x1="30" y1="20" x2="42" y2="20"/><line x1="34" y1="26" x2="42" y2="26"/>' +
          '<line x1="112" y1="56" x2="112" y2="70"/><line x1="116" y1="60" x2="116" y2="68"/></g>'},

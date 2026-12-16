@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kulbanan — samma höjd på andra sidan</title>
+<title>Kulbanan: samma höjd på andra sidan</title>
 <style>
   :root{
     --bg:#faf9f7;
@@ -13,6 +13,12 @@
     --line:#d6d2cb;
     --accent:#c2612f;
     --track:#8a8580;
+    /* energistaplarna har samma färger som i energiprincipen.html: de skiljs åt
+       med blått mot rött och med ljushet, aldrig med rött mot grönt */
+    --lage:#86aedb;
+    --rorelse:#e99a8d;
+    --varme:#e8dcc0;
+    --stapellinje:#6b6b66;
     --radius:8px;
   }
   *{box-sizing:border-box}
@@ -24,13 +30,21 @@
   }
   main{max-width:880px;margin:0 auto}
 
-  /* Bred skärm: hela demon är en scen med fast bredd som skalas som en enhet
-     till fönstret, så att den fyller projektorbilden i stället för att ligga
-     som en liten ö mitt på skärmen. Text, knappar och figur behåller sina
-     proportioner. Under brytpunkten gäller den vanliga flytande layouten. */
+  /* Bred skärm: hela demon är en scen som skalas som en enhet till fönstret.
+     Scenens bredd väljs i fitPage() så att den får fönstrets proportioner och
+     fyller hela bredden. Under brytpunkten gäller den vanliga flytande
+     layouten, med staplarna under banan. */
   body.fit{padding:0;min-height:100vh;display:flex}
   body.fit #scen{margin:auto;flex:none}
-  body.fit main{width:880px;max-width:none;margin:0;transform-origin:0 0}
+  body.fit main{max-width:none;margin:0;transform-origin:0 0}
+  body.fit .sub{margin-bottom:14px}
+  body.fit .figrad{display:flex}
+  body.fit #cv{flex:1 1 0;width:0;min-width:0}
+  body.fit #en{flex:none;width:194px}
+  body.fit .rader{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 14px;margin-top:12px}
+  #go{min-width:94px}              /* samma bredd vilken text knappen än har */
+  body.fit .rader .row{margin:0}
+  body.fit .sl input[type=range]{width:130px}
   h1{font-size:24px;font-weight:600;margin:0 0 4px;letter-spacing:-0.01em}
   .sub{color:var(--muted);font-size:14px;margin:0 0 24px}
   p{margin:0 0 12px}
@@ -73,6 +87,7 @@
 
   /* höjden sätts i resize(): den följer av bredden så att banan fyller rutan */
   #cv{width:100%;height:200px;display:block;touch-action:none;cursor:pointer}
+  #en{width:100%;height:170px;display:block}
 
   /* --- avläsningar --- */
   .read{display:flex;flex-wrap:wrap;gap:0;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
@@ -93,15 +108,19 @@
   <div class="fig">
     <div id="shapes"></div>
 
-    <canvas id="cv" aria-label="Kulbana i genomskärning med en kula som rullar."></canvas>
+    <div class="figrad">
+      <canvas id="cv" aria-label="Kulbana i genomskärning med en kula som rullar."></canvas>
+      <canvas id="en" aria-label="Tre staplar som visar kulans lägesenergi, rörelseenergi och värme."></canvas>
+    </div>
 
+    <div class="rader">
     <div class="row">
       <button class="btn primary" id="go">Släpp kulan</button>
       <button class="btn" id="reset">Nollställ</button>
       <div class="sl">
         <label for="h0">Starthöjd</label>
         <input type="range" id="h0" min="0.05" max="0.50" step="0.005" value="0.50">
-        <b id="h0v">0,50 m</b>
+        <b id="h0v">0.50 m</b>
       </div>
     </div>
 
@@ -120,12 +139,13 @@
         <button data-s="0.25">Långsam</button>
       </div>
     </div>
+    </div>
 
     <div class="read">
-      <div><div class="k">Höjd</div><div class="v" id="rH">0,500<span>m</span></div></div>
-      <div><div class="k">Rullsträcka</div><div class="v" id="rS">0,00<span>m</span></div></div>
-      <div><div class="k">Fart</div><div class="v" id="rV">0,00<span>m/s</span></div></div>
-      <div><div class="k">Tid</div><div class="v" id="rT">0,00<span>s</span></div></div>
+      <div><div class="k">Höjd</div><div class="v" id="rH">0.500<span>m</span></div></div>
+      <div><div class="k">Rullsträcka</div><div class="v" id="rS">0.00<span>m</span></div></div>
+      <div><div class="k">Fart</div><div class="v" id="rV">0.00<span>m/s</span></div></div>
+      <div><div class="k">Tid</div><div class="v" id="rT">0.00<span>s</span></div></div>
       <div><div class="k">Vändhöjd</div><div class="v" id="rM">–</div></div>
       <div><div class="k">Höjdskillnad</div><div class="v" id="rD">–</div></div>
     </div>
@@ -490,7 +510,8 @@ function turnPoint(sFrom){
 
 /* ================= ritning ================= */
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-var W=0, Hc=0, SC=1, OX=0, OY=0;
+var en = document.getElementById('en'), ex = en.getContext('2d');   // energistaplarna
+var W=0, Hc=0, SC=1, OX=0, OY=0, EW=0, EH=0;
 var C={};
 function readVars(){
   var cs = getComputedStyle(document.body);
@@ -498,6 +519,8 @@ function readVars(){
   C.text=g('--text','#1f1e1d'); C.muted=g('--muted','#6b6862');
   C.line=g('--line','#d6d2cb'); C.accent=g('--accent','#c2612f');
   C.track=g('--track','#8a8580'); C.panel=g('--panel','#fff');
+  C.lage=g('--lage','#86aedb'); C.rorelse=g('--rorelse','#e99a8d');
+  C.varme=g('--varme','#e8dcc0'); C.stapel=g('--stapellinje','#6b6b66');
 }
 readVars();
 
@@ -507,17 +530,25 @@ readVars();
    canvasens pixelbuffert görs ZOOM gånger större så att den blir skarp, och
    pekarens läge delas med ZOOM. Skalan räknas bara om när fönstret ändras, så
    att demon inte hoppar i storlek när innehållet byts. */
-var ZOOM = 1, BRYT = 900, mainEl = document.querySelector('main'), scen = document.getElementById('scen');
+var ZOOM = 1, BRYT = 900, FIT = false, mainEl = document.querySelector('main'), scen = document.getElementById('scen');
 function fitPage(){
-  mainEl.style.transform = ''; scen.style.width = ''; scen.style.height = '';
-  var fit = window.innerWidth >= BRYT;
-  document.body.classList.toggle('fit', fit);
+  mainEl.style.transform = ''; mainEl.style.width = '';
+  scen.style.width = ''; scen.style.height = '';
+  FIT = window.innerWidth >= BRYT;
+  document.body.classList.toggle('fit', FIT);
   ZOOM = 1;
-  if(!fit) return;
-  sizeCanvas();
-  var mw = mainEl.offsetWidth, mh = mainEl.offsetHeight, pad = 24;
-  ZOOM = Math.min((window.innerWidth-2*pad)/mw, (window.innerHeight-2*pad)/mh);
-  ZOOM = Math.max(0.75, Math.min(2.5, ZOOM));
+  if(!FIT) return;
+  var pad = 24, aw = window.innerWidth-2*pad, ah = window.innerHeight-2*pad, mw, mh;
+  /* Scenen breddas tills den är minst lika avlång som fönstret, för då är det
+     bredden som begränsar och banan blir så stor som möjligt. */
+  for(mw=MINB; mw<=MAXB; mw+=20){
+    mainEl.style.width = mw + 'px';
+    sizeCanvas();
+    mh = mainEl.offsetHeight;
+    if(mw/mh >= aw/ah) break;
+  }
+  mw = mainEl.offsetWidth;
+  ZOOM = Math.max(0.6, Math.min(2.5, aw/mw, ah/mh));
   mainEl.style.transform = 'scale(' + ZOOM + ')';
   fitBox();
 }
@@ -530,26 +561,82 @@ if(window.ResizeObserver) new ResizeObserver(fitBox).observe(mainEl);
 
 /* Figurens höjd följer av bredden: banan fyller rutan i x-led, och rutan är
    precis så hög som banan plus marginalerna, utan tomrum ovanför. */
-var mL=44, mR=14, mT=16, mB=26;
+var MINB=1200, MAXB=1700;      // scenens minsta och största bredd
+var mL=44, mR=14, mT=20, mB=28;
 function sizeCanvas(){
   W = cv.clientWidth;
   SC = (W-mL-mR)/L;
   Hc = Math.round(mT + mB + (HT+2*R)*SC);
   cv.style.height = Hc + 'px';
+  EW = en.clientWidth;
+  EH = FIT ? Hc : 170;                           // bredvid banan: samma höjd som den
+  en.style.height = EH + 'px';
 }
 function resize(){
   sizeCanvas();
   var k = (window.devicePixelRatio||1)*ZOOM;
   cv.width = Math.round(W*k); cv.height = Math.round(Hc*k);
   ctx.setTransform(k,0,0,k,0,0);
+  en.width = Math.round(EW*k); en.height = Math.round(EH*k);
+  ex.setTransform(k,0,0,k,0,0);
   OX = mL;
   OY = Hc - mB;
   draw();
 }
 function X(x){ return OX + x*SC; }
 function Y(y){ return OY - y*SC; }
+/* på bred skärm fortsätter höjdlinjerna in över energistaplarna */
+function högerkant(){ return FIT ? W : X(L); }
+
+/* ================= energistaplarna =================
+   Energin per massenhet är g gånger en höjd, så staplarna kan ritas i banans egen
+   höjdskala. Läge är kulans höjd, värme är det som energihöjden he har sjunkit
+   och rörelse är resten. Summan är alltid starthöjden. Rörelse är kulans hela
+   rörelseenergi, alltså med rotationen inräknad. Det står inte på skärmen,
+   eftersom eleverna inte har mött rotationsenergi.
+
+   Golvet ligger en kulradie upp, där kulans mitt är som lägst. Då är
+   lägesstapeln tom när kulan är längst ned, och dess överkant ligger ändå i
+   höjd med kulans mitt. */
+function ritaStaplar(){
+  ex.clearRect(0,0,EW,EH);
+  var B=46, golv, sk;
+  if(FIT){ sk = SC; golv = Y(R); }
+  else   { golv = EH-26; sk = (golv-26)/(H0DEF-R); }
+  var x0 = FIT ? 16 : Math.max(0, (EW-166)/2);
+  var xs = [x0, x0+B+9, x0+2*B+28];
+  var hy = function(h){ return golv - Math.max(0, h-R)*sk; };
+  var y = yAt(st.s);
+  var v = [ y, R + Math.max(0, st.he-y), R + Math.max(0, st.h0-st.he) ];
+  var tak = [ st.he, st.he, st.h0 ];
+  var färg = [ C.lage, C.rorelse, C.varme ], namn = [ 'Läge', 'Rörelse', 'Värme' ];
+
+  ex.font = '13px -apple-system,Segoe UI,Roboto,sans-serif';
+  ex.textAlign = 'center'; ex.textBaseline = 'top';
+  for(var i=0;i<3;i++){
+    ex.fillStyle = färg[i];
+    ex.fillRect(xs[i], hy(v[i]), B, golv-hy(v[i]));
+    ex.strokeStyle = C.stapel; ex.lineWidth = 1;
+    ex.strokeRect(xs[i], hy(tak[i]), B, golv-hy(tak[i]));
+    ex.fillStyle = C.text;
+    ex.fillText(namn[i], xs[i]+B/2, golv+8);
+  }
+  ex.lineWidth = 1.3;
+  ex.beginPath(); ex.moveTo(xs[0]-8, golv); ex.lineTo(xs[2]+B+8, golv); ex.stroke();
+
+  // starthöjden, alltså energin från början, och den energihöjd som är kvar
+  ex.save();
+  ex.setLineDash([5,5]); ex.strokeStyle = C.accent; ex.lineWidth = 1.4; ex.globalAlpha = 0.85;
+  ex.beginPath(); ex.moveTo(FIT?0:xs[0]-8, hy(st.h0)); ex.lineTo(xs[2]+B+8, hy(st.h0)); ex.stroke();
+  if(st.mu && st.he < st.h0 - 0.0005){
+    ex.setLineDash([2,4]); ex.strokeStyle = C.muted; ex.lineWidth = 1.2; ex.globalAlpha = 0.8;
+    ex.beginPath(); ex.moveTo(FIT?0:xs[0]-8, hy(st.he)); ex.lineTo(xs[1]+B, hy(st.he)); ex.stroke();
+  }
+  ex.restore();
+}
 
 function draw(){
+  ritaStaplar();
   ctx.clearRect(0,0,W,Hc);
   var i;
 
@@ -563,7 +650,7 @@ function draw(){
     ctx.beginPath(); ctx.moveTo(X(0)-6, Y(hv)); ctx.lineTo(X(L), Y(hv)); ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.fillStyle = C.muted;
-    ctx.fillText((hv.toFixed(1)).replace('.',',')+' m', X(0)-10, Y(hv));
+    ctx.fillText(hv.toFixed(1)+' m', X(0)-10, Y(hv));
   }
 
   // banan
@@ -583,7 +670,7 @@ function draw(){
   ctx.save();
   ctx.setLineDash([5,5]);
   ctx.strokeStyle = C.accent; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.85;
-  ctx.beginPath(); ctx.moveTo(X(0), Y(st.h0)); ctx.lineTo(X(L), Y(st.h0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(0), Y(st.h0)); ctx.lineTo(högerkant(), Y(st.h0)); ctx.stroke();
   ctx.restore();
   ctx.fillStyle = C.accent; ctx.textAlign='center'; ctx.textBaseline='bottom';
   ctx.font = '11px -apple-system,Segoe UI,Roboto,sans-serif';
@@ -594,7 +681,7 @@ function draw(){
     ctx.save();
     ctx.setLineDash([2,4]);
     ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.8;
-    ctx.beginPath(); ctx.moveTo(X(0), Y(st.he)); ctx.lineTo(X(L), Y(st.he)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), Y(st.he)); ctx.lineTo(högerkant(), Y(st.he)); ctx.stroke();
     ctx.restore();
     // höjdskillnaden, utsatt vid kulan när den har vänt
     if(st.dh !== null && !st.running){
@@ -633,7 +720,7 @@ function draw(){
 var rH=document.getElementById('rH'), rS=document.getElementById('rS'),
     rV=document.getElementById('rV'), rT=document.getElementById('rT'),
     rM=document.getElementById('rM'), rD=document.getElementById('rD');
-function num(x,n){ return x.toFixed(n).replace('.',','); }
+function num(x,n){ return x.toFixed(n); }
 function readout(){
   rH.innerHTML = num(yAt(st.s),3)+'<span>m</span>';
   rS.innerHTML = num(st.dist,3)+'<span>m</span>';
