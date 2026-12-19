@@ -137,14 +137,14 @@
 <div class="wrap">
 
   <h1>Tempograf – simulerad remsa</h1>
-  <p class="sub"><span id="subFreq">Prickfrekvens 50 Hz · tid mellan två prickar 0,020 s</span> &nbsp;·&nbsp; accelerationen är okänd och slumpas om varje körning</p>
+  <p class="sub"><span id="subFreq">Prickfrekvens 50 Hz · tid mellan två prickar 0.020 s</span> &nbsp;·&nbsp; accelerationen är okänd och slumpas om varje körning</p>
 
   <div class="panel noprint">
     <details>
       <summary>Så här gör du</summary>
       <ol>
         <li>Hoppa över början av remsan, där prickarna flyter ihop. Välj som startprick den första prick vars avstånd till nästa tydligt går att mäta mot skalan. Vilken prick det blir spelar ingen roll.</li>
-        <li>Räkna framåt från startpricken i lika stora <b><span id="stepGroup">intervall om 5 prickavstånd</span></b> och läs av intervallgränsernas läge mot cm-skalan. <span id="stepTime">Tiden per intervall blir <i>t</i> = 5 · 0,020 s = 0,10 s.</span></li>
+        <li>Räkna framåt från startpricken i lika stora <b><span id="stepGroup">intervall om 5 prickavstånd</span></b> och läs av intervallgränsernas läge mot cm-skalan. <span id="stepTime">Tiden per intervall blir <i>t</i> = 5 · 0.020 s = 0.10 s.</span></li>
         <li>Beräkna medelhastigheten för varje intervall, <i>v</i> = <i>s</i>/<i>t</i>. Den gäller mitt i intervallet.</li>
         <li>Räkna tiden från din startprick: första intervallets mitt ligger vid halva <i>t</i>, nästa ett helt <i>t</i> senare, och så vidare.</li>
         <li>Rita <i>v</i> som funktion av tiden och bestäm lutningen – det är accelerationen.</li>
@@ -173,7 +173,7 @@
 
   <div id="stage">
     <div id="fsbar" class="noprint">
-      <span id="fsFreq">Tempograf 50 Hz &nbsp;·&nbsp; 0,020 s mellan två prickar</span>
+      <span id="fsFreq">Tempograf 50 Hz &nbsp;·&nbsp; 0.020 s mellan två prickar</span>
       <span class="spacer"></span>
       <button id="zoomOut" class="ghost" title="Zooma ut">–</button>
       <span id="zoomLabel">24 cm per rad</span>
@@ -188,7 +188,7 @@
   <div class="panel noprint">
     <div class="answer">
       <label for="guess">Ditt beräknade värde på <i>a</i>:</label>
-      <input type="number" id="guess" step="0.01" placeholder="t.ex. 6,4" inputmode="decimal">
+      <input type="number" id="guess" step="0.01" placeholder="t.ex. 6.4" inputmode="decimal">
       <span>m/s²</span>
       <button id="check">Kontrollera</button>
       <button id="reveal" class="ghost">Visa facit</button>
@@ -378,11 +378,11 @@
   }
 
   // ---------- ui ----------
-  function fmt(x, d){ return x.toFixed(d).replace('.', ','); }
+  function fmt(x, d){ return x.toFixed(d); }
 
   // ---------- texter som beror på frekvensen ----------
   function fmtT(x){
-    return (x < 0.1 ? x.toFixed(3) : x.toFixed(2)).replace('.', ',');
+    return x < 0.1 ? x.toFixed(3) : x.toFixed(2);
   }
   function updateTexts(){
     var g = groupSize(), step = dt();
