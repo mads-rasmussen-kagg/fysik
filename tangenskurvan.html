@@ -11,7 +11,7 @@
   enhetscirkeln. Matematik 4 (fortsättning nivå 2), syskon till
   sinuskurvan.html.
 
-  IDÉN: en punkt går runt enhetscirkeln, och tan v = y/x räknas ur punktens
+  IDÉN: en punkt går runt enhetscirkeln, och tan(v) = y/x räknas ur punktens
   koordinater. I cirkeln ritas den rätvinkliga triangeln med kateterna x och y,
   och avläsningen ovanför visar kvoten med siffror: tan(v) = y/x = ... . Då
   syns tecknen direkt (x och y byter tecken kvadrant för kvadrant) och varför
@@ -23,11 +23,11 @@
   SKALAN: grafen har en egen höjdskala, ±8 som i GeoGebra-skissen, så att
   pennan syns större delen av tiden. En första version kopplade cirkeln och
   grafen med samma skala, via linjen x = 1 (där linjen genom origo och
-  punkten skär på höjden tan v) och en vågrät spårlinje. Det rymde bara
+  punkten skär på höjden tan(v)) och en vågrät spårlinje. Det rymde bara
   ungefär ±3, pennan försvann alltför länge kring varje asymptot, och x = 1
   var mer information än det tillförde. Den valdes därför bort 2026-12-19.
 
-  FÄRGLOGIK (som i sinuskurvan.html): rött = tan v (kurvan, pennan och
+  FÄRGLOGIK (som i sinuskurvan.html): rött = tan(v) (kurvan, pennan och
   värdet i avläsningen). Blått = vinkeln (sektorn och gradtalen under
   grafen). Punkten, radien och triangeln är mörka, de är redskap.
 
@@ -144,7 +144,7 @@
   var CX = 215, CY = 430;      // cirkelns mitt; CY är också grafens nollnivå
   var TOPP = 90, BOTTEN = 770; // grafens över- och underkant
   var GS = 40;                 // grafens höjdskala, bildpunkter per enhet
-  var YMAX = (CY - TOPP)/GS;   // största |tan v| som ryms, 8.5
+  var YMAX = (CY - TOPP)/GS;   // största |tan(v)| som ryms, 8.5
   var X0 = 470, XB = 1070;     // grafens vänsterkant och bredd för ett fönster
   var FONSTER = 540;           // grader i fönstret, tre grenar
   var PERIOD = 9000;           // ms per varv
@@ -427,7 +427,7 @@
   document.getElementById("vnamn").innerHTML = I("v") + rel("=");
   document.getElementById("forkl").innerHTML =
     "Linjen genom origo och punkten " + '<span class="m">(' + I("x") + ", " + I("y") + ")</span>" +
-    " har lutningen " + '<span class="m">' + brak(I("y"), I("x")) + rel("=") + '<span class="fnl">tan</span>' + I("v") + "</span>.";
+    " har lutningen " + '<span class="m">' + brak(I("y"), I("x")) + rel("=") + "tan(" + I("v") + ")</span>.";
   function visaVarden(){
     if (!vvarde.querySelector("input")) vvarde.innerHTML = vinkelHTML(st.v);
     var tr = document.getElementById("trad");
