@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inflexionspunkter</title>
+<!--
+  inflexionspunkter.html
+
+  Fortsättning på samband-f-fprim-fbis.html. Samma tre paneler under
+  varandra (f, f′ och f″) med gemensam x-axel, men med ett val mellan tre
+  funktioner:
+
+  1. f(x) = x³/3 − x²/2 − 2x + 2, samma som i samband-demon.
+     Inflexionspunkt i x = 0.5 där f′ ≠ 0.
+  2. f(x) = x³. f′(0) = 0 och f″(0) = 0. f″ byter tecken, alltså
+     inflexionspunkt (och terrasspunkt).
+  3. f(x) = x⁴. f′(0) = 0 och f″(0) = 0, men f″ = 12x² byter inte tecken.
+     Ingen inflexionspunkt, utan en minpunkt.
+
+  I grafen till f″ färgas ytan mellan grafen och x-axeln efter tecknet,
+  med + och − i ytorna, så att man ser om tecknet byts.
+
+  Formspråket är samband-demons. Scenen är 1600 x 900 och skalas som en
+  enhet. Matten står i en delmängd av Latin Modern Math (GUST Font
+  License), inbäddad i filen. Exponenter sätts med <sup>/tspan i mindre
+  grad, eftersom delmängden saknar upphöjda siffror.
+-->
+<style>
+@font-face{font-family:"LMM";src:url(data:font/woff2;base64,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) format("woff2")}
+:root{
+  --rod:#c81e28; --bla:#145ab4; --ram:#5a8c3c;
+  --papper:#fbfaf6; --blackish:#1d1d1b; --gra:#6b6b66; --ljusgra:#eceae2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#dcdad2}
+body{display:flex;align-items:center;justify-content:center;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--blackish);
+  -webkit-font-smoothing:antialiased}
+#stage{width:1600px;height:900px;flex:none;transform-origin:center center;position:relative;
+  background:var(--papper);box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden}
+
+#vanster{position:absolute;left:62px;top:24px;bottom:64px;width:430px;
+  display:flex;flex-direction:column;justify-content:space-between}
+h2{font-size:20px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ram)}
+h3{font-size:38px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:4px}
+.strecket{height:3px;background:var(--ram);margin-top:16px}
+
+.vaxlar{display:grid;grid-template-columns:150px 1fr;gap:16px 20px;align-items:center;justify-items:start}
+.vaxlar .hel{grid-column:1 / 3}
+.intro p{font-size:19px;line-height:1.5;color:#3f3e3a;margin-bottom:12px}
+.intro p:last-child{margin-bottom:0}
+.nb{white-space:nowrap}
+.intro .m{font-size:21px}
+label.vaxel{display:flex;align-items:center;gap:14px;font-size:22px;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none}
+label.vaxel input{-webkit-appearance:none;appearance:none;margin:0;width:30px;height:30px;border-radius:5px;
+  border:2px solid #b9b6aa;background:#fff;cursor:pointer;flex:none;display:grid;place-content:center}
+label.vaxel input:checked{background:var(--ram);border-color:var(--ram)}
+label.vaxel input:checked::after{content:"";width:14px;height:8px;border:solid #fff;border-width:0 0 3px 3px;
+  transform:translateY(-2px) rotate(-45deg)}
+label.vaxel .m{font-size:26px}
+label.vaxel span{white-space:nowrap}
+
+/* val av funktion */
+.fallval{display:flex;flex-direction:column;gap:10px}
+button.fall{font-family:inherit;cursor:pointer;border-radius:8px;text-align:left;
+  border:2px solid #c6c3b7;background:#fff;color:var(--blackish);padding:10px 18px;transition:.15s;
+  touch-action:manipulation;display:flex;align-items:center;gap:14px;height:66px}
+button.fall:hover{border-color:var(--ram)}
+button.fall .nr{font-size:18px;font-weight:700;color:var(--gra);width:16px}
+button.fall .m{font-size:25px}
+button.fall.vald{border-color:var(--ram);background:#eef4e8}
+button.fall.vald .nr{color:var(--ram)}
+
+.m{font-family:"LMM","Latin Modern Math","Cambria Math",serif;font-style:normal;white-space:nowrap;line-height:1}
+.m .vf{margin-right:.06em}
+.m .rel{margin:0 .28em 0 .3em}
+.m .bin{margin:0 .22em}
+.m .prim{margin-left:.02em}
+.m .frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;position:relative;top:-.13em;font-size:.78em;line-height:1.12;margin:0 .1em}
+.m .frac .tal{padding:0 .1em .06em}
+.m .frac .nam{border-top:.07em solid currentColor;padding:.1em .1em 0}
+.m sup{font-size:.7em;vertical-align:0;position:relative;top:-.5em;line-height:0;margin-left:.03em}
+.t-bla{color:var(--bla)}
+.t-rod{color:var(--rod)}
+
+#fig{position:absolute;left:500px;top:0;width:1100px;height:900px;touch-action:none;cursor:ew-resize}
+#fig text{font-family:"LMM","Latin Modern Math","Cambria Math",serif}
+
+/* förklaringar vid punkterna, ovanpå figuren */
+#kort{position:absolute;left:500px;top:0;width:1100px;height:900px;pointer-events:none}
+.lapp{position:absolute;width:max-content;background:#fff;border:2px solid;border-radius:8px;
+  padding:6px 14px 8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.lapp .rub{font-size:22px;font-weight:700;line-height:1.25;white-space:nowrap}
+.lapp .rub .m{font-size:25px;font-weight:400}
+.lapp .txt{font-size:17px;line-height:1.3;color:#3f3e3a;margin-top:3px;white-space:nowrap}
+.lapp .txt .m{font-size:19px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="vanster">
+    <div>
+      <h2>Derivator</h2>
+      <h3>Inflexionspunkter</h3>
+      <div class="strecket"></div>
+    </div>
+
+    <div class="intro">
+      <p><b>Välj en funktion och dra i punkten på grafen till <span class="m" data-m="f"></span>. Undersök tecknet på <span class="m" data-m="f″(x)"></span> före och efter punkten <span class="nb">där <span class="m" data-m="f″(x) = 0"></span>.</span></b></p>
+      <p>När <span class="m" data-m="f″(x)"></span> är positiv liknar grafen till <span class="m" data-m="f"></span> en dal, och när <span class="m" data-m="f″(x)"></span> är negativ liknar den en kulle.</p>
+      <p>En inflexionspunkt är en punkt där <span class="m" data-m="f″(x)"></span> byter tecken. Att <span class="m" data-m="f″(x) = 0"></span> räcker inte, eftersom <span class="m" data-m="f″(x)"></span> kan vara noll utan att byta tecken.</p>
+    </div>
+
+    <div class="fallval" id="fallval"></div>
+
+    <div class="vaxlar">
+      <label class="vaxel"><input id="v-fp" type="checkbox" checked><span class="m t-bla" data-m="f′(x)"></span></label>
+      <label class="vaxel"><input id="v-tan" type="checkbox"><span>Tangenter</span></label>
+      <label class="vaxel"><input id="v-fb" type="checkbox" checked><span class="m t-rod" data-m="f″(x)"></span></label>
+      <label class="vaxel"><input id="v-mark" type="checkbox"><span>Max, min och inflexion</span></label>
+      <label class="vaxel hel"><input id="v-teck" type="checkbox" checked><span>Tecknet på <span class="m t-rod" data-m="f″(x)"></span></span></label>
+    </div>
+  </div>
+
+
+  <svg id="fig" viewBox="0 0 1100 900" aria-label="Graferna till f, f′ och f″ under varandra"></svg>
+  <div id="kort"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Förklaringarna som återkommer
+  var FP_NOLL = {rub:"f′(x) = 0", m:true, rader:["f′(x) är lutningen hos grafen till f.", "Tangenten till f är vågrät här,", "därför är y-värdet på f′(x) noll."]};
+  var FB_BYTER = {rub:"f″(x) = 0", m:true, rader:["f″(x) är negativ före punkten och positiv efter.", "Grafen till f″ går igenom x-axeln,", "alltså byter f″(x) tecken."]};
+  function med(bas, i, kx, ky){ return {i:i, kx:kx, ky:ky, rub:bas.rub, m:bas.m, rader:bas.rader}; }
+
+  // De tre fallen. Panelerna har var sin y-skala (y0, y1, steg för
+  // rutnätet, tal för siffrorna). snapp är x-värdena där x snäpper fast,
+  // fbNoll de av dem där f″(x) = 0. tecken är platserna för + och − i
+  // grafen till f″. kort är förklaringarna vid punkterna, med lappens
+  // övre vänstra hörn i panelens koordinater.
+  var FALL = [
+    {
+      namn:"f(x) = \\f{x^3}{3} − \\f{x^2}{2} − 2x + 2",
+      f:function(x){ return x*x*x/3 - x*x/2 - 2*x + 2; },
+      fp:function(x){ return x*x - x - 2; },
+      fb:function(x){ return 2*x - 1; },
+      fbb:function(){ return 2; },
+      XMIN:-2.3, XMAX:3.3, start:-0.5,
+      y:[{y0:-2, y1:4, steg:1, tal:1}, {y0:-3, y1:6, steg:1, tal:2}, {y0:-6, y1:12, steg:2, tal:4}],
+      snapp:[-1, 0.5, 2], fbNoll:[0.5],
+      tecken:[{x:-1.8, s:"−"}, {x:3.05, s:"+"}],
+      kort:{
+        "-1": [
+          {i:0, kx:-2.0,  ky:0.75, rub:"maxpunkt för f", rader:["Grafen slutar växa och börjar avta."]},
+          med(FP_NOLL, 1, -0.85, 5.5),
+          {i:2, kx:-2.2,  ky:11.8,  rub:"f″(x) < 0", m:true, rader:["f″(x) är lutningen hos grafen till f′.", "Den lutningen är negativ här,", "därför är y-värdet på f″(x) negativt."]}
+        ],
+        "2": [
+          {i:0, kx:0.95,  ky:2.9,  rub:"minpunkt för f", rader:["Grafen slutar avta och börjar växa."]},
+          med(FP_NOLL, 1, -0.05, 5.5),
+          {i:2, kx:-0.45, ky:11.8,  rub:"f″(x) > 0", m:true, rader:["f″(x) är lutningen hos grafen till f′.", "Den lutningen är positiv här,", "därför är y-värdet på f″(x) positivt."]}
+        ],
+        "0.5": [
+          {i:0, kx:0.75,  ky:3.95, rub:"inflexionspunkt för f", rader:["Före punkten liknar grafen en kulle,", "efter punkten liknar den en dal."]},
+          {i:1, kx:-0.45, ky:5.5,  rub:"minpunkt för f′", rader:["f′(x) är lutningen hos grafen till f.", "Den lutningen är som mest negativ här,", "därför är y-värdet på f′(x) som lägst."]},
+          med(FB_BYTER, 2, -2.1, 11.8)
+        ]
+      }
+    },
+    {
+      namn:"f(x) = x^3",
+      f:function(x){ return x*x*x; },
+      fp:function(x){ return 3*x*x; },
+      fb:function(x){ return 6*x; },
+      fbb:function(){ return 6; },
+      XMIN:-1.5, XMAX:1.5, start:-0.8,
+      y:[{y0:-5, y1:5, steg:1, tal:2}, {y0:-2, y1:8, steg:1, tal:2}, {y0:-10, y1:14, steg:2, tal:4}],
+      snapp:[0], fbNoll:[0],
+      tecken:[{x:-1, s:"−"}, {x:1, s:"+"}],
+      kort:{
+        "0": [
+          {i:0, kx:-1.45, ky:4.8, rub:"inflexionspunkt och terrasspunkt för f", rader:["Grafen växer både före och efter punkten.", "Före punkten liknar den en kulle, efter en dal."]},
+          {i:1, kx:-0.62, ky:7.6,  rub:"f′(x) = 0", m:true, rader:["$f′(x) = 3x^2$ har en dubbelrot här.", "Grafen till f′ nuddar x-axeln och vänder,", "så f′(x) byter inte tecken.", "Därför växer f både före och efter punkten."]},
+          med(FB_BYTER, 2, -1.45, 13.6)
+        ]
+      }
+    },
+    {
+      namn:"f(x) = x^4",
+      f:function(x){ return x*x*x*x; },
+      fp:function(x){ return 4*x*x*x; },
+      fb:function(x){ return 12*x*x; },
+      fbb:function(x){ return 24*x; },
+      XMIN:-1.5, XMAX:1.5, start:-0.8,
+      y:[{y0:-1, y1:6, steg:1, tal:2}, {y0:-15, y1:20, steg:5, tal:10}, {y0:-5, y1:30, steg:5, tal:10}],
+      snapp:[0], fbNoll:[0],
+      tecken:[{x:-1.1, s:"+"}, {x:1.1, s:"+"}],
+      kort:{
+        "0": [
+          {i:0, kx:-0.68, ky:5.75, rub:"minpunkt för f", rader:["Grafen slutar avta och börjar växa.", "Den liknar en dal både före och efter punkten,", "så det finns ingen inflexionspunkt här."]},
+          {i:1, kx:-1.45, ky:19.3, rub:"f′(x) = 0", m:true, rader:["$f′(x) = 4x^3$ är negativ före punkten och positiv efter.", "Grafen till f′ planar ut men vänder inte,", "den går igenom x-axeln. Därför har f en minpunkt."]},
+          {i:2, kx:-0.68, ky:29.3, rub:"f″(x) = 0", m:true, rader:["f″(x) är positiv både före och efter punkten.", "Grafen till f″ nuddar x-axeln men går inte igenom den,", "alltså byter f″(x) inte tecken."]}
+        ]
+      }
+    }
+  ];
+
+  var GX0 = 70, GX1 = 1060, PH = 222;
+  var BAS = [
+    {namn:"f(x)",  farg:"--blackish", top:58},
+    {namn:"f′(x)", farg:"--bla",      top:336},
+    {namn:"f″(x)", farg:"--rod",      top:614}
+  ];
+  var fall, PANELER, XMIN, XMAX, KX, SNAPP, KORT, x;
+
+  function valjFall(n){
+    fall = FALL[n];
+    XMIN = fall.XMIN; XMAX = fall.XMAX;
+    KX = (GX1 - GX0)/(XMAX - XMIN);
+    SNAPP = fall.snapp; KORT = fall.kort;
+    var fn = [fall.f, fall.fp, fall.fb], der = [fall.fp, fall.fb, fall.fbb];
+    PANELER = BAS.map(function(b, i){
+      var y = fall.y[i];
+      return {namn:b.namn, farg:b.farg, top:b.top, fn:fn[i], der:der[i],
+        y0:y.y0, y1:y.y1, steg:y.steg, tal:y.tal, ky:PH/(y.y1 - y.y0)};
+    });
+    x = fall.start;
+    Array.prototype.forEach.call(document.querySelectorAll("button.fall"), function(b, i){
+      b.classList.toggle("vald", i === n);
+    });
+  }
+
+  var NS = "http://www.w3.org/2000/svg";
+  var stage = document.getElementById("stage");
+  var svg = document.getElementById("fig");
+  var vFp = document.getElementById("v-fp"), vFb = document.getElementById("v-fb");
+  var vTan = document.getElementById("v-tan"), vMark = document.getElementById("v-mark");
+  var vTeck = document.getElementById("v-teck");
+  var stil = getComputedStyle(document.documentElement);
+  function c(n){ return stil.getPropertyValue(n).trim(); }
+
+  function passa(){
+    var s = Math.min(window.innerWidth/1600, window.innerHeight/900);
+    stage.style.transform = "scale(" + s + ")";
+    stage.style.margin = (900*s - 900)/2 + "px " + (1600*s - 1600)/2 + "px";
+  }
+  window.addEventListener("resize", passa);
+  passa();
+
+  function sx(v){ return GX0 + (v - XMIN)*KX; }
+  function sy(p, v){ return p.top + PH - (v - p.y0)*p.ky; }
+
+  function el(namn, attr, foralder){
+    var e = document.createElementNS(NS, namn);
+    for (var k in attr) e.setAttribute(k, attr[k]);
+    (foralder || svg).appendChild(e);
+    return e;
+  }
+  function kursiv(ch){ return ch === "h" ? "ℎ" : String.fromCodePoint(0x1D44E + ch.charCodeAt(0) - 97); }
+
+  // Mattetext i HTML, med samma luft som i TeX. ^ gör nästa tecken upphöjt.
+  function M(s){
+    var ut = "", forra = "";
+    // \f{täljare}{nämnare} blir ett bråk med vågrätt bråkstreck
+    function grupp(j){
+      var djup = 0, k = j;
+      do { if (s[k] === "{") djup++; else if (s[k] === "}") djup--; k++; } while (djup > 0);
+      return [s.slice(j + 1, k - 1), k];
+    }
+    for (var i = 0; i < s.length; i++){
+      var ch = s[i];
+      if (ch === " ") continue;
+      if (s.substr(i, 3) === "\\f{"){
+        var t = grupp(i + 2), n = grupp(t[1]);
+        ut += '<span class="frac"><span class="tal">' + M(t[0]) + '</span><span class="nam">' + M(n[0]) + "</span></span>";
+        i = n[1] - 1; forra = "x"; continue;
+      }
+      if (ch === "^"){ ut += "<sup>" + s[++i] + "</sup>"; continue; }
+      var unar = ch === "−" && (forra === "" || "=<>(".indexOf(forra) >= 0);
+      forra = ch;
+      if (/[a-z]/.test(ch)) ut += '<span class="v' + (ch === "f" ? " vf" : "") + '">' + kursiv(ch) + "</span>";
+      else if ("=<>".indexOf(ch) >= 0) ut += '<span class="rel">' + ch + "</span>";
+      else if (unar) ut += ch;
+      else if ("+−".indexOf(ch) >= 0) ut += '<span class="bin">' + ch + "</span>";
+      else if (ch === "′" || ch === "″") ut += '<span class="prim">' + ch + "</span>";
+      else if (ch === ",") ut += ',<span style="margin-right:.25em"></span>';
+      else ut += ch;
+    }
+    return ut;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-m]"), function(e){
+    e.innerHTML = M(e.getAttribute("data-m"));
+  });
+
+  // Knapparna för fallen
+  var fallval = document.getElementById("fallval");
+  FALL.forEach(function(F, n){
+    var b = document.createElement("button");
+    b.className = "fall";
+    b.innerHTML = '<span class="nr">' + (n + 1) + '</span><span class="m">' + M(F.namn) + "</span>";
+    b.addEventListener("click", function(){ valjFall(n); rita(); });
+    fallval.appendChild(b);
+  });
+
+  // Mattetext i SVG
+  function matte(str, attr, foralder){
+    var t = el("text", attr, foralder), fs = attr["font-size"], luft = 0, forra = "";
+    str.split("").forEach(function(ch){
+      if (ch === " ") return;
+      var unar = ch === "−" && (forra === "" || "=(".indexOf(forra) >= 0);
+      forra = ch;
+      var ts = document.createElementNS(NS, "tspan"), fore = luft;
+      luft = 0;
+      if (/[a-z]/.test(ch)){ ts.textContent = kursiv(ch); if (ch === "f") luft = 0.06; }
+      else if ("=<>".indexOf(ch) >= 0){ ts.textContent = ch; fore += 0.3; luft = 0.3; }
+      else if (unar) ts.textContent = ch;
+      else if ("+−".indexOf(ch) >= 0){ ts.textContent = ch; fore += 0.22; luft = 0.22; }
+      else ts.textContent = ch;
+      if (fore) ts.setAttribute("dx", fore*fs);
+      t.appendChild(ts);
+    });
+    return t;
+  }
+
+  function tal(v, d){
+    var s = v.toFixed(d);
+    if (Number(s) === 0) s = (0).toFixed(d);
+    return s.replace("-", "−");
+  }
+
+  function rita(){
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var synlig = [true, vFp.checked, vFb.checked];
+
+    var defs = el("defs", {});
+    PANELER.forEach(function(p, i){
+      var kl = el("clipPath", {id:"klipp" + i}, defs);
+      el("rect", {x:GX0, y:p.top, width:GX1 - GX0, height:PH}, kl);
+    });
+
+    // Paneler med rutnät, axlar och namn
+    PANELER.forEach(function(p, i){
+      el("rect", {x:GX0, y:p.top, width:GX1 - GX0, height:PH, fill:"#fff"});
+      var v;
+      for (v = Math.ceil(XMIN*2)/2; v <= XMAX + 1e-9; v += 0.5){
+        var hel = Math.abs(v - Math.round(v)) < 1e-9;
+        el("line", {x1:sx(v), y1:p.top, x2:sx(v), y2:p.top + PH, stroke:hel ? "#e4e1d7" : "#f1efe8", "stroke-width":1.4});
+      }
+      for (v = p.y0; v <= p.y1 + 1e-9; v += p.steg){
+        el("line", {x1:GX0, y1:sy(p, v), x2:GX1, y2:sy(p, v), stroke:"#e4e1d7", "stroke-width":1.4});
+        if (Math.abs(v % p.tal) < 1e-9 && v > p.y0 && v < p.y1){
+          var t = el("text", {x:GX0 - 12, y:sy(p, v) + 6, "font-size":20, "text-anchor":"end"});
+          t.style.fill = "#8a887f"; t.textContent = tal(v, 0);
+        }
+      }
+      el("rect", {x:GX0, y:p.top, width:GX1 - GX0, height:PH, fill:"none", stroke:"#cfcdc2", "stroke-width":1.6});
+    });
+
+    // Tecknet på f″: ytan mellan grafen och x-axeln, rödtonad där f″(x) är
+    // positiv och gråtonad där den är negativ, med + och − i ytorna.
+    var pb = PANELER[2];
+    if (synlig[2] && vTeck.checked){
+      var g2 = el("g", {"clip-path":"url(#klipp2)"});
+      var upp = "", ner = "", ax0 = sy(pb, 0);
+      for (var qx = GX0; qx <= GX1; qx += 2){
+        var vv = pb.fn(XMIN + (qx - GX0)/KX);
+        upp += (upp ? "L" : "M") + qx + " " + sy(pb, Math.max(vv, 0)).toFixed(1);
+        ner += (ner ? "L" : "M") + qx + " " + sy(pb, Math.min(vv, 0)).toFixed(1);
+      }
+      var slut = "L" + GX1 + " " + ax0 + "L" + GX0 + " " + ax0 + "Z";
+      el("path", {d:upp + slut, fill:c("--rod"), "fill-opacity":0.14}, g2);
+      el("path", {d:ner + slut, fill:"#6b6b66", "fill-opacity":0.16}, g2);
+      fall.tecken.forEach(function(tk){
+        var t = el("text", {x:sx(tk.x), y:sy(pb, pb.fn(tk.x)/2) + 12, "font-size":46, "text-anchor":"middle", "class":"tecken"});
+        t.style.stroke = tk.s === "+" ? c("--rod") : "#4a4a46"; t.style.strokeWidth = 2.2;
+        t.style.fill = tk.s === "+" ? c("--rod") : "#4a4a46";
+        t.textContent = tk.s;
+      });
+    }
+
+    // Koordinataxlarna med pilspets och namn, så att y-axeln läses som en axel
+    PANELER.forEach(function(p, i){
+      var ax = "#4a4a46", y0 = sy(p, 0), x0 = sx(0);
+      el("line", {x1:GX0, y1:y0, x2:GX1 - 2, y2:y0, stroke:ax, "stroke-width":1.6});
+      el("polygon", {points:(GX1 - 1) + "," + y0 + " " + (GX1 - 14) + "," + (y0 - 5.5) + " " + (GX1 - 14) + "," + (y0 + 5.5), fill:ax});
+      el("line", {x1:x0, y1:p.top + PH, x2:x0, y2:p.top + 2, stroke:ax, "stroke-width":1.6});
+      el("polygon", {points:x0 + "," + (p.top + 1) + " " + (x0 - 5.5) + "," + (p.top + 14) + " " + (x0 + 5.5) + "," + (p.top + 14), fill:ax});
+      var xn = matte("x", {x:GX1 - 10, y:y0 + 24, "font-size":22, "text-anchor":"end"}); xn.style.fill = ax;
+      var yn = matte("y", {x:x0 + 12, y:p.top + 20, "font-size":22}); yn.style.fill = ax;
+      var namn = matte("y = " + p.namn, {x:GX0, y:p.top - 14, "font-size":26});
+      namn.style.fill = c(p.farg);
+      if (!synlig[i]) namn.style.opacity = 0.35;
+    });
+    // Talen på x-axeln, under den nedersta panelen
+    var nedre = PANELER[2];
+    for (var xv = Math.ceil(XMIN); xv <= XMAX; xv++){
+      var tx = el("text", {x:sx(xv), y:nedre.top + PH + 32, "font-size":20, "text-anchor":"middle"});
+      tx.style.fill = "#8a887f"; tx.textContent = tal(xv, 0);
+    }
+
+    // Markeringar: lodräta streck genom alla paneler vid de särskilda punkterna
+    if (vMark.checked){
+      SNAPP.forEach(function(v){
+        el("line", {x1:sx(v), y1:PANELER[0].top, x2:sx(v), y2:nedre.top + PH,
+          stroke:"#9b9a92", "stroke-width":1.6, "stroke-dasharray":"2 6", "stroke-linecap":"round"});
+      });
+    }
+
+    // Graferna
+    PANELER.forEach(function(p, i){
+      if (!synlig[i]) return;
+      var g = el("g", {"clip-path":"url(#klipp" + i + ")"});
+      var d = "";
+      for (var px = GX0; px <= GX1; px += 2){
+        var xx = XMIN + (px - GX0)/KX;
+        d += (d ? "L" : "M") + px + " " + sy(p, p.fn(xx)).toFixed(1);
+      }
+      el("path", {d:d, fill:"none", stroke:c(p.farg), "stroke-width":3.5, "stroke-linejoin":"round"}, g);
+    });
+
+    // Markerade punkter: ihåliga ringar på graferna
+    if (vMark.checked){
+      var ring = function(p, v, farg){
+        el("circle", {cx:sx(v), cy:sy(p, p.fn(v)), r:7, fill:"#fff", stroke:farg, "stroke-width":2.5});
+      };
+      SNAPP.forEach(function(v){ ring(PANELER[0], v, c("--blackish")); });
+      if (synlig[1]) SNAPP.forEach(function(v){ ring(PANELER[1], v, c("--bla")); });
+      if (synlig[2]) fall.fbNoll.forEach(function(v){ ring(PANELER[2], v, c("--rod")); });
+    }
+
+    // Lodrät linje vid x genom alla tre paneler
+    var paPunkt = SNAPP.indexOf(x) >= 0;
+    if (paPunkt){
+      PANELER.forEach(function(p){
+        el("rect", {x:sx(x) - 16, y:p.top, width:32, height:PH, fill:c("--ram"), "fill-opacity":0.13});
+      });
+      el("line", {x1:sx(x), y1:PANELER[0].top, x2:sx(x), y2:nedre.top + PH,
+        stroke:c("--ram"), "stroke-width":2.5});
+    } else {
+      el("line", {x1:sx(x), y1:PANELER[0].top, x2:sx(x), y2:nedre.top + PH,
+        stroke:"#7d7b74", "stroke-width":1.8, "stroke-dasharray":"7 6"});
+    }
+
+    // Tangenter: på f med lutningen f′(x), på f′ med lutningen f″(x)
+    if (vTan.checked || paPunkt){
+      [0, 1].forEach(function(i){
+        var p = PANELER[i];
+        if (!synlig[i]) return;
+        var k = p.der(x)*p.ky/KX, n = Math.sqrt(1 + k*k), L = 120;
+        var cx = sx(x), cy = sy(p, p.fn(x));
+        var g = el("g", {"clip-path":"url(#klipp" + i + ")"});
+        el("line", {x1:cx - L/n, y1:cy + k*L/n, x2:cx + L/n, y2:cy - k*L/n,
+          stroke:c(i === 0 ? "--bla" : "--rod"), "stroke-width":3, "stroke-linecap":"round"}, g);
+      });
+    }
+
+    // Punkterna
+    PANELER.forEach(function(p, i){
+      if (!synlig[i]) return;
+      el("circle", {cx:sx(x), cy:sy(p, p.fn(x)), r:9, fill:c(p.farg), stroke:"#fff", "stroke-width":2.5, "class":"punkt"});
+    });
+
+    // Förklaringar vid punkterna, när x står på en av dem. Lapparna är
+    // HTML ovanpå figuren; ledarlinjen ritas i SVG.
+    var hallare = document.getElementById("kort");
+    hallare.innerHTML = "";
+    var lista = paPunkt ? KORT[String(x)] : null;
+    if (lista) lista.forEach(function(l){
+      var p = PANELER[l.i];
+      if (!synlig[l.i]) return;
+      var farg = c(p.farg);
+      var d = document.createElement("div");
+      d.className = "lapp";
+      d.dataset.panel = l.i;
+      d.style.borderColor = farg;
+      d.style.left = sx(l.kx) + "px";
+      d.style.top = sy(p, l.ky) + "px";
+      d.innerHTML = '<div class="rub" style="color:' + farg + '">' +
+        (l.m ? '<span class="m">' + M(l.rub) + "</span>" : ordMedMatte(l.rub)) + "</div>" +
+        '<div class="txt">' + l.rader.map(function(r){ return "<div>" + ordMedMatte(r) + "</div>"; }).join("") + "</div>";
+      hallare.appendChild(d);
+      var L = sx(l.kx), T = sy(p, l.ky), R = L + d.offsetWidth, B = T + d.offsetHeight;
+      var px = sx(x), py = sy(p, p.fn(x));
+      var qx = Math.min(R - 10, Math.max(L + 10, px)), qy = Math.min(B, Math.max(T, py));
+      var dx = qx - px, dy = qy - py, n = Math.hypot(dx, dy);
+      if (n > 20){
+        var ledare = el("line", {x1:px + dx/n*13, y1:py + dy/n*13, x2:qx, y2:qy,
+          stroke:farg, "stroke-width":1.8});
+        svg.insertBefore(ledare, svg.querySelector("circle.punkt"));
+      }
+    });
+  }
+
+  // Ord där f, f′ och f″ sätts som matte, och x och y i x-axeln och y-värdet
+  function ordMedMatte(s){
+    // Text mellan $ och $ sätts som matte, resten ord för ord.
+    if (s.indexOf("$") >= 0) return s.split("$").map(function(d, i){
+      return i % 2 ? '<span class="m">' + M(d) + "</span>" : ordMedMatte(d);
+    }).join("");
+    return s.split(" ").map(function(ord){
+      return ord.split("\u00a0").map(function(w){
+        var m = /^(f[′″]?(?:\(x\))?)([.,:]?)$/.exec(w);
+        if (m) return '<span class="m">' + M(m[1]) + "</span>" + m[2];
+        var y = /^([xy])([-\u2011].*)$/.exec(w);
+        return y ? '<span class="m">' + M(y[1]) + "</span>" + y[2] : w;
+      }).join("&nbsp;");
+    }).join(" ");
+  }
+
+  // Dra var som helst i figuren. Nära de särskilda punkterna snäpper x fast.
+  var drar = false;
+  function satt(e){
+    var r = svg.getBoundingClientRect();
+    var px = (e.clientX - r.left)*1100/r.width;
+    var v = XMIN + (px - GX0)/KX;
+    v = Math.min(XMAX, Math.max(XMIN, v));
+    v = Math.round(v*100)/100;
+    SNAPP.forEach(function(s){ if (Math.abs(v - s)*KX < 14) v = s; });
+    if (v !== x){ x = v; rita(); }
+  }
+  svg.addEventListener("pointerdown", function(e){
+    drar = true; svg.setPointerCapture(e.pointerId); e.preventDefault(); satt(e);
+  });
+  svg.addEventListener("pointermove", function(e){ if (drar) satt(e); });
+  function slapp(){ drar = false; }
+  svg.addEventListener("pointerup", slapp);
+  svg.addEventListener("pointercancel", slapp);
+
+  [vFp, vFb, vTan, vMark, vTeck].forEach(function(v){ v.addEventListener("change", rita); });
+
+  // För krockkontrollen
+  window.__infl = {
+    valj:function(n, v){ valjFall(n); x = v; rita(); },
+    info:function(){ return {GX0:GX0, GX1:GX1, PH:PH, KX:KX, XMIN:XMIN, XMAX:XMAX,
+      paneler:PANELER.map(function(p){ return {top:p.top, y0:p.y0, ky:p.ky}; }), snapp:SNAPP}; },
+    yv:function(i, v){ return sy(PANELER[i], PANELER[i].fn(v)); },
+    lut:function(i, v){ return PANELER[i].der(v)*PANELER[i].ky/KX; },
+    sx:sx
+  };
+
+  valjFall(0);
+  rita();
+  if (document.fonts) document.fonts.ready.then(rita);
+})();
+</script>
+</body>
+</html>
