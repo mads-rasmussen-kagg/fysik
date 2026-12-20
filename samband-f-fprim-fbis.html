@@ -12,7 +12,7 @@
   tre paneler, med en punkt på varje graf. Man drar var som helst i
   figuren. Förlagan är en GeoGebra-fil där graferna stod bredvid varandra.
 
-  f(x)  = x³/3 − x²/2 − 2x + 1
+  f(x)  = x³/3 − x²/2 − 2x + 2
   f′(x) = x² − x − 2 = (x + 1)(x − 2)
   f″(x) = 2x − 1
   Maxpunkt i x = −1, minpunkt i x = 2, inflexionspunkt i x = 0.5.
@@ -120,7 +120,7 @@ button:hover{border-color:var(--ram);color:var(--ram)}
 <script>
 (function(){
   "use strict";
-  function f(x){ return x*x*x/3 - x*x/2 - 2*x + 1; }
+  function f(x){ return x*x*x/3 - x*x/2 - 2*x + 2; }
   function fp(x){ return x*x - x - 2; }
   function fb(x){ return 2*x - 1; }
   function fbb(){ return 2; }
@@ -130,7 +130,7 @@ button:hover{border-color:var(--ram);color:var(--ram)}
   var KX = (GX1 - GX0)/(XMAX - XMIN);
   // Tre paneler: ett band för namnet och sedan själva rutan
   var PANELER = [
-    {namn:"f(x)",  farg:"--blackish", fn:f,  der:fp, y0:-3, y1:3,  steg:1, tal:1, top:58},
+    {namn:"f(x)",  farg:"--blackish", fn:f,  der:fp, y0:-2, y1:4,  steg:1, tal:1, top:58},
     {namn:"f′(x)", farg:"--bla",      fn:fp, der:fb, y0:-3, y1:6,  steg:1, tal:2, top:336},
     {namn:"f″(x)", farg:"--rod",      fn:fb, der:fbb,y0:-6, y1:6,  steg:2, tal:2, top:614}
   ];
@@ -145,17 +145,17 @@ button:hover{border-color:var(--ram);color:var(--ram)}
   // ingen rad bryts av webbläsaren. Lappen blir lika bred som sin längsta rad.
   var KORT = {
     "-1": [
-      {i:0, kx:-2.0,  ky:-0.25, rub:"maxpunkt för f", rader:["Grafen slutar växa och börjar avta."]},
+      {i:0, kx:-2.0,  ky:0.75, rub:"maxpunkt för f", rader:["Grafen slutar växa och börjar avta."]},
       {i:1, kx:-0.85, ky:5.5,  rub:"f′(x) = 0", m:true, rader:["f′(x) är lutningen hos grafen till f.", "Tangenten till f är vågrät här,", "därför är y-värdet på f′(x) noll."]},
       {i:2, kx:-2.2,  ky:5.6,  rub:"f″(x) < 0", m:true, rader:["f″(x) är lutningen hos grafen till f′.", "Den lutningen är negativ här,", "därför är y-värdet på f″(x) negativt."]}
     ],
     "2": [
-      {i:0, kx:0.95,  ky:1.9,  rub:"minpunkt för f", rader:["Grafen slutar avta och börjar växa."]},
+      {i:0, kx:0.95,  ky:2.9,  rub:"minpunkt för f", rader:["Grafen slutar avta och börjar växa."]},
       {i:1, kx:-0.05, ky:5.5,  rub:"f′(x) = 0", m:true, rader:["f′(x) är lutningen hos grafen till f.", "Tangenten till f är vågrät här,", "därför är y-värdet på f′(x) noll."]},
       {i:2, kx:1.2,   ky:0.7,  rub:"f″(x) > 0", m:true, rader:["f″(x) är lutningen hos grafen till f′.", "Den lutningen är positiv här,", "därför är y-värdet på f″(x) positivt."]}
     ],
     "0.5": [
-      {i:0, kx:0.75,  ky:2.95, rub:"inflexionspunkt för f", rader:["Före punkten minskar grafens lutning,", "efter punkten ökar den.", "Grafen går från att likna en kulle till en dal."]},
+      {i:0, kx:0.75,  ky:3.95, rub:"inflexionspunkt för f", rader:["Före punkten minskar grafens lutning,", "efter punkten ökar den.", "Grafen går från att likna en kulle till en dal."]},
       {i:1, kx:-0.45, ky:5.5,  rub:"minpunkt för f′", rader:["f′(x) är lutningen hos grafen till f.", "Den lutningen är som mest negativ här,", "därför är y-värdet på f′(x) som lägst."]},
       {i:2, kx:-2.2,  ky:5.6,  rub:"f″(x) = 0", m:true, rader:["f″(x) är lutningen hos grafen till f′.", "Tangenten till f′ är vågrät här,", "därför är y-värdet på f″(x) noll."]}
     ]
