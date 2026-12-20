@@ -97,6 +97,21 @@ button:hover{border-color:var(--ram);color:var(--ram)}
 .lapp .rub .m{font-size:25px;font-weight:400}
 .lapp .txt{font-size:17px;line-height:1.3;color:#3f3e3a;margin-top:3px;white-space:nowrap}
 .lapp .txt .m{font-size:19px}
+
+/* Sammanfattningen: de tre graferna stilla, teckenväxlingen som färgade
+   ytor och en kort förklaring till vänster */
+.vaxlar button{grid-column:1 / -1;margin-top:8px}
+#samman{position:absolute;inset:0;background:var(--papper);z-index:5}
+#samman[hidden]{display:none}
+#samman .huvud{position:absolute;left:62px;top:40px;bottom:64px;width:430px;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+#samman .sf p{font-size:19px;line-height:1.45;color:#3f3e3a;white-space:nowrap;margin-bottom:30px}
+#samman .sf p:last-child{margin-bottom:0}
+#samman .sf b{display:block;font-size:21px;color:var(--blackish);margin-bottom:4px}
+#samman .sf .m{font-size:21px}
+#fig2{position:absolute;left:0;top:0;width:1600px;height:900px}
+#fig2 text{font-family:"LMM","Latin Modern Math","Cambria Math",serif}
+#fig2 text.ord{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
 </style>
 </head>
 <body>
@@ -122,12 +137,35 @@ button:hover{border-color:var(--ram);color:var(--ram)}
       <label class="vaxel"><input id="v-tan" type="checkbox"><span>Tangenter</span></label>
       <label class="vaxel"><input id="v-fb" type="checkbox" checked><span class="m t-rod" data-m="f″(x)"></span></label>
       <label class="vaxel"><input id="v-mark" type="checkbox"><span>Max, min och inflexion</span></label>
+      <button id="oppna">Sammanfattning</button>
     </div>
   </div>
 
 
   <svg id="fig" viewBox="0 0 1100 900" aria-label="Graferna till f, f′ och f″ under varandra"></svg>
   <div id="kort"></div>
+
+  <div id="samman" hidden>
+    <svg id="fig2" viewBox="0 0 1600 900" aria-label="Graferna till f, f′ och f″ med tecknen markerade"></svg>
+    <div class="huvud">
+      <div class="sf">
+        <p>De färgade ytorna visar tecknet på <span class="m" data-m="f′(x)"></span> och <span class="m" data-m="f″(x)"></span>.</p>
+        <p><b>Maxpunkt för <span class="m" data-m="f"></span></b>
+        <span class="m" data-m="f′(x)"></span> växlar tecken från <span class="m">+</span> till <span class="m">0</span> till <span class="m">−</span>.<br>
+        Därför slutar <span class="m" data-m="f"></span> växa och börjar avta.</p>
+        <p><b>Inflexionspunkt för <span class="m" data-m="f"></span></b>
+        <span class="m" data-m="f″(x)"></span> växlar tecken från <span class="m">−</span> till <span class="m">0</span> till <span class="m">+</span>.<br>
+        Därför har <span class="m" data-m="f′"></span> en minpunkt här.<br>
+        Lutningen hos grafen till <span class="m" data-m="f"></span> minskar<br>
+        före punkten och ökar efter den.<br>
+        Grafen till <span class="m" data-m="f"></span> går från att likna en kulle till en dal.</p>
+        <p><b>Minpunkt för <span class="m" data-m="f"></span></b>
+        <span class="m" data-m="f′(x)"></span> växlar tecken från <span class="m">−</span> till <span class="m">0</span> till <span class="m">+</span>.<br>
+        Därför slutar <span class="m" data-m="f"></span> avta och börjar växa.</p>
+      </div>
+      <button id="stang">Tillbaka</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -428,6 +466,107 @@ button:hover{border-color:var(--ram);color:var(--ram)}
   svg.addEventListener("pointercancel", slapp);
 
   [vFp, vFb, vTan, vMark].forEach(function(v){ v.addEventListener("change", rita); });
+
+  // Sammanfattningen. Samma paneler som i huvudvyn, men graferna står
+  // stilla och teckenväxlingen syns som färgade ytor. Allt ritas i en
+  // grupp förskjuten 500 px, i samma läge som huvudvyns figur.
+  var samman = document.getElementById("samman"), svg2 = document.getElementById("fig2");
+  var PH2 = PH, TOPP2 = PANELER.map(function(p){ return p.top; });
+  // Platser för + och − i ytorna, en per område där grafen ligger på
+  // samma sida om x-axeln. I f′ ligger − till höger om lodlinjen i 0.5.
+  var TECKEN = [[], [{x:-1.75, s:"+"}, {x:1.25, s:"−"}, {x:2.75, s:"+"}], [{x:-1.6, s:"−"}, {x:2.6, s:"+"}]];
+
+  function ritaSamman(){
+    while (svg2.firstChild) svg2.removeChild(svg2.firstChild);
+    var g = el("g", {transform:"translate(500,0)"}, svg2);
+    var defs = el("defs", {}, g);
+    var nedre = TOPP2[2] + PH2;
+    function sy2(i, v){ var p = PANELER[i]; return TOPP2[i] + PH2 - (v - p.y0)*PH2/(p.y1 - p.y0); }
+
+    PANELER.forEach(function(p, i){
+      var top = TOPP2[i], v;
+      var kl = el("clipPath", {id:"sk" + i}, defs);
+      el("rect", {x:GX0, y:top, width:GX1 - GX0, height:PH2}, kl);
+      el("rect", {x:GX0, y:top, width:GX1 - GX0, height:PH2, fill:"#fff"}, g);
+      for (v = Math.ceil(XMIN*2)/2; v <= XMAX + 1e-9; v += 0.5){
+        var hel = Math.abs(v - Math.round(v)) < 1e-9;
+        el("line", {x1:sx(v), y1:top, x2:sx(v), y2:top + PH2, stroke:hel ? "#e4e1d7" : "#f1efe8", "stroke-width":1.4}, g);
+      }
+      for (v = p.y0; v <= p.y1 + 1e-9; v += p.steg){
+        el("line", {x1:GX0, y1:sy2(i, v), x2:GX1, y2:sy2(i, v), stroke:"#e4e1d7", "stroke-width":1.4}, g);
+        if (Math.abs(v % p.tal) < 1e-9 && v > p.y0 && v < p.y1){
+          var t = el("text", {x:GX0 - 12, y:sy2(i, v) + 6, "font-size":20, "text-anchor":"end"}, g);
+          t.style.fill = "#8a887f"; t.textContent = tal(v, 0);
+        }
+      }
+      el("rect", {x:GX0, y:top, width:GX1 - GX0, height:PH2, fill:"none", stroke:"#cfcdc2", "stroke-width":1.6}, g);
+
+      // Tecknet på f′(x) och f″(x): ytan mellan grafen och x-axeln, i
+      // grafens färg där värdet är positivt och grå där det är negativt
+      if (i > 0){
+        var gy = el("g", {"clip-path":"url(#sk" + i + ")"}, g);
+        var upp = "", ner = "", ax0 = sy2(i, 0);
+        for (var qx = GX0; qx <= GX1; qx += 2){
+          var vv = p.fn(XMIN + (qx - GX0)/KX);
+          upp += (upp ? "L" : "M") + qx + " " + sy2(i, Math.max(vv, 0)).toFixed(1);
+          ner += (ner ? "L" : "M") + qx + " " + sy2(i, Math.min(vv, 0)).toFixed(1);
+        }
+        var slut = "L" + GX1 + " " + ax0 + "L" + GX0 + " " + ax0 + "Z";
+        el("path", {d:upp + slut, fill:c(p.farg), "fill-opacity":0.14}, gy);
+        el("path", {d:ner + slut, fill:"#6b6b66", "fill-opacity":0.16}, gy);
+        TECKEN[i].forEach(function(tk){
+          var farg = tk.s === "+" ? c(p.farg) : "#4a4a46";
+          var t = el("text", {x:sx(tk.x), y:sy2(i, p.fn(tk.x)/2) + 12, "font-size":46, "text-anchor":"middle"}, g);
+          t.style.fill = farg; t.style.stroke = farg; t.style.strokeWidth = 2.2;
+          t.textContent = tk.s;
+        });
+      }
+
+      var ax = "#4a4a46", y0 = sy2(i, 0), x0 = sx(0);
+      el("line", {x1:GX0, y1:y0, x2:GX1 - 2, y2:y0, stroke:ax, "stroke-width":1.6}, g);
+      el("polygon", {points:(GX1 - 1) + "," + y0 + " " + (GX1 - 14) + "," + (y0 - 5.5) + " " + (GX1 - 14) + "," + (y0 + 5.5), fill:ax}, g);
+      el("line", {x1:x0, y1:top + PH2, x2:x0, y2:top + 2, stroke:ax, "stroke-width":1.6}, g);
+      el("polygon", {points:x0 + "," + (top + 1) + " " + (x0 - 5.5) + "," + (top + 14) + " " + (x0 + 5.5) + "," + (top + 14), fill:ax}, g);
+      var xn = matte("x", {x:GX1 - 10, y:y0 + 24, "font-size":22, "text-anchor":"end"}, g); xn.style.fill = ax;
+      var yn = matte("y", {x:x0 + 12, y:top + 20, "font-size":22}, g); yn.style.fill = ax;
+      var namn = matte("y = " + p.namn, {x:GX0, y:top - 14, "font-size":26}, g);
+      namn.style.fill = c(p.farg);
+    });
+
+    // Talen på x-axeln, under den nedersta panelen, som i huvudvyn
+    for (var xv = Math.ceil(XMIN); xv <= XMAX; xv++){
+      var tx = el("text", {x:sx(xv), y:nedre + 32, "font-size":20, "text-anchor":"middle"}, g);
+      tx.style.fill = "#8a887f"; tx.textContent = tal(xv, 0);
+    }
+
+    // Lodlinjerna genom max, inflexionspunkt och min, från översta panelen
+    // ner genom den nedersta, grå och streckade som markeringarna i huvudvyn
+    SNAPP.forEach(function(v){
+      el("line", {x1:sx(v), y1:TOPP2[0], x2:sx(v), y2:nedre,
+        stroke:"#9b9a92", "stroke-width":1.8, "stroke-dasharray":"2 6", "stroke-linecap":"round"}, g);
+    });
+
+    // Graferna och de särskilda punkterna som ringar
+    PANELER.forEach(function(p, i){
+      var gg = el("g", {"clip-path":"url(#sk" + i + ")"}, g), d = "";
+      for (var px = GX0; px <= GX1; px += 2){
+        d += (d ? "L" : "M") + px + " " + sy2(i, p.fn(XMIN + (px - GX0)/KX)).toFixed(1);
+      }
+      el("path", {d:d, fill:"none", stroke:c(p.farg), "stroke-width":3.5, "stroke-linejoin":"round"}, gg);
+      (i === 2 ? [0.5] : SNAPP).forEach(function(v){
+        el("circle", {cx:sx(v), cy:sy2(i, p.fn(v)), r:7, fill:"#fff", stroke:c(p.farg), "stroke-width":2.5}, g);
+      });
+      // 0 där f′(x) och f″(x) byter tecken, mellan + och −, på den vita sidan om grafen
+      if (i > 0) (i === 1 ? [-1, 2] : [0.5]).forEach(function(v){
+        var t = el("text", {x:sx(v) + (p.der(v) < 0 ? 24 : -24), y:sy2(i, 0) - 14, "font-size":34, "text-anchor":"middle"}, g);
+        t.style.fill = "#4a4a46"; t.textContent = "0";
+      });
+    });
+
+  }
+
+  document.getElementById("oppna").addEventListener("click", function(){ samman.hidden = false; ritaSamman(); });
+  document.getElementById("stang").addEventListener("click", function(){ samman.hidden = true; });
 
   rita();
   if (document.fonts) document.fonts.ready.then(rita);
