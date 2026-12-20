@@ -341,7 +341,14 @@ button:hover{border-color:var(--ram);color:var(--ram)}
     // Punkterna
     PANELER.forEach(function(p, i){
       if (!synlig[i]) return;
-      el("circle", {cx:sx(x), cy:sy(p, p.fn(x)), r:9, fill:c(p.farg), stroke:"#fff", "stroke-width":2.5, "class":"punkt"});
+      var px = sx(x), py = sy(p, p.fn(x));
+      el("circle", {cx:px, cy:py, r:(i === 0 ? 9 : 14), fill:c(p.farg), stroke:"#fff", "stroke-width":2.5, "class":"punkt"});
+      // Tecknet på f'(x) och f''(x) inuti punkten, 0 bara när x står på en särskild punkt
+      if (i > 0){
+        var v = p.fn(x), tecken = Math.abs(v) < 1e-9 ? "0" : (v > 0 ? "+" : "\u2212");
+        var t = el("text", {x:px, y:py + (tecken === "0" ? 7 : 5.5), "font-size":22, "text-anchor":"middle", fill:"#fff", "pointer-events":"none"});
+        t.textContent = tecken;
+      }
     });
 
 
