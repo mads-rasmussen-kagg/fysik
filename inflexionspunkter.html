@@ -62,6 +62,11 @@ label.vaxel input:checked::after{content:"";width:14px;height:8px;border:solid #
 label.vaxel .m{font-size:26px}
 label.vaxel span{white-space:nowrap}
 
+/* slutsatsen för det valda fallet, fast höjd så att inget hoppar */
+#slutsats{background:#fff;border:2px solid var(--ram);border-radius:8px;padding:12px 16px;height:138px}
+#slutsats div{font-size:19px;line-height:1.45;color:#3f3e3a;white-space:nowrap}
+#slutsats .m{font-size:21px}
+#slutsats b{color:#1f1e1b}
 /* val av funktion */
 .fallval{display:flex;flex-direction:column;gap:10px}
 button.fall{font-family:inherit;cursor:pointer;border-radius:8px;text-align:left;
@@ -110,10 +115,11 @@ button.fall.vald .nr{color:var(--ram)}
     <div class="intro">
       <p><b>Välj en funktion och dra i punkten på grafen till <span class="m" data-m="f"></span>. Undersök tecknet på <span class="m" data-m="f″(x)"></span> före och efter punkten <span class="nb">där <span class="m" data-m="f″(x) = 0"></span>.</span></b></p>
       <p>När <span class="m" data-m="f″(x)"></span> är positiv liknar grafen till <span class="m" data-m="f"></span> en dal, och när <span class="m" data-m="f″(x)"></span> är negativ liknar den en kulle.</p>
-      <p>En inflexionspunkt är en punkt där <span class="m" data-m="f″(x)"></span> byter tecken. Att <span class="m" data-m="f″(x) = 0"></span> räcker inte, eftersom <span class="m" data-m="f″(x)"></span> kan vara noll utan att byta tecken.</p>
+      <p>I en inflexionspunkt byter <span class="m" data-m="f″(x)"></span> tecken.</p>
     </div>
 
     <div class="fallval" id="fallval"></div>
+    <div id="slutsats"></div>
 
     <div class="vaxlar">
       <label class="vaxel"><input id="v-fp" type="checkbox" checked><span class="m t-bla" data-m="f′(x)"></span></label>
@@ -153,6 +159,7 @@ button.fall.vald .nr{color:var(--ram)}
       XMIN:-2.3, XMAX:3.3, start:-0.5,
       y:[{y0:-2, y1:4, steg:1, tal:1}, {y0:-3, y1:6, steg:1, tal:2}, {y0:-6, y1:12, steg:2, tal:4}],
       snapp:[-1, 0.5, 2], fbNoll:[0.5],
+      slutsats:["*$f″(x) = 0$ och f″(x) byter tecken.", "Därför är punkten en inflexionspunkt."],
       tecken:[{x:-1.8, s:"−"}, {x:3.05, s:"+"}],
       kort:{
         "-1": [
@@ -181,6 +188,7 @@ button.fall.vald .nr{color:var(--ram)}
       XMIN:-1.5, XMAX:1.5, start:-0.8,
       y:[{y0:-5, y1:5, steg:1, tal:2}, {y0:-2, y1:8, steg:1, tal:2}, {y0:-10, y1:14, steg:2, tal:4}],
       snapp:[0], fbNoll:[0],
+      slutsats:["*$f″(x) = 0$ och f″(x) byter tecken.", "Därför är punkten en inflexionspunkt.", "Eftersom också $f′(x) = 0$ är den", "dessutom en terrasspunkt."],
       tecken:[{x:-1, s:"−"}, {x:1, s:"+"}],
       kort:{
         "0": [
@@ -199,6 +207,7 @@ button.fall.vald .nr{color:var(--ram)}
       XMIN:-1.5, XMAX:1.5, start:-0.8,
       y:[{y0:-1, y1:6, steg:1, tal:2}, {y0:-15, y1:20, steg:5, tal:10}, {y0:-5, y1:30, steg:5, tal:10}],
       snapp:[0], fbNoll:[0],
+      slutsats:["*$f″(x) = 0$, men f″(x) byter inte tecken.", "Därför är punkten ingen inflexionspunkt.", "*$f″(x) = 0$ betyder alltså inte alltid", "*att grafen har en inflexionspunkt."],
       tecken:[{x:-1.1, s:"+"}, {x:1.1, s:"+"}],
       kort:{
         "0": [
@@ -230,6 +239,9 @@ button.fall.vald .nr{color:var(--ram)}
         y0:y.y0, y1:y.y1, steg:y.steg, tal:y.tal, ky:PH/(y.y1 - y.y0)};
     });
     x = fall.start;
+    document.getElementById("slutsats").innerHTML = fall.slutsats.map(function(r){
+      return r[0] === "*" ? "<div><b>" + ordMedMatte(r.slice(1)) + "</b></div>" : "<div>" + ordMedMatte(r) + "</div>";
+    }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("button.fall"), function(b, i){
       b.classList.toggle("vald", i === n);
     });
