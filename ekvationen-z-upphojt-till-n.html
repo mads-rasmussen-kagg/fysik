@@ -3,127 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ekvationen zⁿ = a + bi</title>
+<title>Ekvationen z^n = a + bi</title>
 <!--
-  ekvationen-z-upphojt-till-n.html
+  ekvationen-z-upphojt-till-n.html (version 6, ombyggd 21 december 2026)
 
-  Matematik fortsättning nivå 2 (gamla Ma4), komplexa tal. Två delar som
-  väljs på framsidan:
+  Matematik fortsättning nivå 2 (gamla Ma4), komplexa tal. En genomgång med
+  exemplet z^3 = -2 + 2i i fyra delar, sedan den allmänna formeln och sist
+  ett verktyg för z^n = a + bi med n från 2 till 10. Bara radianer.
 
-  GENOMGÅNGEN, ett fast exempel: z^3 = -2 + 2i.
-    1. Högerledet på polär form: absolutbeloppet med sqrt(a^2 + b^2) och
-       argumentet med arctan, där -pi/4 hamnar i fjärde kvadranten och
-       pi läggs till (3pi/4).
-    2. z = r(cos(v) + i sin(v)), de Moivre, och leden jämförs:
-       r^3 = 2sqrt(2) och 3v = 3pi/4 + k * 2pi
-    3. r = sqrt(2)
-    4. v = pi/4 + k * 2pi/3: z går ett varv, z^3 tre, lösningarna markeras
-    5. k = 3 ger z_0 igen, alltså tre lösningar; sedan sammanfattning
+    Del 1  Högerledet på polär form: |w| = 2sqrt(2), arg(w) = 3pi/4
+           (arctan-vägen ligger i en utfällbar ruta).
+    Del 2  Absolutbeloppet: z = r(cos v + i sin v), de Moivre, r^3 = 2sqrt(2),
+           r = sqrt(2).
+    Del 3  Argumentet: först vridningen (z ett varv, z^3 tre varv, tre träffar),
+           sedan räkningen 3v = 3pi/4 + k * 2pi och de tre värdena.
+    Del 4  Lösningarna, rektangulär form utfällbar.
   Lösningarna, räknade oberoende: 1 + i, -(1 + sqrt(3))/2 + (sqrt(3) - 1)/2 i
   och (sqrt(3) - 1)/2 - (1 + sqrt(3))/2 i, med argumenten pi/4, 11pi/12, 19pi/12.
 
-  VERKTYGET, sist: z^n = a + bi med n från 2 till 10.
+  En enda figur genom hela demon: ett talplan med cirkeln för |z| och cirkeln
+  för |z|^n i samma skala, högerledet i rött. Varje sida tänder lager med
+  data-lager. Verktyget ritar samma bild för en egen ekvation.
 
-  All matematik sätts med MathJax 3 (tex-svg-full.js, inbäddad i filen så att
-  den fungerar utan nät). tex2svg ger en svg; bara <svg>-elementet används,
-  så att den dolda MathML-kopian inte syns. Resultatet cachas per TeX-sträng
-  och klonas. I HTML räknas måtten ur viewBox (1000 enheter = 1 em) och matten
-  sätts 1.12 gånger brödtexten. I figurerna läggs svg:n in som en nästlad
-  <svg> med x, y, width och height ur viewBox; y är baslinjen, bråk centreras
-  på mattens axel 250 enheter ovanför. Etiketterna får en papperfärgad halo
-  som ett eget lager under matten (CSS på g[stroke]), så att en glyfs halo
-  aldrig täcker grannglyfen.
-
-  Avläsningar som ändras med reglagen har alltid två decimaler och ≈ och står
-  vänsterställda i en fast ruta, så att inget runt dem flyttar sig.
-  Färger: rött = högerledet och lösningarna, blått = vinklar, svart = z och z^3.
+  Byggs med bygg.py ur head.html, body.html, mathjax.html och motor.js.
+  MathJax 3 (tex-svg-full) är inbäddad och sätter all matte när sidan laddas,
+  eftersom verktyget behöver matte som ändras.
+  Färger: rött = högerledet och lösningarna, blått = vinklar, svart = z och z^n.
+  Accent #3d6a96 som i additionsformlerna.html.
 -->
 <style>
 :root{
   --rod:#c81e28; --bla:#145ab4;
-  --ram:#5a8c3c; --papper:#fbfaf6; --blackish:#1d1d1b;
-  --ljusgra:#eceae2; --matt:880px;
+  --ram:#3d6a96; --papper:#f8fafc; --blackish:#1c2024; --gra:#626b74;
+  --ljusgra:#e8eef4;
+  --matt:880px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#dcdad2}
+html,body{height:100%;overflow:hidden;background:#f8fafc}
 body{display:flex;align-items:center;justify-content:center;
   font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--blackish);
   -webkit-font-smoothing:antialiased}
 #stage{width:1600px;height:900px;flex:none;transform-origin:center center;
-  background:var(--papper);box-shadow:0 10px 40px rgba(0,0,0,.25);
+  background:var(--papper);
   display:grid;grid-template-columns:150px 1fr;overflow:hidden;position:relative;visibility:hidden}
 body.klar #stage{visibility:visible}
 
-#rail{background:#f4f2ea;border-right:1px solid #e0ddd2;padding:44px 0;
-  display:flex;flex-direction:column;align-items:stretch;gap:6px}
-/* varje steg i marginalen: nummer och rubrik, hela raden går att klicka på */
-.railrow{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 8px 10px;cursor:pointer;
-  border-left:4px solid transparent;transition:background .15s}
-.railrow:hover{background:#ebe8de}
-.railrow.active{border-left-color:var(--ram);background:#eae7dc}
-.railnum{font-size:15px;letter-spacing:.09em;color:#9b9a92;font-weight:700}
-.railnamn{font-size:13.5px;line-height:1.25;color:#8a887f;text-align:center}
-.railrow.klar .railnamn{color:#5f5d56}
-.railrow.active .railnum,.railrow.active .railnamn{color:var(--ram);font-weight:700}
-.raildots{display:none}
-.dot{width:11px;height:11px;border-radius:50%;border:1.7px solid #c9c6ba;
+/* marginalen: en kort rubrik per del och en prick per sida */
+#rail{background:#eef2f6;border-right:1px solid #dbe2e9;padding:34px 0;
+  display:flex;flex-direction:column;align-items:center;gap:16px}
+.railrow{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;width:100%;padding:4px 0;
+  border-left:3px solid transparent;transition:border-color .15s,background .15s}
+.railrow:hover{border-left-color:var(--ram);background:var(--ljusgra)}
+.railnum{font-size:15px;letter-spacing:.09em;color:#94a0ab;font-weight:700}
+.railtxt{font-size:13px;line-height:1.3;color:#94a0ab;text-align:center;max-width:124px}
+.railrow.active .railnum,.railrow.active .railtxt{color:var(--ram)}
+.railrow.active .railtxt{font-weight:700}
+.raildots{display:flex;flex-direction:column;gap:6px}
+.dot{width:11px;height:11px;border-radius:50%;border:1.7px solid #c2cbd5;
   background:transparent;cursor:pointer;transition:background .18s,border-color .18s}
-.dot.done{background:#c9c6ba}
+.dot.done{background:#c2cbd5}
 .dot.now{background:var(--ram);border-color:var(--ram);transform:scale(1.28)}
-.raillabel{writing-mode:vertical-rl;font-size:12px;letter-spacing:.16em;
-  text-transform:uppercase;color:#a8a69c;margin-top:6px}
 
 #deck{position:relative;overflow:hidden}
-.slide{position:absolute;inset:0;padding:50px 74px 108px 62px;display:none}
+.slide{position:absolute;inset:0;padding:58px 74px 108px 62px;display:none}
 .slide.on{display:flex;flex-direction:column}
 .slide.tva.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:52px;align-items:center}
 .textkol{display:flex;flex-direction:column;justify-content:center}
 
-h1{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+h1{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 h2{font-size:20px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ram)}
-h3{font-size:32px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin-top:4px;white-space:nowrap}
-.rubrik{margin-bottom:20px}
-.rubrik .strecket{height:3px;background:var(--ram);margin-top:14px}
+h3{font-size:40px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:4px}
+.rubrik{margin-bottom:30px}
+.rubrik .strecket{height:3px;background:var(--ram);margin-top:16px}
+.rubrik.forts .strecket{background:#cad3dc;height:2px}
+.rubrik.forts h2{color:#9ca6b0}
 
-p{font-size:20px;line-height:1.5;margin-bottom:10px;max-width:var(--matt);text-wrap:pretty}
+p{font-size:22px;line-height:1.5;margin-bottom:18px;max-width:var(--matt);text-wrap:pretty}
 b{font-weight:700}
 
-/* framsidan */
-.titel-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;flex:1;align-items:center}
-.titelstreck{height:4px;background:var(--ram);width:180px;margin:26px 0 30px}
-.val{display:block;width:100%;text-align:left;padding:26px 30px;margin-bottom:22px;border-radius:8px;
-  border:1.8px solid #c6c3b7;background:#fff}
-.val:hover:not(:disabled){border-color:var(--ram);color:var(--blackish)}
-.val .valnamn{display:block;font-size:28px;font-weight:700;color:var(--ram);margin-bottom:10px;white-space:nowrap}
-.val .valtext{display:block;font-size:21px;line-height:1.5;color:#4a4a46}
+/* startsidan, i samma stil som index.html */
+.titel{width:900px;margin:auto 0;padding-left:10px}
+.titel h1{font-size:60px;line-height:1.15}
+.titelstreck{height:4px;background:var(--ram);width:180px;margin:28px 0 24px}
+.ingress{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:24px;color:var(--gra);margin-bottom:60px}
+.ingress p{font-size:inherit;line-height:1.55;max-width:620px;margin-bottom:14px}
+.ingress p:last-child{margin-bottom:0}
+.titel h2{border-bottom:3px solid var(--ram);padding-bottom:10px}
+.valrad{display:flex;justify-content:space-between;align-items:baseline;width:100%;text-align:left;
+  background:none;border:none;border-radius:0;border-bottom:1px solid #dbe2e9;border-left:3px solid transparent;
+  padding:20px 14px 20px 16px;font-size:24px;font-weight:700;color:var(--blackish);
+  transition:border-color .15s,background .15s}
+.valrad:hover:not(:disabled){border-left-color:var(--ram);border-bottom-color:#dbe2e9;background:var(--ljusgra);color:var(--blackish)}
+.valrad .antal{font-size:20px;font-weight:400;color:var(--gra)}
 
-.gron{background:var(--ljusgra);border-left:5px solid var(--ram);padding:14px 22px;max-width:var(--matt)}
-.gron p{margin-bottom:0}
-
-/* ---------------- matematik (MathJax) ---------------- */
+/* matte (MathJax, sätts när sidan laddas) */
 .mj{font-size:1.12em;white-space:nowrap}
 .mj svg{overflow:visible}
-.mb{font-size:21px;text-align:center;margin:6px 0 14px;max-width:var(--matt)}
-.mb.liten{font-size:18px}
+.mb{font-size:22px;text-align:center;margin:8px 0 22px;max-width:var(--matt)}
 svg.figm{overflow:visible}
-svg.figm.halo g[stroke]{stroke:#fbfaf6;stroke-width:160px;stroke-linejoin:round;paint-order:stroke}
+svg.figm.halo g[stroke]{stroke:#f8fafc;stroke-width:160px;stroke-linejoin:round;paint-order:stroke}
 
-/* avläsningar som ändras med reglagen: fast ruta, vänsterställd */
-#varvLas{height:54px;display:flex;align-items:center;font-size:21px;padding-left:120px;margin-top:10px}
+/* härledning: likhetstecknen under varandra, textrader över hela bredden */
+.harled{font-size:22px;display:grid;
+  grid-template-columns:minmax(0,1fr) max-content max-content max-content minmax(0,1fr);
+  gap:18px 12px;align-items:baseline;margin:4px 0 24px;max-width:var(--matt)}
+.harled .mb{margin:0;font-size:inherit;max-width:none}
+.harled .v{grid-column:2;text-align:right}
+.harled .e{grid-column:3}
+.harled .h{grid-column:4;text-align:left}
+.harled .txt{grid-column:1/-1;font-size:22px;line-height:1.5;margin:6px 0 0}
 
-table{border-collapse:collapse;font-size:19px}
-th{text-align:left;font-weight:700;padding:6px 14px 6px 0;border-bottom:2px solid var(--blackish);vertical-align:bottom}
-td{padding:6px 14px 6px 0;border-bottom:1px solid #ddd9cd;vertical-align:middle;height:58px}
-tr:last-child td{border-bottom:2px solid var(--blackish)}
-table.traffar{align-self:center;margin-top:4px}
-table.traffar td,table.traffar th{padding-right:42px}
-table.traffar tr{transition:opacity .3s}
-table.traffar tr.vantar{opacity:.28}
-table.traffar tr.nu td{background:#f6e7e5}
-table.sammanf td{height:70px}
-table.sammanf td,table.sammanf th{padding-right:28px}
+/* resultatet i en ruta */
+.rutarad{text-align:center;max-width:var(--matt)}
+.slutruta{display:inline-block;border:3px solid var(--ram);background:#eef3f8;
+  padding:12px 26px;border-radius:4px;font-size:22px;margin:4px 0 16px;max-width:none}
 
-/* ---------------- figurer ---------------- */
+/* utfällbara ledtrådar och tillägg */
+.vik{display:flex;flex-direction:column;gap:10px;margin-top:8px;max-width:var(--matt)}
+.tips{background:none;border:none;padding:2px 2px;border-radius:0;cursor:pointer;
+  font-size:19px;color:var(--ram);font-weight:600;align-self:flex-start;
+  text-decoration:none}
+/* understrykningen som kant, så att den löper obruten även under matte */
+.tips .tt{border-bottom:1.5px solid rgba(61,106,150,.45);padding-bottom:3px}
+.tips:hover .tt{border-bottom-color:var(--ram)}
+.tips::after{content:"";display:inline-block;width:7px;height:7px;margin-left:9px;
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+.tips.oppen::after{transform:translateY(1px) rotate(-135deg)}
+button.tips:hover:not(:disabled){color:var(--ram)}
+.tips:focus{outline:none}
+.tips:focus-visible{outline:2px solid rgba(61,106,150,.5);outline-offset:4px;border-radius:2px}
+.lt .ut{font-size:19px;line-height:1.5;color:#454d55;margin:8px 0 0;padding:10px 18px;border-left:4px solid var(--ram);background:var(--ljusgra)}
+.lt .ut[hidden]{display:none}
+.lt .ut p{font-size:19px;margin-bottom:8px}
+.lt .ut p:last-child{margin-bottom:0}
+.lt .ut .harled{font-size:19px;margin:8px 0 4px;gap:12px 10px}
+
+/* ensam spalt utan figur: blocket står mitt på sidan */
+.mittkol{--matt:820px;width:820px;margin:auto;padding-bottom:30px}
+.mittkol p{max-width:none}
+.mittkol .harled{font-size:26px;margin-top:20px}
+
+/* figuren */
 .figurplats{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .figurplats > svg{width:100%;height:auto;max-height:640px;display:block}
 .figurplats.medreglage > svg{max-height:580px}
@@ -133,51 +154,50 @@ table.sammanf td,table.sammanf th{padding-right:28px}
 .reglage .varde{width:110px;text-align:left}
 .knapprad{display:flex;gap:12px;justify-content:center}
 .knapprad button{font-size:19px;padding:10px 18px}
-svg .prickad{fill:none;stroke:#1d1d1b;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:0.01 6}
+svg .prickad{fill:none;stroke:#1c2024;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:0.01 6}
 
 /* verktyget */
-#verktyg.tva.on{grid-template-columns:520px minmax(0,1fr);gap:44px}
+#verktyg.tva.on{grid-template-columns:540px minmax(0,1fr);gap:56px}
 #verktyg .textkol{justify-content:flex-start;align-self:start}
-.vekv{font-size:30px;height:84px;display:flex;align-items:center}
-.vin{display:flex;align-items:center;gap:18px;font-size:24px;margin:8px 0 6px}
+.vekv{font-size:30px;height:84px;display:flex;align-items:center;margin-bottom:14px}
+.vin{display:flex;align-items:center;gap:22px;font-size:24px;margin:0 0 30px}
 .vin label{display:flex;align-items:center;gap:10px}
 .vin select,.vin input{font-family:inherit;font-size:24px;color:var(--blackish);
-  border:1.8px solid #c6c3b7;border-radius:6px;background:#fff;height:54px}
+  border:1.8px solid #c3ccd6;border-radius:4px;background:#fff;height:54px}
 .vin select{padding:0 8px;cursor:pointer}
 .vin input:focus,.vin select:focus{outline:none;border-color:var(--ram)}
 .vin #vrot{font-size:22px;padding:4px 14px;height:54px}
-/* Fälten: texten i input är osynlig och värdet visas typsatt ovanpå, med markören
-   ritad där den står i fältet. Input finns kvar för tangentbord, markering och mobil. */
+/* Fälten: texten i input är osynlig och värdet visas typsatt ovanpå. */
 .felt{position:relative;display:inline-block}
 .felt input{width:160px;padding:0 12px;color:transparent;caret-color:transparent}
 .felt input::selection{background:transparent}
 .felt input.fel{border-color:var(--rod);background:#fbeceb}
 .felt .visning{position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;pointer-events:none;font-size:18px;overflow:hidden;white-space:nowrap}
-.vpolar{font-size:21px;height:80px;display:flex;align-items:center;margin:6px 0 2px}
+.vpolar{font-size:22px;height:80px;display:flex;align-items:center;margin:0 0 34px}
 .vpolar[hidden],.vfel[hidden]{display:none}
-.vfel{font-size:20px;line-height:1.5;color:#7a1f24;height:80px;display:flex;align-items:center;margin:6px 0 2px}
-.listhuvud{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
+.vfel{font-size:20px;line-height:1.5;color:#7a1f24;height:80px;display:flex;align-items:center;margin:0 0 34px}
+.listhuvud{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;padding-bottom:12px;border-bottom:3px solid var(--ram)}
 .listhuvud .etikett{font-size:19px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ram)}
 .former{display:flex}
 .former button{font-size:17px;padding:6px 12px;border-radius:0;height:44px}
-.former button:first-child{border-radius:6px 0 0 6px}
-.former button:last-child{border-radius:0 6px 6px 0}
+.former button:first-child{border-radius:4px 0 0 4px}
+.former button:last-child{border-radius:0 4px 4px 0}
 .former button + button{border-left:none}
 .former button.pa,.former button.pa:hover:not(:disabled){background:var(--ram);border-color:var(--ram);color:#fff}
-#vlista .rad{height:66px;display:flex;align-items:center;font-size:21px;border-bottom:1px solid #e6e3d8}
-#vlista.tva{display:grid;grid-auto-flow:column;column-gap:28px}
-#vlista.tva .rad{font-size:18px;height:62px}
-#vlista .tom{font-size:20px;line-height:1.5;color:#4a4a46;padding-top:8px}
+#vlista .rad{height:var(--radh,80px);display:flex;align-items:center;font-size:var(--radfs,19px);border-bottom:1px solid #dde4ea}
+#vlista.tva{display:grid;grid-auto-flow:column;column-gap:36px}
+#vlista .tom{font-size:20px;line-height:1.5;color:#454d55;padding-top:8px}
+
 /* navigering */
 .nav{position:absolute;right:64px;bottom:34px;display:flex;align-items:center;gap:14px}
-button{font-family:inherit;font-size:20px;cursor:pointer;border-radius:6px;
-  border:1.8px solid #c6c3b7;background:#fff;color:var(--blackish);padding:13px 20px;transition:.15s;
+button{font-family:inherit;font-size:20px;cursor:pointer;border-radius:4px;
+  border:1.8px solid #c3ccd6;background:#fff;color:var(--blackish);padding:13px 20px;transition:.15s;
   touch-action:manipulation}
 button:hover:not(:disabled){border-color:var(--ram);color:var(--ram)}
 button:disabled{opacity:.3;cursor:default}
 #next{background:var(--ram);border-color:var(--ram);color:#fff;font-weight:700;padding:13px 30px}
-#next:hover{background:#4c7a31;border-color:#4c7a31;color:#fff}
-#tal{position:absolute;left:212px;bottom:44px;font-size:18px;color:#a8a69c;letter-spacing:.05em}
+#next:hover{background:#30577d;border-color:#30577d;color:#fff}
+#tal{position:absolute;left:212px;bottom:44px;font-size:18px;color:#a2abb5;letter-spacing:.05em}
 </style>
 </head>
 <body>
@@ -185,102 +205,153 @@ button:disabled{opacity:.3;cursor:default}
   <aside id="rail"></aside>
   <div id="deck">
 
-  <!-- ================= FRAMSIDA ================= -->
-  <section data-step="0" data-railnamn="Framsida" data-nav="Sätt igång">
-    <div class="titel-grid">
-      <div>
-        <h1>Ekvationen<br><span class="m">z^n = a + bi</span></h1>
-        <div class="titelstreck"></div>
+  <!-- ================= START ================= -->
+  <section data-step="0" data-railnamn="Start" data-nav="Sätt igång">
+    <div class="titel">
+      <h1>Ekvationen <span class="m">z^n = a + bi</span></h1>
+      <div class="titelstreck"></div>
+      <div class="ingress">
+        <p>I denna genomgång kan du se ett exempel på hur man löser ekvationer på formen <span class="m">z^n = a + bi</span>.</p>
+        <p>På sista sidan kan du dessutom testa lösningar till en egen ekvation som du väljer fritt.</p>
       </div>
-      <div>
-        <button class="val" data-till="1"><span class="valnamn">Genomgång med exemplet <span class="m">z^3 = -2 + 2i</span></span>
-          <span class="valtext">Vad upphöjning gör med absolutbelopp och argument, och varför ekvationen får precis tre lösningar.</span></button>
-        <button class="val" data-till="verktyg"><span class="valnamn">Lösningar till en egen ekvation</span>
-          <span class="valtext">Skriv in <span class="m">n</span>, <span class="m">a</span> och <span class="m">b</span> i <span class="m">z^n = a + bi</span> och se alla lösningar, till exempel för att kontrollera dina egna.</span></button>
-      </div>
+      <h2>Innehåll</h2>
+      <button class="valrad" data-till="del1" type="button"><span>Genomgång med exemplet <span class="m">z^3 = -2 + 2i</span></span></button>
+      <button class="valrad" data-till="verktyg" type="button"><span>Lösningar till en egen ekvation</span></button>
     </div>
   </section>
 
-  <!-- ================= STEG 1 ================= -->
-  <section data-step="1" data-railnamn="Högerledet" data-nav="Vidare till steg 2" data-figur="vanster" data-fig="hogerled">
-    <div class="rubrik"><h2>Steg 1</h2><h3>Högerledet <span class="m">-2 + 2i</span> på polär form</h3><div class="strecket"></div></div>
-    <p>Absolutbeloppet räknas med Pythagoras sats:</p>
-    <div class="mb">\begin{aligned} \lvert -2 + 2i \rvert &amp;= \sqrt{(-2)^2 + 2^2} \\[2mm] &amp;= \sqrt{8} \\[2mm] &amp;= 2\sqrt{2} \end{aligned}</div>
-    <p>För argumentet <span class="m">v</span> gäller</p>
-    <div class="mb">\begin{aligned} \tan(v) &amp;= \frac{2}{-2} = -1 \\[2mm] \arctan(-1) &amp;= -\frac{\pi}{4} \end{aligned}</div>
-    <p>Den vinkeln ligger i fjärde kvadranten, men talet ligger i andra. Ett halvt varv till ger rätt riktning:</p>
-    <div class="mb">\arg(-2 + 2i) = -\frac{\pi}{4} + \pi = \frac{3\pi}{4}</div>
-    <p>På polär form blir högerledet alltså</p>
-    <div class="mb">-2 + 2i = 2\sqrt{2}\left(\cos\left(\frac{3\pi}{4}\right) + i\sin\left(\frac{3\pi}{4}\right)\right)</div>
+  <!-- ================= DEL 1 ================= -->
+  <section id="del1" data-step="1" data-railnamn="Högerledet" data-nav="Vidare" data-figur="gen" data-lager="w wlinje proj bel">
+    <div class="rubrik"><h2>Del 1</h2><h3>Högerledet på polär form</h3><div class="strecket"></div></div>
+    <p>Vi börjar med att skriva högerledet <span class="m">-2 + 2i</span> på polär form. Absolutbeloppet är avståndet till origo:</p>
+    <div class="harled">
+      <div class="v mb">\lvert -2 + 2i \rvert</div><div class="e mb">=</div><div class="h mb">\sqrt{(-2)^2 + 2^2}</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">\sqrt{8}</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">2\sqrt{2}</div>
+    </div>
   </section>
 
-  <!-- ================= STEG 2 ================= -->
-  <section data-step="2" data-railnamn="Leden jämförs" data-nav="Vidare till steg 3" data-figur="vanster" data-fig="jamfor">
-    <div class="rubrik"><h2>Steg 2</h2><h3>Leden jämförs på polär form</h3><div class="strecket"></div></div>
-    <p>Den okända lösningen skriver vi också på polär form. Det är absolutbeloppet <span class="m">r</span> och argumentet <span class="m">v</span> som vi ska ta reda på.</p>
+  <section data-step="1" data-nav="Vidare till del 2" data-figur="gen" data-lager="w wlinje arg">
+    <div class="rubrik forts"><h2>Del 1, fortsättning</h2><div class="strecket"></div></div>
+    <p>För argumentet <span class="m">v</span> gäller <span class="m">\tan(v) = -1</span>, och talet ligger i andra kvadranten. Det ger</p>
+    <div class="mb">v = \frac{3\pi}{4}</div>
+    <div class="vik"><div class="lt">
+      <button class="tips" type="button"><span class="tt">Varför inte <span class="m">\arctan(-1)</span>?</span></button>
+      <div class="ut" hidden>
+        <p>Räknaren ger <span class="m">\arctan(-1) = -\frac{\pi}{4}</span>, som är en vinkel i fjärde kvadranten. Ett halvt varv till ger samma linje genom origo, men i andra kvadranten:</p>
+        <div class="harled">
+          <div class="v mb">v</div><div class="e mb">=</div><div class="h mb">-\frac{\pi}{4} + \pi = \frac{3\pi}{4}</div>
+        </div>
+      </div>
+    </div></div>
+    <p style="margin-top:26px">På polär form är högerledet alltså</p>
+    <div class="rutarad"><div class="slutruta mb">-2 + 2i = 2\sqrt{2}\left(\cos\left(\frac{3\pi}{4}\right) + i\sin\left(\frac{3\pi}{4}\right)\right)</div></div>
+  </section>
+
+  <!-- ================= DEL 2 ================= -->
+  <section data-step="2" data-railnamn="Absolutbeloppet" data-nav="Vidare" data-figur="gen" data-lager="w cirklar zgen ckl">
+    <div class="rubrik"><h2>Del 2</h2><h3>Absolutbeloppet</h3><div class="strecket"></div></div>
+    <p>Lösningen <span class="m">z</span> skriver vi också på polär form, med det okända absolutbeloppet <span class="m">r</span> och det okända argumentet <span class="m">v</span>:</p>
     <div class="mb">z = r\left(\cos(v) + i\sin(v)\right)</div>
-    <p>Med de Moivres formel blir vänsterledet</p>
+    <p>Enligt de Moivres formel är då</p>
     <div class="mb">z^3 = r^3\left(\cos(3v) + i\sin(3v)\right)</div>
-    <p>och ekvationen blir</p>
-    <div class="mb liten">r^3\left(\cos(3v) + i\sin(3v)\right) = 2\sqrt{2}\left(\cos\left(\frac{3\pi}{4}\right) + i\sin\left(\frac{3\pi}{4}\right)\right)</div>
-    <p>Två komplexa tal är lika när de har samma absolutbelopp och deras argument pekar åt samma håll. Argumenten får alltså skilja sig med ett helt antal varv, och det ger två villkor där <span class="m">k</span> är ett heltal:</p>
-    <div class="mb">\begin{aligned} r^3 &amp;= 2\sqrt{2} \\[2mm] 3v &amp;= \frac{3\pi}{4} + k\cdot 2\pi \end{aligned}</div>
+    <p>Absolutbeloppet upphöjs alltså till tre och argumentet tredubblas. Därför ligger <span class="m">z^3</span> på en annan cirkel än <span class="m">z</span> och pekar åt ett annat håll.</p>
   </section>
 
-  <!-- ================= STEG 3 ================= -->
-  <section data-step="3" data-railnamn="Absolutbeloppet" data-nav="Vidare till steg 4" data-figur="vanster" data-fig="belopp">
-    <div class="rubrik"><h2>Steg 3</h2><h3>Absolutbeloppet <span class="m">r</span></h3><div class="strecket"></div></div>
-    <p>Det första villkoret ger absolutbeloppet. Högerledet kan skrivas som en tredjepotens:</p>
-    <div class="mb">\begin{aligned} r^3 &amp;= 2\sqrt{2} \\[2mm] &amp;= \sqrt{2}\cdot\sqrt{2}\cdot\sqrt{2} \\[2mm] &amp;= \left(\sqrt{2}\right)^3 \end{aligned}</div>
-    <p>Alltså är</p>
-    <div class="mb">r = \sqrt{2}</div>
-    <p>Alla lösningar ligger därför på cirkeln med radien <span class="m">\sqrt{2}</span>.</p>
-    <p>När <span class="m">z</span> ligger på den cirkeln ligger <span class="m">z^3</span> på cirkeln med radien <span class="m">2\sqrt{2}</span>, och där finns <span class="m">-2 + 2i</span>.</p>
+  <section data-step="2" data-nav="Vidare till del 3" data-figur="gen" data-lager="w wlinje cirklar ckv">
+    <div class="rubrik forts"><h2>Del 2, fortsättning</h2><div class="strecket"></div></div>
+    <p>För att <span class="m">z^3</span> ska bli <span class="m">-2 + 2i</span> måste <span class="m">z^3</span> ligga på samma cirkel som <span class="m">-2 + 2i</span>:</p>
+    <div class="harled">
+      <div class="v mb">r^3</div><div class="e mb">=</div><div class="h mb">2\sqrt{2}</div>
+      <div class="v"></div><div class="e mb">=</div><div class="h mb">\left(\sqrt{2}\right)^3</div>
+    </div>
+    <div class="vik"><div class="lt">
+      <button class="tips" type="button"><span class="tt">Varför är <span class="m">2\sqrt{2} = (\sqrt{2})^3</span>?</span></button>
+      <div class="ut" hidden>
+        <div class="harled">
+          <div class="v mb">\left(\sqrt{2}\right)^3</div><div class="e mb">=</div><div class="h mb">\sqrt{2}\cdot\sqrt{2}\cdot\sqrt{2}</div>
+          <div class="v"></div><div class="e mb">=</div><div class="h mb">2\sqrt{2}</div>
+        </div>
+      </div>
+    </div></div>
+    <div class="rutarad" style="margin-top:26px"><div class="slutruta mb">r = \sqrt{2}</div></div>
+    <p>Alla lösningar ligger alltså på den inre cirkeln.</p>
   </section>
 
-  <!-- ================= STEG 4 ================= -->
-  <section data-step="4" data-railnamn="Argumentet" data-nav="Vidare till steg 5" data-figur="vanster" data-fig="varv">
-    <div class="rubrik"><h2>Steg 4</h2><h3>Argumentet <span class="m">v</span></h3><div class="strecket"></div></div>
-    <p>Det andra villkoret ger argumentet. Vi delar båda leden med 3:</p>
-    <div class="mb">\begin{aligned} 3v &amp;= \frac{3\pi}{4} + k\cdot 2\pi \\[2mm] v &amp;= \frac{\pi}{4} + k\cdot\frac{2\pi}{3} \end{aligned}</div>
-    <p>Låt <span class="m">z</span> gå ett varv runt sin cirkel. Då går <span class="m">z^3</span> tre varv och passerar <span class="m">-2 + 2i</span> en gång per varv.</p>
-    <table class="traffar" id="traffar">
-      <tr><th></th><th><span class="m">k</span></th><th><span class="m">3v</span></th><th><span class="m">v</span></th></tr>
-      <tr data-k="0"><td><span class="m">\textcolor{#c81e28}{z_0}</span></td><td><span class="m">0</span></td><td><span class="md">\frac{3\pi}{4}</span></td><td><span class="md">\frac{\pi}{4}</span></td></tr>
-      <tr data-k="1"><td><span class="m">\textcolor{#c81e28}{z_1}</span></td><td><span class="m">1</span></td><td><span class="md">\frac{3\pi}{4} + 2\pi</span></td><td><span class="md">\frac{11\pi}{12}</span></td></tr>
-      <tr data-k="2"><td><span class="m">\textcolor{#c81e28}{z_2}</span></td><td><span class="m">2</span></td><td><span class="md">\frac{3\pi}{4} + 4\pi</span></td><td><span class="md">\frac{19\pi}{12}</span></td></tr>
-    </table>
-    <div id="varvLas"></div>
+  <!-- ================= DEL 3 ================= -->
+  <section data-step="3" data-railnamn="Argumentet" data-nav="Samma sak med räkning" data-figur="varv">
+    <div class="rubrik"><h2>Del 3</h2><h3>Argumentet</h3><div class="strecket"></div></div>
+    <p>Nu ska <span class="m">z^3</span> också peka åt samma håll som <span class="m">-2 + 2i</span>.</p>
+    <p>Låt <span class="m">z</span> gå ett varv runt den inre cirkeln. Eftersom argumentet tredubblas går <span class="m">z^3</span> samtidigt tre varv runt den yttre.</p>
+    <p>Varje gång <span class="m">z^3</span> passerar <span class="m">-2 + 2i</span> står <span class="m">z</span> på en lösning, så ekvationen har tre lösningar.</p>
   </section>
 
-  <!-- ================= STEG 5 ================= -->
-  <section data-step="5" data-railnamn="Antalet lösningar" data-nav="Sammanfattning" data-figur="vanster" data-fig="tre">
-    <div class="rubrik"><h2>Steg 5</h2><h3>Antalet lösningar till <span class="m">z^3 = -2 + 2i</span></h3><div class="strecket"></div></div>
-    <p>Med <span class="m">k = 3</span> blir argumentet</p>
-    <div class="mb">v = \frac{\pi}{4} + 3\cdot\frac{2\pi}{3} = \frac{\pi}{4} + 2\pi</div>
-    <p>Det är ett helt varv mer än för <span class="m">k = 0</span>, så vinkeln pekar åt samma håll och vi får <span class="m">z_0</span> igen. På samma sätt ger <span class="m">k = 4</span> lösningen <span class="m">z_1</span>, och så vidare.</p>
-    <p>Ett varv för <span class="m">z</span> är tre varv för <span class="m">z^3</span>, och varje varv ger en lösning. Därför har <span class="m">z^3 = -2 + 2i</span> precis tre lösningar.</p>
-    <p>De ligger jämnt fördelade på cirkeln och bildar en liksidig triangel.</p>
+  <section data-step="3" data-nav="Vidare" data-figur="gen" data-lager="w cirklar rotter">
+    <div class="rubrik forts"><h2>Del 3, fortsättning</h2><div class="strecket"></div></div>
+    <p>Argumenten <span class="m">3v</span> och <span class="m">\frac{3\pi}{4}</span> behöver inte vara lika, bara peka åt samma håll. De får alltså skilja sig med ett helt antal varv, där <span class="m">k</span> är ett heltal:</p>
+    <div class="harled">
+      <div class="v mb">3v</div><div class="e mb">=</div><div class="h mb">\frac{3\pi}{4} + k\cdot 2\pi</div>
+      <div class="txt">Vi delar båda leden med 3:</div>
+    </div>
+    <div class="rutarad"><div class="slutruta mb">v = \frac{\pi}{4} + k\cdot\frac{2\pi}{3}</div></div>
   </section>
 
-  <!-- ================= SAMMANFATTNING ================= -->
-  <section data-step="9" data-railnamn="Sammanfattning" data-nav="Lösningar till en egen ekvation" data-figur="vanster" data-fig="tre">
-    <div class="rubrik"><h2>Sammanfattning</h2><h3>Lösningarna till <span class="m">z^3 = -2 + 2i</span></h3><div class="strecket"></div></div>
-    <table class="sammanf">
-      <tr><th></th><th>Polär form</th><th>Rektangulär form</th></tr>
-      <tr><td><span class="m">\textcolor{#c81e28}{z_0}</span></td><td><span class="md">\sqrt{2}\left(\cos\left(\frac{\pi}{4}\right) + i\sin\left(\frac{\pi}{4}\right)\right)</span></td><td><span class="md">1 + i</span></td></tr>
-      <tr><td><span class="m">\textcolor{#c81e28}{z_1}</span></td><td><span class="md">\sqrt{2}\left(\cos\left(\frac{11\pi}{12}\right) + i\sin\left(\frac{11\pi}{12}\right)\right)</span></td><td><span class="md">-\frac{1 + \sqrt{3}}{2} + \frac{\sqrt{3} - 1}{2}\,i</span></td></tr>
-      <tr><td><span class="m">\textcolor{#c81e28}{z_2}</span></td><td><span class="md">\sqrt{2}\left(\cos\left(\frac{19\pi}{12}\right) + i\sin\left(\frac{19\pi}{12}\right)\right)</span></td><td><span class="md">\frac{\sqrt{3} - 1}{2} - \frac{1 + \sqrt{3}}{2}\,i</span></td></tr>
-    </table>
-    <div class="gron" style="margin-top:22px">
-      <p>Ekvationen <span class="m">z^n = w</span>, där <span class="m">w</span> är ett komplext tal skilt från 0, har <span class="m">n</span> lösningar:</p>
-      <div class="mb" style="margin:12px 0 4px">\begin{aligned} \lvert z \rvert &amp;= \sqrt[n]{\lvert w \rvert} \\[2mm] \arg(z) &amp;= \frac{\arg(w) + k\cdot 2\pi}{n}, \qquad k = 0, 1, \ldots, n - 1 \end{aligned}</div>
+  <section data-step="3" data-nav="Vidare till del 4" data-figur="gen" data-lager="w cirklar rotter rotstralar">
+    <div class="rubrik forts"><h2>Del 3, fortsättning</h2><div class="strecket"></div></div>
+    <p>Ett varv för <span class="m">z</span> ger tre lösningar, så det räcker med <span class="m">k = 0</span>, <span class="m">1</span> och <span class="m">2</span>:</p>
+    <div class="harled">
+      <div class="v mb">v_0</div><div class="e mb">=</div><div class="h mb">\frac{\pi}{4}</div>
+      <div class="v mb">v_1</div><div class="e mb">=</div><div class="h mb">\frac{\pi}{4} + \frac{2\pi}{3} = \frac{11\pi}{12}</div>
+      <div class="v mb">v_2</div><div class="e mb">=</div><div class="h mb">\frac{\pi}{4} + \frac{4\pi}{3} = \frac{19\pi}{12}</div>
+    </div>
+    <div class="vik"><div class="lt">
+      <button class="tips" type="button"><span class="tt">Vad händer med <span class="m">k = 3</span>?</span></button>
+      <div class="ut" hidden>
+        <div class="harled">
+          <div class="v mb">v_3</div><div class="e mb">=</div><div class="h mb">\frac{\pi}{4} + 3\cdot\frac{2\pi}{3} = \frac{\pi}{4} + 2\pi</div>
+        </div>
+        <p>Det är ett helt varv mer än <span class="m">v_0</span>. Vinkeln pekar åt samma håll, och vi får samma lösning som för <span class="m">k = 0</span>.</p>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= DEL 4 ================= -->
+  <section data-step="4" data-railnamn="Lösningarna" data-nav="Formeln" data-figur="gen" data-lager="w cirklar rotter triangel">
+    <div class="rubrik"><h2>Del 4</h2><h3>Lösningarna</h3><div class="strecket"></div></div>
+    <p>Med <span class="m">r = \sqrt{2}</span> och de tre argumenten blir lösningarna</p>
+    <div class="harled">
+      <div class="v mb">\textcolor{#c81e28}{z_0}</div><div class="e mb">=</div><div class="h mb">\sqrt{2}\left(\cos\left(\frac{\pi}{4}\right) + i\sin\left(\frac{\pi}{4}\right)\right)</div>
+      <div class="v mb">\textcolor{#c81e28}{z_1}</div><div class="e mb">=</div><div class="h mb">\sqrt{2}\left(\cos\left(\frac{11\pi}{12}\right) + i\sin\left(\frac{11\pi}{12}\right)\right)</div>
+      <div class="v mb">\textcolor{#c81e28}{z_2}</div><div class="e mb">=</div><div class="h mb">\sqrt{2}\left(\cos\left(\frac{19\pi}{12}\right) + i\sin\left(\frac{19\pi}{12}\right)\right)</div>
+    </div>
+    <p>De ligger jämnt fördelade på cirkeln, med en tredjedels varv mellan varje.</p>
+    <div class="vik"><div class="lt">
+      <button class="tips" type="button"><span class="tt">På formen <span class="m">a + bi</span></span></button>
+      <div class="ut" hidden>
+        <div class="harled">
+          <div class="v mb">z_0</div><div class="e mb">=</div><div class="h mb">1 + i</div>
+          <div class="v mb">z_1</div><div class="e mb">=</div><div class="h mb">-\frac{1 + \sqrt{3}}{2} + \frac{\sqrt{3} - 1}{2}\,i</div>
+          <div class="v mb">z_2</div><div class="e mb">=</div><div class="h mb">\frac{\sqrt{3} - 1}{2} - \frac{1 + \sqrt{3}}{2}\,i</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= FORMELN ================= -->
+  <section data-step="F" data-railnamn="Formeln" data-nav="Till verktyget">
+    <div class="rubrik"><h2>Sammanfattning</h2><h3>Ekvationen <span class="m">z^n = w</span></h3><div class="strecket"></div></div>
+    <div class="mittkol">
+      <p>Om <span class="m">w</span> är skilt från 0 har ekvationen <span class="m">z^n = w</span> precis <span class="m">n</span> lösningar:</p>
+      <div class="harled">
+        <div class="v mb">\lvert z \rvert</div><div class="e mb">=</div><div class="h mb">\sqrt[n]{\lvert w \rvert}</div>
+        <div class="v mb">\arg(z)</div><div class="e mb">=</div><div class="h mb">\frac{\arg(w) + k\cdot 2\pi}{n}, \qquad k = 0, 1, \ldots, n - 1</div>
+      </div>
     </div>
   </section>
 
   <!-- ================= VERKTYGET ================= -->
-  <section data-step="V" data-railnum="V" data-railnamn="Egen ekvation" data-nav="Till framsidan" data-figur="vanster" data-fig="verktyg" id="verktyg">
-    <div class="rubrik" style="margin-bottom:10px"><h2>Lösningar till en egen ekvation</h2><div class="strecket"></div></div>
+  <section data-step="V" data-railnamn="Egen ekvation" data-nav="Till början" data-figur="verktyg" id="verktyg">
+    <div class="rubrik"><h2>Lösningar till en egen ekvation</h2><div class="strecket"></div></div>
     <div class="vekv" id="vekv"></div>
     <div class="vin">
       <label><span class="m">n =</span><select id="vn" aria-label="n"></select></label>
@@ -301,7 +372,6 @@ button:disabled{opacity:.3;cursor:default}
     <button id="next" title="Nästa">Nästa ▶</button>
   </nav>
 </div>
-
 <script>
 window.MathJax = {
   startup:{typeset:false},
@@ -351,7 +421,7 @@ Object.defineProperty(e,"__esModule",{value:!0}),e.mhchemParser=void 0;var r=fun
 function start(){
 var NS = "http://www.w3.org/2000/svg";
 var P = Math.PI, TVAPI = 2*Math.PI;
-var ROD = "#c81e28", BLA = "#145ab4", SVART = "#1d1d1b", PAPPER = "#fbfaf6", GRA = "#55544e";
+var ROD = "#c81e28", BLA = "#145ab4", SVART = "#1c2024", PAPPER = "#f8fafc", GRA = "#626b74";
 
 /* ===================== matten ===================== */
 
@@ -535,65 +605,74 @@ function etikettPlats(px, py, v, avst){
 
 var FIG = {};
 
-// Steg 1: högerledet, absolutbeloppet och argumentet; -π/4 från arctan åt andra hållet, tunnare
-FIG.hogerled = function(plats){
-  var svg = nySvg(640, 600); plats.appendChild(svg);
-  var pl = motPlan(svg), g = el("g", {}, svg), e = el("g", {}, svg);
-  el("path", {d:"M" + pl.x(W.x) + " " + pl.y(W.y) + "V" + pl.cy + "M" + pl.x(W.x) + " " + pl.y(W.y) + "H" + pl.cx, "class":"prickad"}, g);
-  var vm = -P/4;
-  el("line", {x1:pl.cx, y1:pl.cy, x2:pl.x(1.9*Math.cos(vm)), y2:pl.y(1.9*Math.sin(vm)), stroke:BLA, "stroke-width":1.4, "stroke-dasharray":"2 6", "stroke-linecap":"round"}, g);
-  pl.bage(g, 0.75, vm, BLA, 1.5, 0, true);
-  pl.bage(g, 0.55, W.v, BLA, 2.6, 0, true);
-  hogerled(pl, g, true);
-  pl.etiketter(e);
-  hogerledEtikett(pl, e);
-  figM(e, "2\\sqrt{2}", pl.x(-1.3), pl.y(0.7) + 8, {fs:24, farg:ROD, ank:"mitt"});
-  var a = W.v/2;
-  figM(e, "\\frac{3\\pi}{4}", pl.x(0.95*Math.cos(a)) + 6, pl.y(0.95*Math.sin(a)) - 2, {fs:22, farg:BLA, ank:"mitt", axel:true});
-  figM(e, "-\\frac{\\pi}{4}", pl.x(1.62*Math.cos(-0.3)), pl.y(1.62*Math.sin(-0.3)), {fs:20, farg:BLA, ank:"mitt", axel:true});
-};
+/* ===================== genomgångens figur =====================
+   En och samma bild på alla sidor. data-lager på sidan väljer vad som syns:
+   w        högerledet -2 + 2i (punkt och etikett)
+   wlinje   heldragen sträcka från origo till högerledet (annars prickad)
+   proj     prickade linjer från högerledet till axlarna
+   bel      absolutbeloppet 2√2 vid sträckan
+   arg      argumentet 3π/4 som båge
+   cirklar  cirkeln för |z| och cirkeln för |z^3|
+   zgen     ett godtyckligt z och dess z^3, med vinklarna v och 3v
+   ckl      cirklarna märkta r och r^3
+   ckv      cirklarna märkta r = √2 och r^3 = 2√2
+   rotter   de tre lösningarna
+   rotstralar  prickade strålar från origo till lösningarna
+   triangel triangeln mellan lösningarna                                   */
 
-// Steg 2: argumentet 3π/4, ett varv till och två varv till pekar åt samma håll
-FIG.jamfor = function(plats){
+FIG.gen = function(plats, sida){
+  var L = {};
+  (sida.dataset.lager || "").split(/\s+/).forEach(function(l){ if (l) L[l] = true; });
   var svg = nySvg(640, 600); plats.appendChild(svg);
   var pl = motPlan(svg), g = el("g", {}, svg), e = el("g", {}, svg);
-  pl.cirkel(g, W.r);
-  var r0 = 0.45, steg = 0.5;
-  pl.bage(g, r0, W.v + 4*P, BLA, 2.4, steg*pl.U);
-  hogerled(pl, g, true);
-  pl.etiketter(e, bagPunkter(pl, r0, W.v + 4*P, steg*pl.U).concat(pl.ring(W.r)));
-  hogerledEtikett(pl, e);
-  for (var k = 0; k < 3; k++){
-    var rad = r0 + steg*(W.v + 2*k*P)/TVAPI;
-    var px = pl.x(rad*Math.cos(W.v)), py = pl.y(rad*Math.sin(W.v));
-    var lx = pl.x(-2.35);
-    el("path", {d:"M" + (lx + 6) + " " + py + "H" + (px - 7), "class":"prickad", style:"stroke:" + BLA + ";stroke-width:1.6"}, g);
-    el("circle", {cx:px, cy:py, r:5, fill:BLA, stroke:PAPPER, "stroke-width":2}, e);
-    figM(e, "k = " + k, lx, py, {fs:21, farg:BLA, ank:"slut", axel:true});
+  var undvik = [];
+  if (L.cirklar){ pl.cirkel(g, R0); pl.cirkel(g, W.r); undvik = undvik.concat(pl.ring(R0), pl.ring(W.r)); }
+  if (L.proj){
+    el("path", {d:"M" + pl.x(W.x) + " " + pl.y(W.y) + "V" + pl.cy + "M" + pl.x(W.x) + " " + pl.y(W.y) + "H" + pl.cx, "class":"prickad"}, g);
   }
+  if (L.arg) pl.bage(g, 0.6, W.v, BLA, 2.6, 0, true);
+  if (L.triangel){
+    var d = "";
+    ROTTER.forEach(function(v, k){ d += (k ? "L" : "M") + pl.x(R0*Math.cos(v)) + " " + pl.y(R0*Math.sin(v)); });
+    el("path", {d:d + "Z", fill:"rgba(200,30,40,.07)", stroke:ROD, "stroke-width":1.6, "stroke-linejoin":"round"}, g);
+  }
+  if (L.rotstralar || L.triangel) ROTTER.forEach(function(v){ pl.strale(g, R0*Math.cos(v), R0*Math.sin(v), ROD, 1.4, "1 5"); });
+  if (L.zgen){
+    var v = P/9, x = R0*Math.cos(v), y = R0*Math.sin(v), x3 = W.r*Math.cos(3*v), y3 = W.r*Math.sin(3*v);
+    pl.bage(g, 0.62, v, BLA, 2.2, 0, true);
+    pl.bage(g, 1.05, 3*v, BLA, 2.2, 0, true);
+    pl.strale(g, x, y, SVART, 2.1); pl.strale(g, x3, y3, SVART, 2.1);
+    pl.punkt(g, x, y, SVART, 6.5); pl.punkt(g, x3, y3, SVART, 7.5);
+    undvik = undvik.concat(stralPunkter(pl, x, y), stralPunkter(pl, x3, y3));
+    figM(e, "z", pl.x(x) + 20, pl.y(y) - 8, {fs:27, ank:"mitt", axel:true});
+    figM(e, "z^3", pl.x(x3) + 24, pl.y(y3) - 16, {fs:27, ank:"mitt", axel:true});
+    figM(e, "v", pl.x(0.82*Math.cos(v/2)) + 4, pl.y(0.82*Math.sin(v/2)), {fs:22, farg:BLA, ank:"mitt", axel:true});
+    figM(e, "3v", pl.x(1.3*Math.cos(1.5*v)) + 10, pl.y(1.3*Math.sin(1.5*v)) - 4, {fs:22, farg:BLA, ank:"mitt", axel:true});
+  }
+  if (L.w){
+    hogerled(pl, g, !!L.wlinje);
+    undvik = undvik.concat(stralPunkter(pl, W.x, W.y));
+  }
+  if (L.rotter) ROTTER.forEach(function(v){ pl.punkt(g, R0*Math.cos(v), R0*Math.sin(v), ROD, 7.5); });
+  pl.etiketter(e, undvik);
+  if (L.w) hogerledEtikett(pl, e);
+  if (L.bel) figM(e, "2\\sqrt{2}", pl.x(-1.3), pl.y(0.7) + 8, {fs:24, farg:ROD, ank:"mitt"});
+  if (L.arg){
+    var a = W.v/2;
+    figM(e, "\\frac{3\\pi}{4}", pl.x(1.0*Math.cos(a)) + 6, pl.y(1.0*Math.sin(a)) - 2, {fs:22, farg:BLA, ank:"mitt", axel:true});
+  }
+  // cirklarnas etiketter strax utanför cirkeln, nere till höger
+  function ringEtikett(r, grad, tex, avst){
+    var t = grad*P/180;
+    figM(e, tex, pl.x((r + avst/pl.U)*Math.cos(t)), pl.y((r + avst/pl.U)*Math.sin(t)), {fs:23, ank:"mitt", axel:true});
+  }
+  if (L.ckl){ ringEtikett(R0, -50, "r", 20); ringEtikett(W.r, -42, "r^3", 26); }
+  if (L.ckv){ ringEtikett(R0, -50, "r = \\sqrt{2}", 38); ringEtikett(W.r, -42, "r^3 = 2\\sqrt{2}", 50); }
+  if (L.rotter) ROTTER.forEach(function(v, k){ rotEtikett(pl, e, k); });
 };
 
-// Steg 3: de två cirklarna
-FIG.belopp = function(plats){
-  var svg = nySvg(640, 600); plats.appendChild(svg);
-  var pl = motPlan(svg), g = el("g", {}, svg), e = el("g", {}, svg);
-  var v = P/9;
-  pl.cirkel(g, R0); pl.cirkel(g, W.r);
-  hogerled(pl, g);
-  pl.strale(g, R0*Math.cos(v), R0*Math.sin(v), SVART, 2.1);
-  pl.strale(g, W.r*Math.cos(3*v), W.r*Math.sin(3*v), SVART, 2.1);
-  pl.punkt(g, R0*Math.cos(v), R0*Math.sin(v), SVART, 6.5);
-  pl.punkt(g, W.r*Math.cos(3*v), W.r*Math.sin(3*v), SVART, 7.5);
-  pl.etiketter(e, pl.ring(W.r));
-  hogerledEtikett(pl, e);
-  figM(e, "z", pl.x(R0*Math.cos(v)) + 22, pl.y(R0*Math.sin(v)) - 4, {fs:27, ank:"mitt", axel:true});
-  figM(e, "z^3", pl.x(W.r*Math.cos(3*v)) + 26, pl.y(W.r*Math.sin(3*v)) - 14, {fs:27, ank:"mitt", axel:true});
-  figM(e, "r = \\sqrt{2}", pl.x(1) + 14, pl.y(-1) + 28, {fs:23});
-  figM(e, "r^3 = 2\\sqrt{2}", pl.x(2) + 4, pl.y(-2) + 34, {fs:23});
-};
-
-// Steg 4: z går ett varv, z^3 tre, lösningarna markeras
-FIG.varv = function(plats, sida){
+// Del 3: z går ett varv, z^3 tre, lösningarna markeras när z^3 passerar högerledet
+FIG.varv = function(plats){
   plats.classList.add("medreglage");
   var svg = nySvg(640, 600); plats.appendChild(svg);
   var pl = motPlan(svg), g = el("g", {}, svg), e = el("g", {}, svg);
@@ -602,7 +681,6 @@ FIG.varv = function(plats, sida){
   var rad = document.createElement("div"); rad.className = "knapprad"; plats.appendChild(rad);
   var bSpela = document.createElement("button"); bSpela.textContent = "Spela ett varv"; rad.appendChild(bSpela);
   var bOm = document.createElement("button"); bOm.textContent = "Börja om"; rad.appendChild(bOm);
-  var rader = sida.querySelectorAll("#traffar tr[data-k]"), las = sida.querySelector("#varvLas");
   function markera(fran, till, nu){
     ROTTER.forEach(function(v, k){
       if (!st.sedd[k] && v >= Math.min(fran, till) - 1e-9 && v <= Math.max(fran, till) + 1e-9){ st.sedd[k] = true; st.puls[k] = nu; }
@@ -636,19 +714,13 @@ FIG.varv = function(plats, sida){
     }
     var lz = etikettPlats(pl.x(x), pl.y(y), st.v, 24);
     var lz3 = etikettPlats(pl.x(x3), pl.y(y3), 3*st.v, 28);
-    pl.etiketter(e, stralPunkter(pl, x, y).concat(stralPunkter(pl, x3, y3), [lz, lz3], pl.ring(W.r)));
+    pl.etiketter(e, stralPunkter(pl, x, y).concat(stralPunkter(pl, x3, y3), [lz, lz3], pl.ring(W.r), pl.ring(R0)));
     hogerledEtikett(pl, e);
     ROTTER.forEach(function(v, k){ if (st.sedd[k]) rotEtikett(pl, e, k); });
     if (paRot < 0){
       figM(e, "z", lz[0], lz[1], {fs:27, ank:"mitt", axel:true});
       figM(e, "z^3", lz3[0], lz3[1], {fs:27, ank:"mitt", axel:true});
     }
-    satt(las, "\\arg(z^3) = 3v \\approx " + fix2(3*st.v));
-    Array.prototype.forEach.call(rader, function(tr){
-      var k = +tr.getAttribute("data-k");
-      tr.classList.toggle("vantar", !st.sedd[k]);
-      tr.classList.toggle("nu", paRot === k);
-    });
   }
   rv.lyssna(function(){
     var ny = rv.varde();
@@ -673,7 +745,7 @@ FIG.varv = function(plats, sida){
   function stanna(){ st.spelar = false; bSpela.textContent = "Spela ett varv"; }
   bSpela.addEventListener("click", function(){
     if (st.spelar){ stanna(); bSpela.textContent = "Fortsätt"; return; }
-    if (st.v >= TVAPI - 1e-9){ st.v = 0; rv.satt(0); }
+    if (st.v >= TVAPI - 1e-9){ st.v = 0; rv.satt(0); st.sedd = [false, false, false]; }
     st.spelar = true; bSpela.textContent = "Pausa";
     sist = null; requestAnimationFrame(bildruta);
   });
@@ -684,22 +756,6 @@ FIG.varv = function(plats, sida){
   plats.lamna = stanna;
   plats.testa = function(v){ markera(st.v, v, -1e9); st.v = v; rv.satt(v); rita(performance.now()); };
   rita(performance.now());
-};
-
-// Steg 5 och sammanfattningen: de tre lösningarna och triangeln
-FIG.tre = function(plats){
-  var svg = nySvg(640, 600); plats.appendChild(svg);
-  var pl = motPlan(svg), g = el("g", {}, svg), e = el("g", {}, svg);
-  pl.cirkel(g, R0); pl.cirkel(g, W.r);
-  hogerled(pl, g);
-  var d = "";
-  ROTTER.forEach(function(v, k){ d += (k ? "L" : "M") + pl.x(R0*Math.cos(v)) + " " + pl.y(R0*Math.sin(v)); });
-  el("path", {d:d + "Z", fill:"rgba(200,30,40,.07)", stroke:ROD, "stroke-width":1.6, "stroke-linejoin":"round"}, g);
-  ROTTER.forEach(function(v){ pl.strale(g, R0*Math.cos(v), R0*Math.sin(v), ROD, 1.4, "1 5"); });
-  ROTTER.forEach(function(v){ pl.punkt(g, R0*Math.cos(v), R0*Math.sin(v), ROD, 7.5); });
-  pl.etiketter(e, pl.ring(W.r));
-  hogerledEtikett(pl, e);
-  ROTTER.forEach(function(v, k){ rotEtikett(pl, e, k); });
 };
 
 /* ===================== reglage ===================== */
@@ -961,7 +1017,7 @@ FIG.verktyg = function(plats, sida){
     }
     polar.hidden = false; vfel.hidden = true; vhuvud.style.visibility = "";
     var a = A.v, b = B.v, W = Math.hypot(a, b), noll = W < 1e-12;
-    var wTex = hogerledTex(A, B);
+    var wTex = hogerledTex(A, B); data.wTex = wTex;
     data.a = a; data.b = b; data.ekv = "\\displaystyle z^{" + n + "} = " + wTex;
     satt(vekv, data.ekv);
     if (noll){
@@ -1010,8 +1066,12 @@ FIG.verktyg = function(plats, sida){
       rader.push("\\displaystyle \\textcolor{#c81e28}{z_{" + k + "}}" + (ungefar ? " \\approx " : " = ") + h);
     }
     data.rotter = rotter; data.rader = rader;
+    // listan har en fast höjd: raderna delar på den och texten krymper först när det blir många
+    var radtal = n >= 6 ? Math.ceil(n/2) : n, radh = Math.min(80, Math.floor(292/radtal));
     lista.className = n >= 6 ? "tva" : "";
-    lista.style.gridTemplateRows = n >= 6 ? "repeat(" + Math.ceil(n/2) + ", auto)" : "";
+    lista.style.gridTemplateRows = n >= 6 ? "repeat(" + radtal + ", auto)" : "";
+    lista.style.setProperty("--radh", radh + "px");
+    lista.style.setProperty("--radfs", (n >= 6 ? 15 : n === 5 ? 17 : 19) + "px");
     lista.replaceChildren();
     rader.forEach(function(t){ var d = document.createElement("div"); d.className = "rad"; satt(d, t); lista.appendChild(d); });
     ritaPlan(n, r, rotter);
@@ -1023,25 +1083,39 @@ FIG.verktyg = function(plats, sida){
     for (var i = 0; i < kand.length; i++) if (kand[i]*p >= min) return kand[i]*p;
     return 10*p;
   }
+  // Samma bild som i genomgången: cirkeln för |z|, cirkeln för |w| och w i rött.
   // tom: bara axlarna (när a eller b inte går att läsa)
   function ritaPlan(n, r, rotter, tom){
     rensa(g);
-    var R = 190, U = r > 0 ? R/r : 190;
+    var d0 = sida.verktygData || {}, wa = d0.a || 0, wb = d0.b || 0, wr = Math.hypot(wa, wb);
+    var R = 230, stor = Math.max(r, wr), U = stor > 0 ? R/stor : 190;
     var pl = Plan(g, {cx:320, cy:320, U:U, halv:300, steg:snyggtSteg(1/U), tfs:22});
     pl.ritaAxlar();
     var fg = el("g", {}, g), e = el("g", {}, g);
     var lapp = rotter.map(function(p){ var ux = Math.cos(p[2]), uy = Math.sin(p[2]); return [pl.x(p[0]) + 34*ux, pl.y(p[1]) - 34*uy]; });
+    var undvik = [];
     if (r > 0){
       pl.cirkel(fg, r);
+      if (Math.abs(wr - r) > 1e-9*wr) pl.cirkel(fg, wr);
+      undvik = undvik.concat(pl.ring(r), pl.ring(wr));
+      // högerledet
+      el("line", {x1:pl.cx, y1:pl.cy, x2:pl.x(wa), y2:pl.y(wb), stroke:ROD, "stroke-width":1.6, "stroke-dasharray":"1 6", "stroke-linecap":"round"}, fg);
       var d = "";
       rotter.forEach(function(p, k){ d += (k ? "L" : "M") + pl.x(p[0]).toFixed(2) + " " + pl.y(p[1]).toFixed(2); });
       el("path", {d:d + (n > 2 ? "Z" : ""), fill:n > 2 ? "rgba(200,30,40,.07)" : "none", stroke:ROD, "stroke-width":1.6, "stroke-linejoin":"round"}, fg);
       rotter.forEach(function(p){ pl.punkt(fg, p[0], p[1], ROD, 7); });
+      pl.punkt(fg, wa, wb, ROD, 8);
+      undvik.push([pl.x(wa), pl.y(wb)]);
     } else if (!tom){
       pl.punkt(fg, 0, 0, ROD, 7);
     }
-    pl.etiketter(e, rotter.map(function(p){ return [pl.x(p[0]), pl.y(p[1])]; }).concat(lapp, r > 0 ? pl.ring(r) : []));
+    pl.etiketter(e, rotter.map(function(p){ return [pl.x(p[0]), pl.y(p[1])]; }).concat(lapp, undvik));
     lapp.forEach(function(q, k){ figM(e, "z_{" + k + "}", q[0], q[1], {fs:29, farg:ROD, ank:"mitt", axel:true}); });
+    if (r > 0 && d0.wTex){
+      var fi = Math.atan2(wb, wa), ux = Math.cos(fi), uy = Math.sin(fi);
+      figM(e, d0.wTex, pl.x(wa) + 20*ux, pl.y(wb) - 20*uy - (uy > -0.3 ? 8 : -22),
+           {fs:24, farg:ROD, ank:ux < -0.3 ? "slut" : ux > 0.3 ? "start" : "mitt", axel:true});
+    }
   }
 
   [va, vb].forEach(function(f){
@@ -1075,46 +1149,51 @@ var stage = document.getElementById("stage"), deck = document.getElementById("de
     bPrev = document.getElementById("prev"), talEl = document.getElementById("tal"),
     slides = Array.prototype.slice.call(deck.querySelectorAll("section"));
 
-// matten i sidorna: .m i löptext, .md i tabeller och .mb som egna rader (båda i displaystil)
-Array.prototype.forEach.call(document.querySelectorAll(".m, .md, .mb"), function(m){
-  var t = m.textContent.trim();
+// matten i sidorna: .m i löptext, .mb som egna rader och celler i härledningar (displaystil)
+Array.prototype.forEach.call(document.querySelectorAll(".m, .mb"), function(m){
+  var t = m.textContent.trim(); if (!t) return;
   satt(m, (m.classList.contains("m") ? "" : "\\displaystyle ") + t);
 });
 
 slides.forEach(function(sl){
   sl.classList.add("slide");
-  var sidan = sl.dataset.figur; if (!sidan) return;
+  var fig = sl.dataset.figur; if (!fig) return;
   var kol = document.createElement("div"); kol.className = "textkol";
   while (sl.firstChild) kol.appendChild(sl.firstChild);
   var plats = document.createElement("div"); plats.className = "figurplats";
   sl.classList.add("tva");
   sl.appendChild(plats); sl.appendChild(kol);
-  FIG[sl.dataset.fig](plats, sl);
+  FIG[fig](plats, sl);
   sl.plats = plats;
 });
 
+// utfällbara ledtrådar och tillägg
+Array.prototype.forEach.call(document.querySelectorAll("button.tips"), function(k){
+  k.addEventListener("click", function(){
+    var ut = k.closest(".lt").querySelector(".ut"); ut.hidden = !ut.hidden; k.classList.toggle("oppen", !ut.hidden); k.blur();
+  });
+});
+
+// marginalen: en rad per del, en prick per sida
 var steg = [];
 slides.forEach(function(sl, i){
   var s = sl.dataset.step || "0", rad = null;
   steg.forEach(function(r){ if (r.step === s) rad = r; });
-  if (!rad){ rad = {step:s, index:[], namn:sl.dataset.railnum, rubrik:sl.dataset.railnamn}; steg.push(rad); }
+  if (!rad){ rad = {step:s, index:[], rubrik:sl.dataset.railnamn}; steg.push(rad); }
   rad.index.push(i);
 });
 steg.forEach(function(rad){
   var row = document.createElement("div"); row.className = "railrow"; row.dataset.step = rad.step;
-  var num = document.createElement("div"); num.className = "railnum";
-  num.textContent = rad.namn || (rad.step === "0" ? "" : (+rad.step >= 9 ? "✓" : rad.step));
-  if (num.textContent) row.appendChild(num);
-  if (rad.rubrik){ var rn = document.createElement("div"); rn.className = "railnamn"; rn.textContent = rad.rubrik; row.appendChild(rn); }
-  row.addEventListener("click", function(){ visa(rad.index[0]); });
+  if (/^[1-9]$/.test(rad.step)){ var num = document.createElement("div"); num.className = "railnum"; num.textContent = rad.step; row.appendChild(num); }
+  if (rad.rubrik){ var rn = document.createElement("div"); rn.className = "railtxt"; rn.textContent = rad.rubrik; row.appendChild(rn); }
+  row.addEventListener("click", function(ev){ if (!ev.target.classList.contains("dot")) visa(rad.index[0]); });
   var dots = document.createElement("div"); dots.className = "raildots";
   rad.index.forEach(function(i){
-    var d = document.createElement("div"); d.className = "dot"; d.dataset.i = i;
+    var d = document.createElement("div"); d.className = "dot"; d.dataset.i = i; d.title = "Sida " + (i + 1);
     d.addEventListener("click", function(){ visa(i); }); dots.appendChild(d);
   });
   row.appendChild(dots); rail.appendChild(row);
 });
-
 
 var n = 0;
 function visa(i){
@@ -1124,29 +1203,35 @@ function visa(i){
   Array.prototype.forEach.call(rail.querySelectorAll(".dot"), function(d){
     var k = +d.dataset.i; d.classList.toggle("now", k === n); d.classList.toggle("done", k < n);
   });
-  var aktivRad = -1;
-  Array.prototype.forEach.call(rail.querySelectorAll(".railrow"), function(r, k){
-    var pa = r.dataset.step === (slides[n].dataset.step || "0");
-    r.classList.toggle("active", pa); if (pa) aktivRad = k;
+  Array.prototype.forEach.call(rail.querySelectorAll(".railrow"), function(r){
+    r.classList.toggle("active", r.dataset.step === (slides[n].dataset.step || "0"));
   });
-  Array.prototype.forEach.call(rail.querySelectorAll(".railrow"), function(r, k){ r.classList.toggle("klar", k < aktivRad); });
+  // textspalter med något som fälls ut: lås läget så att texten inte hoppar när det öppnas
+  var kol = slides[n].querySelector(".textkol");
+  if (kol && kol.querySelector(".lt") && !kol.dataset.last){
+    var ut = Array.prototype.slice.call(kol.querySelectorAll(".lt .ut")), forsta = kol.firstElementChild;
+    var skala = stage.getBoundingClientRect().height/900;
+    var var_ = ut.map(function(u){ return u.hidden; });
+    ut.forEach(function(u){ u.hidden = false; });
+    var mal = forsta.getBoundingClientRect().top;
+    kol.style.alignSelf = "stretch"; kol.style.justifyContent = "flex-start"; kol.style.paddingTop = "0px";
+    kol.style.paddingTop = ((mal - forsta.getBoundingClientRect().top)/skala) + "px";
+    ut.forEach(function(u, k){ u.hidden = var_[k]; }); kol.dataset.last = "1";
+  }
   bPrev.disabled = (n === 0);
   bNext.textContent = (slides[n].dataset.nav || "Nästa") + " ▶";
   talEl.textContent = "Sida " + (n + 1) + " av " + slides.length;
 }
 bNext.addEventListener("click", function(){ visa(n === slides.length - 1 ? 0 : n + 1); });
 bPrev.addEventListener("click", function(){ visa(n - 1); });
-Array.prototype.forEach.call(document.querySelectorAll(".val"), function(b){
-  b.addEventListener("click", function(){
-    var t = b.getAttribute("data-till");
-    visa(t === "verktyg" ? slides.indexOf(document.getElementById("verktyg")) : +t);
-  });
+Array.prototype.forEach.call(document.querySelectorAll("[data-till]"), function(b){
+  b.addEventListener("click", function(){ visa(slides.indexOf(document.getElementById(b.getAttribute("data-till")))); });
 });
 document.addEventListener("keydown", function(e){
   var tag = (e.target.tagName || "").toLowerCase();
   if (tag === "input" || tag === "select" || tag === "textarea") return;
-  if (e.key === "ArrowRight"){ e.preventDefault(); if (n < slides.length - 1) visa(n + 1); }
-  if (e.key === "ArrowLeft"){ e.preventDefault(); if (n > 0) visa(n - 1); }
+  if (e.key === "ArrowRight" || e.key === "PageDown"){ e.preventDefault(); if (n < slides.length - 1) visa(n + 1); }
+  if (e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); if (n > 0) visa(n - 1); }
 });
 function passa(){
   var s = Math.min(window.innerWidth/1600, window.innerHeight/900);
@@ -1155,6 +1240,7 @@ function passa(){
 }
 window.addEventListener("resize", passa); passa(); visa(0);
 document.body.classList.add("klar");
+window.__visa = visa;
 }
 MathJax.startup.promise.then(start);
 })();
