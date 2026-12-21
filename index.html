@@ -145,13 +145,6 @@ const sidor = [
     nyckelord: ["enhetscirkeln", "trigonometri"],
   },
   {
-    titel: "Vinkelmåttet radianer",
-    fil: "radianer.html",
-    beskrivning: "Undersök hur en vinkel kan mätas i antalet radielängder längs cirkelns rand och jämför med grader",
-    kurser: ["matte-fort-1c"],
-    nyckelord: ["enhetscirkeln", "trigonometri", "radianer"],
-  },
-  {
     titel: "Sinussatsen: en triangel eller två?",
     fil: "sinussatsen-tva-losningar.html",
     beskrivning: "Undersök varför sinussatsen ibland ger två olika trianglar",
@@ -178,6 +171,13 @@ const sidor = [
     beskrivning: "Undersök tre funktioner där f″(x) = 0 och se när andraderivatan byter tecken och när den inte gör det",
     kurser: ["matte-fort-1c"],
     nyckelord: ["derivata", "andraderivata", "extrempunkter", "inflexionspunkter"],
+  },
+  {
+    titel: "Vinkelmåttet radianer",
+    fil: "radianer.html",
+    beskrivning: "Undersök hur en vinkel kan mätas i antalet radielängder längs cirkelns rand och jämför med grader",
+    kurser: ["matte-fort-2"],
+    nyckelord: ["enhetscirkeln", "trigonometri", "radianer"],
   },
   {
     titel: "Från sinusvärden i en cirkel till sinuskurvan",
@@ -245,17 +245,6 @@ const sidor = [
     --line: #dbe2e9;
     --accent: #3d6a96;
     --chip: #e8eef4;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #15191e;
-      --panel: #1d232a;
-      --text: #e8edf2;
-      --muted: #9aa5b0;
-      --line: #2e3740;
-      --accent: #8fb3d6;
-      --chip: #262f38;
-    }
   }
   * { box-sizing: border-box; }
   /* Grundstorleken styr allt som anges i rem. 112.5 % ger 18 px i stället för 16 px. */
