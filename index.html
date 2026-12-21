@@ -437,6 +437,39 @@ const sidor = [
     color: var(--muted);
     font-size: 0.85rem;
   }
+
+  /* ===== UTKAST: stramare stil i linje med klickuppgifterna ===== */
+  :root { --bg: #f8fafc; --panel: #ffffff; }
+  h1 { font-size: 2.3rem; font-weight: 700; letter-spacing: -0.02em; }
+  h1::after { content: ""; display: block; width: 7rem; height: 4px; background: var(--accent); margin: 0.9rem 0 0.9rem; }
+  .ingress { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1.1rem; margin-bottom: 2.5rem; }
+
+  h2 {
+    font-size: 0.85rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); border-bottom: 3px solid var(--accent);
+    padding-bottom: 0.5rem; margin: 0;
+  }
+
+  /* kurserna som rader med hårfina linjer i stället för kort */
+  .amne li { margin: 0; }
+  .amne a.kort {
+    background: none; border: none; border-radius: 0;
+    border-bottom: 1px solid var(--line); border-left: 3px solid transparent;
+    padding: 0.7rem 0.4rem 0.7rem 0.75rem;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .amne a.kort:hover { transform: none; border-left-color: var(--accent); border-bottom-color: var(--line); background: var(--chip); }
+  .allaord .ord { padding-top: 0.9rem; }
+
+  .chip { border-radius: 3px; }
+
+  /* kurssidorna: kort kvar men med liten radie och utan lyft */
+  .kort { border-radius: 4px; }
+  .kort:hover, .kort:focus-within { transform: none; }
+
+  .filter { border-radius: 4px; }
+  .filter h3 { color: var(--accent); letter-spacing: 0.15em; }
+  .tillbaka { font-size: 0.9rem; }
 </style>
 </head>
 
