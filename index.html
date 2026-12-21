@@ -229,24 +229,25 @@ const sidor = [
 </script>
 
 <style>
+  /* Färgerna följer klickuppgiften om additionsformlerna: blågrå ramfärg och svalt papper. */
   :root {
-    --bg: #fbfaf8;
-    --panel: #ffffff;
-    --text: #1c1b19;
-    --muted: #6b6862;
-    --line: #e5e2dc;
-    --accent: #2f6f4f;
-    --chip: #f1efe9;
+    --bg: #eef2f6;
+    --panel: #f8fafc;
+    --text: #1c2024;
+    --muted: #626b74;
+    --line: #dbe2e9;
+    --accent: #3d6a96;
+    --chip: #e8eef4;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #16171a;
-      --panel: #1e2024;
-      --text: #ececea;
-      --muted: #9a9892;
-      --line: #2e3136;
-      --accent: #7fb99a;
-      --chip: #2a2d32;
+      --bg: #15191e;
+      --panel: #1d232a;
+      --text: #e8edf2;
+      --muted: #9aa5b0;
+      --line: #2e3740;
+      --accent: #8fb3d6;
+      --chip: #262f38;
     }
   }
   * { box-sizing: border-box; }
@@ -259,7 +260,7 @@ const sidor = [
     color: var(--text);
     font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  main { max-width: 64rem; margin: 0 auto; }
+  main { max-width: 72rem; margin: 0 auto; }
   h1 {
     font-size: 2.1rem;
     font-weight: 650;
@@ -267,24 +268,32 @@ const sidor = [
     line-height: 1.25;
     margin: 0 0 0.35rem;
   }
-  .ingress { color: var(--muted); margin: 0 0 3rem; }
+  .ingress { color: var(--muted); margin: 0 0 2.25rem; }
   .overrubrik {
     font-size: 0.8rem; font-weight: 650; letter-spacing: 0.08em;
     text-transform: uppercase; color: var(--muted); margin: 0 0 0.2rem;
   }
 
-  /* Ämnena ligger sida vid sida på breda skärmar och staplas på smala. */
+  /* Fysik, Matematik och Nyckelord ligger i tre kolumner på en laptopskärm.
+     Mellanbredd: ämnena i två kolumner och nyckelorden under, över hela bredden.
+     Smal skärm: allt staplas. */
   .amnen {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 2.5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 2rem;
     align-items: start;
   }
-  @media (max-width: 44rem) {
+  @media (max-width: 60rem) {
+    .amnen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .amnen .allaord { grid-column: 1 / -1; }
+  }
+  @media (max-width: 40rem) {
     .amnen { grid-template-columns: minmax(0, 1fr); }
   }
 
-  .amne { min-width: 0; margin-bottom: 2.5rem; }
+  /* Kolumnerna är behållare, så att texten i korten kan följa kolumnens bredd
+     (cqi = en procent av kolumnens bredd). */
+  .amne { min-width: 0; margin-bottom: 2.5rem; container-type: inline-size; }
   h2 {
     font-size: 1.4rem;
     font-weight: 650;
@@ -309,6 +318,25 @@ const sidor = [
     transition: border-color 0.15s ease, transform 0.15s ease;
   }
   a.kort { padding: 0.95rem 1.1rem; }
+
+  /* Kurskorten på startsidan: kursnamn och antal sidor på samma rad, tätare kort.
+     Textstorleken krymper med kolumnen men aldrig under en läsbar gräns. */
+  .amne a.kort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.1rem 0.8rem;
+    padding: 0.6rem 0.9rem;
+    line-height: 1.35;
+  }
+  .amne li { margin-bottom: 0.45rem; }
+  .amne a.kort .titel { font-size: clamp(0.88rem, 4.6cqi, 1.02rem); }
+  .amne a.kort .beskrivning {
+    font-size: clamp(0.78rem, 3.9cqi, 0.88rem);
+    margin-top: 0;
+    white-space: nowrap;
+  }
   .kort:hover, .kort:focus-within {
     border-color: var(--accent);
     transform: translateY(-1px);
@@ -339,9 +367,8 @@ const sidor = [
   .chip .antal { opacity: 0.7; margin-left: 0.3rem; }
 
   /* Nyckelordsraden på startsidan */
-  .allaord { margin-top: 0.5rem; }
-  .allaord .ord { padding: 0; gap: 0.5rem; }
-  .allaord .chip { font-size: 0.85rem; padding: 0.3rem 0.8rem; }
+  .allaord .ord { padding: 0; gap: 0.4rem; }
+  .allaord .chip { font-size: clamp(0.76rem, 3.6cqi, 0.85rem); padding: 0.25rem 0.7rem; }
 
   /* Kurs- och nyckelordssidorna: två kort bredvid varandra, ett per rad på smala skärmar. */
   .tillbaka {
@@ -574,17 +601,18 @@ const sidor = [
       kolumn.appendChild(lista);
       amnen.appendChild(kolumn);
     });
-    ut.appendChild(amnen);
 
+    // Nyckelorden blir en egen kolumn bredvid ämnena
     const ord = allaNyckelord();
     if (ord.length) {
-      const sektion = el("section", "allaord");
+      const sektion = el("section", "amne allaord");
       sektion.appendChild(el("h2", "", "Nyckelord"));
       const rad = el("div", "ord");
       ord.forEach(function (o) { rad.appendChild(chip(o.ord, null, o.antal)); });
       sektion.appendChild(rad);
-      ut.appendChild(sektion);
+      amnen.appendChild(sektion);
     }
+    ut.appendChild(amnen);
   }
 
   function tillbakaLank() {
