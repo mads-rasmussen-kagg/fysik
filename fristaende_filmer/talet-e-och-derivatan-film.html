@@ -136,12 +136,13 @@ h4{font-size:28px;font-weight:700;line-height:1.2}
 #filmmoment button:hover,#filmmoment button.nu{color:var(--ram)}
 #filmmoment button.nu{font-weight:700}
 #filmklocka{flex:none;width:100px;font-size:18px;line-height:34px;color:var(--gra);text-align:right;font-variant-numeric:tabular-nums}
-#stangfilm{position:absolute;right:70px;top:42px}
+#stangfilm{position:absolute;right:70px;top:42px;display:none}
+.filmlage #stangfilm{display:flex}
 #stang{position:absolute;right:70px;top:42px;z-index:1}
-/* Startskärmen i den fristående filmen: text till vänster och filmens första bild till höger */
-#start{position:absolute;left:90px;top:0;width:720px;height:900px;display:flex;flex-direction:column;
+/* Filmens startskärm: text till vänster och filmens första bild till höger. Den syns i startlage. */
+#start{position:absolute;left:90px;top:0;width:720px;height:900px;display:none;flex-direction:column;
   justify-content:center;align-items:flex-start}
-#start[hidden]{display:none}
+.startlage #start{display:flex}
 #start h1{font-size:60px;font-weight:700;letter-spacing:-.015em;line-height:1.15;white-space:nowrap}
 #start .strecket{width:180px;height:4px;margin:30px 0 32px}
 #start p{font-size:25px;line-height:1.5;white-space:nowrap}
@@ -320,9 +321,10 @@ h4{font-size:28px;font-weight:700;line-height:1.2}
       <div id="filmklocka"></div>
     </div>
   </div>
-  <!-- Fristående film (talet-e-och-derivatan-film.html): samma film som bakom knappen "Se en inspelad genomgång" i
-       talet-e-och-derivatan.html, men utan demon och med den här startskärmen först.
+  <!-- Fristående film (talet-e-och-derivatan-film.html): samma film som bakom knappen "Se en
+       inspelad genomgång" i talet-e-och-derivatan.html, men utan demon.
        Byggs med bygg.py ur samma källor som demon. Ändra aldrig i den byggda filen. -->
+  <!-- Filmens startskärm. Den är samma i demon och i den fristående filmen. -->
   <div id="start">
     <h1>Talet <span class="mj"><svg style="vertical-align: -0.025ex;" xmlns="http://www.w3.org/2000/svg" width="1.054ex" height="1.025ex" role="img" focusable="false" viewBox="0 -442 466 453" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D452" d="M39 168Q39 225 58 272T107 350T174 402T244 433T307 442H310Q355 442 388 420T421 355Q421 265 310 237Q261 224 176 223Q139 223 138 221Q138 219 132 186T125 128Q125 81 146 54T209 26T302 45T394 111Q403 121 406 121Q410 121 419 112T429 98T420 82T390 55T344 24T281 -1T205 -11Q126 -11 83 42T39 168ZM373 353Q367 405 305 405Q272 405 244 391T199 357T170 316T154 280T149 261Q149 260 169 260Q282 260 327 284T373 353Z"></path></g></g></g></svg></span> och<br>derivatan av <span class="mj"><svg style="vertical-align: -0.023ex;" xmlns="http://www.w3.org/2000/svg" width="2.3ex" height="1.551ex" role="img" focusable="false" viewBox="0 -675.5 1016.5 685.5" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msup"><g data-mml-node="mi"><path data-c="1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path></g><g data-mml-node="mi" transform="translate(562,363) scale(0.707)"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path></g></g></g></g></svg></span></h1>
     <div class="strecket"></div>
@@ -599,17 +601,20 @@ h4{font-size:28px;font-weight:700;line-height:1.2}
     spar.addEventListener("pointerup", slapp);
     spar.addEventListener("pointercancel", slapp);
 
-    // Den fristående filmen: startskärmen visar filmens första bild, och filmen börjar
-    // först när man trycker på knappen.
-    fore = true;
-    scen.classList.add("filmlage", "startlage"); svg.classList.add("medfp");
-    paus(); visa();
+    // Startskärmen visar filmens första bild. Filmen börjar först när man trycker på knappen där.
+    function start(){
+      paus(); t = 0; el.hidden = true;
+      scen.classList.add("filmlage", "startlage"); svg.classList.add("medfp");
+      visa();
+    }
     id("filmlangd").textContent = mmss(LANGD);
     id("startknapp").addEventListener("click", function(){
-      scen.classList.remove("startlage"); id("start").hidden = true; el.hidden = false;
+      scen.classList.remove("startlage"); el.hidden = false;
       t = 0; visa(); spela();
       bSpela.focus({preventScroll: true});
     });
+    fore = true;
+    start();
     return {oppen: function(){ return !!fore; }, satt: function(x){ paus(); satt(x); }, langd: LANGD};
   })();
   window.__film = film;
