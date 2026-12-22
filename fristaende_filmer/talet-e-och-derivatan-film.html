@@ -21,7 +21,7 @@ svg.halo g[stroke]{stroke:#f8fafc;stroke-width:180px;stroke-linejoin:round;paint
 
 #panel{position:absolute;left:965px;top:45px;width:585px;font-size:21px}
 /* Panelens delar skiljs åt av luft och en tunn linje */
-.del{padding:32px 0;border-top:1px solid #d3dce5}
+.del{padding:27px 0;border-top:1px solid #d3dce5}
 .del.forsta{padding-top:0;border-top:none}
 h3{font-size:38px;font-weight:700;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
 .strecket{height:3px;background:var(--ram);margin-top:14px}
@@ -67,7 +67,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid rgba(61,
 .tabell .pre{text-align:right;padding-right:.28em;font-size:1.15em}
 .tabell .val{font-size:1.15em}
 
-label.vaxel{display:inline-flex;align-items:center;gap:14px;cursor:pointer;touch-action:manipulation}
+label.vaxel{display:flex;width:max-content;margin-top:24px;align-items:center;gap:14px;cursor:pointer;touch-action:manipulation}
 label.vaxel input{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:5px;
   border:2px solid var(--ram);background:#fff;cursor:pointer;flex:none;display:grid;place-content:center}
 label.vaxel input:checked{background:var(--ram)}
@@ -80,7 +80,6 @@ label.vaxel .mj{font-size:1.12em}
 #slutsats.pa{visibility:visible}
 #slutsats .mj{font-size:1.12em}
 
-.sistrad{display:flex;align-items:center;justify-content:space-between}
 
 /* Fördjupningen ligger som ett överlägg över hela scenen */
 #djup{position:absolute;inset:0;background:var(--papper);z-index:5;font-size:21px}
@@ -105,7 +104,7 @@ h4{font-size:28px;font-weight:700;line-height:1.2}
 .slut{line-height:1.6;margin-top:24px;border-left:4px solid var(--ram);padding-left:16px}
 .slut .mj{font-size:1.12em}
 /* Filmen: figuren krymper lite, så att tidslinjen får plats under den */
-.knappar{display:flex;gap:10px}
+.knappar{display:flex;gap:14px}
 #oppnafilm svg{width:15px;height:15px;fill:currentColor;margin-right:7px}
 .filmlage #fig{transform:scale(.89);transform-origin:0 0;left:45px;cursor:default;touch-action:auto}
 .filmlage #panel,.filmlage #pp{display:none}
@@ -321,7 +320,7 @@ h4{font-size:28px;font-weight:700;line-height:1.2}
       <div id="filmklocka"></div>
     </div>
   </div>
-  <!-- Fristående film (talet-e-och-derivatan-film.html): samma film som bakom knappen Film i
+  <!-- Fristående film (talet-e-och-derivatan-film.html): samma film som bakom knappen "Se en inspelad genomgång" i
        talet-e-och-derivatan.html, men utan demon och med den här startskärmen först.
        Byggs med bygg.py ur samma källor som demon. Ändra aldrig i den byggda filen. -->
   <div id="start">
