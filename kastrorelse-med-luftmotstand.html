@@ -24,7 +24,12 @@
   en egen skala, PX_V bildpunkter per m/s. Alla pilar börjar vid kulans
   kant, så att hela längden syns.
 
-  Flygningen visas i verklig tid och kan pausas. Hela scenen är 1600 x 900 och skalas som
+  Flygningen visas i verklig tid och kan pausas. I pausläget går det att dra
+  kulan fram och tillbaka längs banan. Dragningen flyttar bara tiden t, så
+  pilarna och jämförelsekulan följer med, och Fortsätt spelar vidare därifrån.
+  Den del av banan som kulan har dragits tillbaka från ligger kvar ljusare.
+  Är jämförelsen på går det lika bra att dra i den ihåliga kulan.
+  Jämförelsen kan slås på och av när som helst utan att kastet börjar om. Hela scenen är 1600 x 900 och skalas som
   en enhet till fönstret.
 -->
 <style>
@@ -53,7 +58,11 @@
   .strecket{height:3px;background:var(--ram);margin-top:16px}
 
   svg#fig{position:absolute;left:0;top:0;width:1600px;height:900px}
-  svg text{fill:var(--blackish)}
+  svg text{fill:var(--blackish);-webkit-user-select:none;user-select:none}
+  /* Osynliga greppytor över kulorna, större än kulorna så att de går att träffa med fingret */
+  .grepp{fill:transparent;pointer-events:none}
+  .grepp.aktiv{pointer-events:all;cursor:grab;touch-action:none}
+  .grepp.drar{cursor:grabbing}
   svg .m{font-family:"LMM","Latin Modern Math","Latin Modern Roman","Cambria Math","Times New Roman",serif}
   /* Pappersfärgad gloria runt texten, så att pilnamnen syns även där de hamnar på banan */
   svg .m{paint-order:stroke;stroke:var(--papper);stroke-width:5px;stroke-linejoin:round}
@@ -165,6 +174,7 @@
   var PX_G = 100;                   // tyngdkraftspilens längd
   var PX_V = 3.2;                   // bildpunkter per m/s för hastighetspilen
   var KR = 11;                      // kulans radie
+  var GREPP = 34;                   // greppytans radie när kulan går att dra
   var MINTID = 4;                   // kortaste uppspelningstid för ett kast, sekunder
 
   /* ---------- fysik ---------- */
@@ -264,8 +274,13 @@
   var tabell = document.getElementById("resultat");
   var v0, vinkel, k, pR, pI, skala, jamfor = false;
   var lage = "vilar", t = 0, raf = null, forra = 0, paus = false;
+  var tMax = 0;                     // längst fram i banan som kulan har varit i det här kastet
+  var drag = null;                  // pågående dragning: {id, pts, i, ox, oy}
 
   var stat = el("g", {}), dyn = el("g", {});
+  // Greppytorna ligger utanför dyn, som ritas om varje bildruta. Annars skulle
+  // elementet man håller i försvinna mitt i dragningen.
+  var greppI = el("circle", {r:GREPP, class:"grepp"}), greppR = el("circle", {r:GREPP, class:"grepp"});
 
   function berakna(){
     v0 = +gFart.value; vinkel = +gVinkel.value; k = kFranGlid(+gLuft.value);
@@ -322,6 +337,7 @@
     }
     // Den verkliga banan fram till nu
     if (lage !== "vilar"){
+      if (tMax > t) el("path", {d:vag(pR, Math.min(tMax, TR)), fill:"none", stroke:"#cbc8bd", "stroke-width":2.6, "stroke-linejoin":"round"}, dyn);
       el("path", {d:vag(pR, Math.min(t, TR)), fill:"none", stroke:"var(--blackish)", "stroke-width":2.6, "stroke-linejoin":"round"}, dyn);
     }
 
@@ -370,6 +386,11 @@
       }
     }
     el("circle", {cx:cx, cy:cy, r:KR, fill:"#e8e6de", stroke:"var(--linje)", "stroke-width":1.8}, dyn);
+
+    greppR.setAttribute("cx", cx); greppR.setAttribute("cy", cy);
+    greppR.classList.toggle("aktiv", dragbar());
+    greppI.classList.toggle("aktiv", dragbar() && jamfor);
+    if (jamfor){ greppI.setAttribute("cx", sx(q.x)); greppI.setAttribute("cy", sy(q.y)); }
   }
 
   function fyllResultat(){
@@ -390,30 +411,39 @@
     // Under flygningen blir huvudknappen en pausknapp, så att man kan stanna
     // och titta på pilarna var som helst i banan.
     knappS.textContent = flyger ? (paus ? "Fortsätt" : "Pausa") : (lage === "landad" ? "Skjut igen" : "Skjut i väg");
+    visaTempo();
     tabell.classList.toggle("syns", lage === "landad");
     tabell.classList.toggle("jamfor", jamfor);
   }
 
   /* ---------- förlopp ---------- */
+  var tempo = 1;
+  function visaTempo(){
+    document.getElementById("tempo").textContent =
+      dragbar() ? "Dra i kulan för att flytta den längs banan" :
+      lage === "flyger" && tempo < 0.95 ? "Spelas upp " + (1/tempo).toFixed(1) + " gånger långsammare än i verkligheten" : "";
+  }
   function stoppa(){ if (raf) cancelAnimationFrame(raf); raf = null; }
-  function nyttKast(){ document.getElementById("tempo").textContent = ""; stoppa(); lage = "vilar"; t = 0; berakna(); uppdateraKontroller(); rita(); }
+  function nyttKast(){ stoppa(); lage = "vilar"; t = 0; berakna(); uppdateraKontroller(); rita(); }
+
+  // Kastet är slut när alla kulor som visas har landat
+  function sluttid(){ return Math.max(pR[pR.length-1].t, jamfor ? pI[pI.length-1].t : 0); }
 
   function skjut(){
-    stoppa(); lage = "flyger"; t = 0; paus = false; forra = performance.now();
-    uppdateraKontroller();
-    var slut = Math.max(pR[pR.length-1].t, jamfor ? pI[pI.length-1].t : 0);
+    stoppa(); lage = "flyger"; t = 0; tMax = 0; paus = false; forra = performance.now();
     // Korta kast spelas upp långsammare så att varje kast tar minst MINTID
     // sekunder på skärmen. Annars far kulan förbi på en låg bana innan man
     // hunnit se den. Långa kast går i verklig tid. Flygtiden i tabellen är
-    // alltid den verkliga.
-    var tempo = slut/Math.max(slut, MINTID);
-    var tEl = document.getElementById("tempo");
-    tEl.textContent = tempo < 0.95 ? "Spelas upp " + (1/tempo).toFixed(1) + " gånger långsammare än i verkligheten" : "";
+    // alltid den verkliga. Tempot bestäms när kulan skjuts i väg och ändras
+    // inte om jämförelsen slås på eller av under flygningen.
+    tempo = sluttid()/Math.max(sluttid(), MINTID);
+    uppdateraKontroller();
     function ruta(nu){
       if (!paus) t += tempo*Math.min(0.1, (nu - forra)/1000);
       forra = nu;
-      if (t >= slut){
-        t = slut; lage = "landad"; tEl.textContent = ""; fyllResultat(); rita(); uppdateraKontroller(); raf = null; return;
+      tMax = Math.max(tMax, t);
+      if (!paus && t >= sluttid()){
+        t = sluttid(); lage = "landad"; fyllResultat(); rita(); uppdateraKontroller(); raf = null; return;
       }
       rita();
       raf = requestAnimationFrame(ruta);
@@ -428,10 +458,69 @@
   });
   knappJ.addEventListener("click", function(){
     jamfor = !jamfor;
-    if (lage !== "vilar"){ stoppa(); lage = "vilar"; t = 0; document.getElementById("tempo").textContent = ""; }
+    // Kastet påverkas inte. Har kulan redan landat ställs även jämförelsekulan
+    // där den landar, så att bilden stämmer med tabellen.
+    if (lage === "landad") t = sluttid();
     uppdateraKontroller(); rita();
   });
   document.getElementById("nollstall").addEventListener("click", nyttKast);
+
+  /* ---------- dra i kulan när kastet är pausat ---------- */
+  function dragbar(){ return lage === "flyger" && paus; }
+  // Pekarens läge i scenens koordinater
+  function pekare(e){
+    var r = svg.getBoundingClientRect();
+    return {x:(e.clientX - r.left)*1600/r.width, y:(e.clientY - r.top)*900/r.height};
+  }
+  // Punkten på banan närmast (x, y). Sökningen börjar där kulan är och följer
+  // banan, så att kulan inte hoppar mellan uppvägen och nedvägen i ett brant
+  // kast. Först när handen är klart närmare den andra sidan byter den.
+  function narmast(pts, i, x, y){
+    function av(j){ return Math.hypot(sx(pts[j].x) - x, sy(pts[j].y) - y); }
+    var basta = 0, j;
+    for (j = 1; j < pts.length; j++) if (av(j) < av(basta)) basta = j;
+    while (i + 1 < pts.length && av(i + 1) < av(i)) i++;
+    while (i > 0 && av(i - 1) < av(i)) i--;
+    return av(basta) < av(i) - 40 ? basta : i;
+  }
+  function borjaDra(e){
+    if (!dragbar() || drag || (e.pointerType === "mouse" && e.button !== 0)) return;
+    var m = pekare(e);
+    function kula(pts){
+      var p = vid(pts, t), i = 0;
+      while (i + 1 < pts.length && pts[i + 1].t <= t) i++;
+      return {id:e.pointerId, pts:pts, i:i, ox:m.x - sx(p.x), oy:m.y - sy(p.y)};
+    }
+    var a = kula(pR), b = jamfor ? kula(pI) : null;
+    drag = b && Math.hypot(b.ox, b.oy) < Math.hypot(a.ox, a.oy) ? b : a;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    greppR.classList.add("drar"); greppI.classList.add("drar");
+    e.preventDefault();
+  }
+  function dra(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!dragbar() || (drag.pts === pI && !jamfor)){ slutaDra(e); return; }
+    var m = pekare(e), pts = drag.pts;
+    drag.i = narmast(pts, drag.i, m.x - drag.ox, m.y - drag.oy);
+    // Stannar strax före nedslaget, så att pilarna syns ända fram till marken
+    t = Math.min(pts[drag.i].t, pts[pts.length - 1].t - 0.001);
+    tMax = Math.max(tMax, t);
+  }
+  function slutaDra(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    greppR.classList.remove("drar"); greppI.classList.remove("drar");
+  }
+  [greppR, greppI].forEach(function(g){
+    g.addEventListener("pointerdown", borjaDra);
+    g.addEventListener("pointermove", dra);
+    g.addEventListener("pointerup", slutaDra);
+    g.addEventListener("pointercancel", slutaDra);
+    g.addEventListener("lostpointercapture", slutaDra);
+    // touch-action räcker inte på former inuti en svg: utan det här tar webbläsaren
+    // över gesten som skrollning och dragningen avbryts efter en liten bit.
+    g.addEventListener("touchstart", function(e){ if (dragbar()) e.preventDefault(); }, {passive:false});
+  });
 
   /* ---------- skala scenen till fönstret ---------- */
   function passa(){
