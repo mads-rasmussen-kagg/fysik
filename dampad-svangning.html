@@ -7,15 +7,26 @@
 <!--
   dampad-svangning.html
 
-  En pendel släpps från 32° och svänger med olika grad av dämpning. Till
-  höger ritas utslaget mot tiden medan pendeln svänger, i mitten visar en
-  stapel hur energin fördelas mellan lägesenergi, rörelseenergi och värme.
+  En pendel släpps från 32° och svänger med olika grad av dämpning. Bredvid
+  pendeln visar tre staplar hur energin fördelas mellan potentiell energi,
+  rörelseenergi och värme. Under dem ritas utslaget mot tiden medan pendeln
+  svänger. Alla kontroller står i en spalt till höger, som i energiprincipen.html,
+  och amplitudkurvans knapp står i höjd med grafen.
 
   Modellen är den linjära dämpade svängningen
       θ'' + 2ζω₀θ' + ω₀²θ = 0,   θ(0) = θ₀, θ'(0) = 0,
   löst exakt i alla tre fallen (underdämpad, kritisk, överdämpad).
-  Energin räknas i samma modell: lägesenergin ∝ θ², rörelseenergin ∝ (θ'/ω₀)²,
+  Energin räknas i samma modell: potentiella energin ∝ θ², rörelseenergin ∝ (θ'/ω₀)²,
   normerat så att startenergin är 1. Det som saknas till 1 är värme.
+
+  Energistaplarna har samma form som i energiprincipen.html: tre staplar
+  bredvid varandra som alla står på golvet. Det mörka strecket över de två
+  första är den mekaniska energin, och ramarna når upp dit, så det som saknas
+  i den ena står i den andra. Den streckade linjen är energin från början.
+
+  Dämpningen anges som talet ζ, där 1.00 är kritisk dämpning. (Procent prövades,
+  men värden över 100 % läses fel.) Reglaget går i steg om 0.01, så att talet som
+  visas alltid är precis det modellen räknar med och 0.00 verkligen är odämpat.
 
   Amplitudkurvan θ₀e^(−ζω₀t) är bara en gräns för kurvan när ζ < 1. Vid
   kritisk och överdämpad rörelse ligger kurvan ovanför den, så knappen
@@ -31,7 +42,7 @@
     --rod:#c81e28; --bla:#145ab4; --gron:#148246; --ram:#5a8c3c;
     --papper:#fbfaf6; --blackish:#1d1d1b; --gra:#6b6b66; --ljusgra:#eceae2;
     --linje:#2b2b28; --tunn:#b0aea6; --rutnat:#e6e3da;
-    --lage:#145ab4; --rorelse:#c81e28; --varme:#d9d5ca;
+    --lage:#86aedb; --rorelse:#e99a8d; --varme:#e8dcc0; --stapellinje:#6b6b66; --mekmark:#3a3a37;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden;background:#dcdad2}
@@ -54,15 +65,13 @@
   svg .m{font-family:"LMM","Latin Modern Math","Latin Modern Roman","Cambria Math","Times New Roman",serif}
   svg .h{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
 
-  #kontroller{
-    position:absolute;left:62px;top:722px;width:1476px;
-    display:flex;justify-content:space-between;align-items:flex-end;
-  }
-  .dampning .rad{display:flex;align-items:baseline;gap:14px;font-size:22px}
-  .dampning .namn{font-weight:700}
-  .dampning #regim{color:var(--ram);font-weight:700}
+  #kontroller{position:absolute;left:1200px;top:160px;width:338px}
+  .namn{font-size:22px;font-weight:700}
+  .varderad{display:flex;justify-content:space-between;align-items:baseline}
+  #dampvarde{font-size:22px;font-weight:700;color:var(--ram)}
+  .enhet{font-size:18px;color:var(--gra);margin-top:6px;line-height:27px}
   input[type=range]{
-    -webkit-appearance:none;appearance:none;display:block;width:520px;height:40px;margin:6px 0 10px;
+    -webkit-appearance:none;appearance:none;display:block;width:338px;height:40px;margin:8px 0 12px;
     background:transparent;touch-action:manipulation;cursor:pointer;
   }
   input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#d6d3c8}
@@ -75,8 +84,11 @@
     width:22px;height:22px;border-radius:50%;
     background:var(--blackish);border:5px solid var(--papper);box-shadow:0 0 0 2px var(--blackish);
   }
-  .val{display:flex;gap:10px}
-  .knappar{display:flex;gap:14px;align-items:center}
+  .val{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tempo{margin-top:36px}
+  .tempo .val{margin-top:12px}
+  .knappar{display:flex;gap:14px;margin-top:40px}
+  #enveloppknapp{position:absolute;left:0;top:478px;width:338px}
   button{
     font-family:inherit;font-size:20px;cursor:pointer;touch-action:manipulation;
     border-radius:6px;border:1.8px solid #c6c3b7;background:#fff;
@@ -84,9 +96,10 @@
   }
   button:hover:not(:disabled){border-color:var(--ram);color:var(--ram)}
   button:disabled{opacity:.3;cursor:default}
-  .val button{font-size:18px;padding:9px 15px}
+  .val button{font-size:18px;padding:10px 0}
   button.vald{border-color:var(--ram);color:var(--ram);background:#f2f5ec;font-weight:700}
-  #slapp{background:var(--ram);border-color:var(--ram);color:#fff;font-weight:700;padding:13px 30px}
+  #slapp{background:var(--ram);border-color:var(--ram);color:#fff;font-weight:700;padding:13px 0;width:202px}
+  #nollstall{width:122px;padding:13px 0}
   #slapp:hover:not(:disabled){background:#4c7a31;border-color:#4c7a31;color:#fff}
 </style>
 </head>
@@ -97,19 +110,22 @@
     <div class="strecket"></div>
   </div>
 
-  <svg id="fig" viewBox="0 0 1600 900" aria-label="Pendel, energistapel och graf över utslaget mot tiden"></svg>
+  <svg id="fig" viewBox="0 0 1600 900" aria-label="Pendel, energistaplar och graf över utslaget mot tiden"></svg>
 
   <div id="kontroller">
-    <div class="dampning">
-      <div class="rad"><span class="namn">Dämpning:</span><span id="regim"></span></div>
-      <input id="glid" type="range" min="0" max="1000" value="173" aria-label="Dämpning">
-      <div class="val" id="val"></div>
+    <div class="varderad"><span class="namn">Dämpning</span><span id="dampvarde"></span></div>
+    <div class="enhet">1.00 är kritisk dämpning</div>
+    <input id="glid" type="range" min="0" max="1000" value="173" aria-label="Dämpning">
+    <div class="val" id="val"></div>
+    <div class="tempo">
+      <div class="namn">Tempo</div>
+      <div class="val" id="tempo"></div>
     </div>
     <div class="knappar">
-      <button id="enveloppknapp">Visa amplitudkurvan</button>
-      <button id="nollstall">Nollställ</button>
       <button id="slapp">Släpp pendeln</button>
+      <button id="nollstall">Nollställ</button>
     </div>
+    <button id="enveloppknapp">Visa amplitudkurvan</button>
   </div>
 </div>
 
@@ -126,7 +142,8 @@
 
   // Glidaren går kvadratiskt i dämpningen så att de svaga dämpningarna,
   // där det mesta händer, får en rimlig del av glidarvägen.
-  function zetaFranGlid(v){ var u = v/1000; return 2*u*u; }
+  // Avrundas till två decimaler, samma tal som visas.
+  function zetaFranGlid(v){ var u = v/1000; return Math.round(200*u*u)/100; }
   function glidFranZeta(z){ return Math.round(1000*Math.sqrt(z/2)); }
 
   // Utslag och vinkelhastighet vid tiden t, exakt lösning.
@@ -141,14 +158,6 @@
     return [TH0*e*(Math.cosh(g*t) + a/g*Math.sinh(g*t)), -TH0*e*W0*W0/g*Math.sinh(g*t)];
   }
 
-  function regim(z){
-    if (z < 0.02) return "ingen";
-    if (z < 0.3)  return "svagt dämpad";
-    if (z < 0.97) return "dämpad";
-    if (z < 1.03) return "kritiskt dämpad";
-    return "överdämpad";
-  }
-
   var FORVAL = [
     {namn:"Odämpad", z:0},
     {namn:"Svagt dämpad", z:0.06},
@@ -157,9 +166,10 @@
   ];
 
   /* ---------- geometri ---------- */
-  var PX = 300, PY = 196, L = 420, R = 26;        // pendel
-  var EX = 612, EW = 66, ET = 236, EB = 616;       // energistapel
-  var GX0 = 820, GX1 = 1530, GT = 196, GB = 616;   // graf
+  var PX = 300, PY = 172, L = 330, R = 24;        // pendel
+  var EX = 660, EW = 90, ET = 202, EB = 502;       // energistaplar
+  var XR = EX + EW + 16, XV = XR + EW + 44, ES = XV + EW;  // rörelse, värme, högerkant
+  var GX0 = 130, GX1 = 1120, GT = 626, GB = 826;   // graf
   var GM = (GT + GB)/2, GS = (GB - GT)/2/(35*Math.PI/180);  // 35° ger luft över 32°
 
   /* ---------- hjälpare ---------- */
@@ -182,8 +192,8 @@
 
   // Taket med skraffering, samma ritsätt som marken i lutande plan
   var tak = el("g", {stroke:"#9a978f", "stroke-width":1.1}, stat);
-  for (var x = 196; x < 404; x += 18) el("line", {x1:x, y1:PY, x2:x+13, y2:PY-13}, tak);
-  el("line", {x1:190, y1:PY, x2:410, y2:PY, stroke:"#4a4a46", "stroke-width":1.6}, stat);
+  for (var x = PX-104; x < PX+104; x += 18) el("line", {x1:x, y1:PY, x2:x+13, y2:PY-13}, tak);
+  el("line", {x1:PX-110, y1:PY, x2:PX+110, y2:PY, stroke:"#4a4a46", "stroke-width":1.6}, stat);
 
   // Viloläget och startamplitudens båge
   el("line", {x1:PX, y1:PY, x2:PX, y2:PY+L+R+24, stroke:"#b8b5ac", "stroke-width":1.2, "stroke-dasharray":"5 5"}, stat);
@@ -191,18 +201,13 @@
   el("path", {d:"M "+(PX-bx)+" "+(PY+by)+" A "+L+" "+L+" 0 0 0 "+(PX+bx)+" "+(PY+by),
     fill:"none", stroke:"#cfccc2", "stroke-width":1.2, "stroke-dasharray":"3 5"}, stat);
 
-  // Energistapelns ram och teckenförklaring
-  text("Energi", {x:EX+EW/2, y:ET-18, "font-size":21, "font-weight":700, "text-anchor":"middle", class:"h"}, stat);
-  var fork = [["Värme","--varme"],["Rörelseenergi","--rorelse"],["Lägesenergi","--lage"]];
-  fork.forEach(function(f, i){
-    var y = EB + 34 + i*28;
-    el("rect", {x:EX-28, y:y-15, width:17, height:17, fill:"var("+f[1]+")", stroke:"#8d8b84", "stroke-width":0.8}, stat);
-    text(f[0], {x:EX-2, y:y, "font-size":19, class:"h"}, stat);
+  // Energistaplarnas rubrik, namn och teckenförklaring
+  text("Energi", {x:(EX+ES)/2, y:ET-18, "font-size":21, "font-weight":700, "text-anchor":"middle", class:"h"}, stat);
+  [["Potentiell", EX], ["Rörelse", XR], ["Värme", XV]].forEach(function(f){
+    text(f[0], {x:f[1]+EW/2, y:EB+30, "font-size":19, "text-anchor":"middle", class:"h"}, stat);
   });
-  // Markören för den mekaniska energin (läges- plus rörelseenergi) i förklaringen
-  var ym = EB + 34 + 3*28;
-  el("polygon", {points:(EX-28)+","+(ym-6.5)+" "+(EX-12)+","+(ym-14.5)+" "+(EX-12)+","+(ym+1.5), fill:"var(--blackish)"}, stat);
-  text("Mekanisk energi", {x:EX-2, y:ym, "font-size":19, class:"h"}, stat);
+  el("line", {x1:EX+64, y1:EB+58, x2:EX+98, y2:EB+58, stroke:"var(--mekmark)", "stroke-width":1.8}, stat);
+  text("Mekanisk energi", {x:EX+110, y:EB+64, "font-size":19, class:"h"}, stat);
 
   // Grafens rutnät och axlar
   [-30, -15, 15, 30].forEach(function(g){
@@ -214,7 +219,7 @@
     el("line", {x1:gx(s), y1:GT, x2:gx(s), y2:GB, stroke:"var(--rutnat)", "stroke-width":1}, stat);
     if (s < TTOT - 1e-9) text(String(s), {x:gx(s), y:GB+30, "font-size":22, "text-anchor":"middle", class:"m"}, stat);
   }
-  [-30, -15, 0, 15, 30].forEach(function(g){
+  [-30, 0, 30].forEach(function(g){
     text(minus(g) + "°", {x:GX0-12, y:gy(g*Math.PI/180)+7, "font-size":22, "text-anchor":"end", class:"m"}, stat);
   });
   el("line", {x1:GX0, y1:GM, x2:GX1, y2:GM, stroke:"#4a4a46", "stroke-width":1.6}, stat);
@@ -233,7 +238,7 @@
   var knappSlapp = document.getElementById("slapp");
   var knappNoll = document.getElementById("nollstall");
   var zeta = zetaFranGlid(+glid.value);
-  var t = 0, lage = "vilar", visaEnv = false, raf = null, start = 0;
+  var t = 0, lage = "vilar", visaEnv = false, raf = null, senast = 0, tempo = 1;   // lage: vilar, svanger, pausad, klar
 
   var valDiv = document.getElementById("val");
   var valKnappar = FORVAL.map(function(f){
@@ -241,6 +246,16 @@
     b.textContent = f.namn;
     b.addEventListener("click", function(){ glid.value = glidFranZeta(f.z); nyDampning(); });
     valDiv.appendChild(b);
+    return b;
+  });
+
+  // Tempot går att byta när som helst, även medan pendeln svänger
+  var TEMPO = [{namn:"Normalt", f:1}, {namn:"Långsamt", f:0.25}];
+  var tempoKnappar = TEMPO.map(function(a){
+    var b = document.createElement("button");
+    b.textContent = a.namn;
+    b.addEventListener("click", function(){ tempo = a.f; uppdateraKontroller(); });
+    document.getElementById("tempo").appendChild(b);
     return b;
   });
 
@@ -276,37 +291,37 @@
     // Pendeln
     var kx = PX + L*Math.sin(th), ky = PY + L*Math.cos(th);
     if (Math.abs(th) > 13*Math.PI/180){   // vinkelbågen och θ bara när θ får plats mellan linjerna
-      var rb = 96, sv = th > 0 ? 0 : 1;
+      var rb = 84, sv = th > 0 ? 0 : 1;
       el("path", {d:"M "+PX+" "+(PY+rb)+" A "+rb+" "+rb+" 0 0 "+sv+" "+(PX+rb*Math.sin(th))+" "+(PY+rb*Math.cos(th)),
         fill:"none", stroke:"#4a4a46", "stroke-width":1.3}, dyn);
-      var rl = 124;
+      var rl = 112;
       text(THETA, {x:PX+rl*Math.sin(th/2), y:PY+rl*Math.cos(th/2)+9, "font-size":28, "text-anchor":"middle", class:"m"}, dyn);
     }
     el("line", {x1:PX, y1:PY, x2:kx, y2:ky, stroke:"var(--linje)", "stroke-width":2.2}, dyn);
     el("circle", {cx:PX, cy:PY, r:4, fill:"var(--linje)"}, dyn);
     el("circle", {cx:kx, cy:ky, r:R, fill:"#e8e6de", stroke:"var(--linje)", "stroke-width":1.8}, dyn);
 
-    // Energistapeln: lägesenergi längst ned, rörelseenergi ovanpå, värme överst
+    // Energistaplarna: potentiell energi, rörelseenergi och värme bredvid varandra
     var ep = (th*th)/(TH0*TH0), ek = (om/W0)*(om/W0)/(TH0*TH0);
-    var H = EB - ET, hp = ep*H, hk = ek*H, y = EB;
-    el("rect", {x:EX, y:y-hp, width:EW, height:hp, fill:"var(--lage)"}, dyn); y -= hp;
-    el("rect", {x:EX, y:y-hk, width:EW, height:hk, fill:"var(--rorelse)"}, dyn); y -= hk;
-    el("rect", {x:EX, y:ET, width:EW, height:Math.max(0, y-ET), fill:"var(--varme)"}, dyn);
-    el("rect", {x:EX, y:ET, width:EW, height:H, fill:"none", stroke:"var(--linje)", "stroke-width":1.6}, dyn);
-
-    // Den mekaniska energins nivå: ett streck tvärs över stapeln och en pil bredvid,
-    // så att det syns att det är summan som sjunker och inte bara rörelseenergin.
-    el("line", {x1:EX, y1:y, x2:EX+EW, y2:y, stroke:"var(--blackish)", "stroke-width":2.2}, dyn);
-    el("polygon", {points:(EX+EW+5)+","+y+" "+(EX+EW+21)+","+(y-8)+" "+(EX+EW+21)+","+(y+8), fill:"var(--blackish)"}, dyn);
+    var H = EB - ET, mek = Math.min(1, ep + ek), yM = EB - mek*H;
+    el("line", {x1:EX-8, y1:ET, x2:ES+8, y2:ET, stroke:"#b8b5ac", "stroke-width":1.3, "stroke-dasharray":"6 6"}, dyn);
+    [[EX, ep, mek, "--lage"], [XR, ek, mek, "--rorelse"], [XV, 1 - mek, 1, "--varme"]].forEach(function(s){
+      el("rect", {x:s[0], y:EB-s[1]*H, width:EW, height:s[1]*H, fill:"var("+s[3]+")"}, dyn);
+      el("rect", {x:s[0], y:EB-s[2]*H, width:EW, height:s[2]*H, fill:"none", stroke:"var(--stapellinje)", "stroke-width":1.1}, dyn);
+    });
+    // Den mekaniska energin, tvärs över de två första staplarna
+    el("line", {x1:EX-8, y1:yM, x2:XR+EW+8, y2:yM, stroke:"var(--mekmark)", "stroke-width":1.8}, dyn);
+    el("line", {x1:EX-8, y1:EB, x2:ES+8, y2:EB, stroke:"var(--stapellinje)", "stroke-width":1.3}, dyn);
   }
 
   function uppdateraKontroller(){
-    document.getElementById("regim").textContent = regim(zeta);
-    valKnappar.forEach(function(b, i){ b.classList.toggle("vald", Math.abs(zeta - FORVAL[i].z) < 0.015); });
+    document.getElementById("dampvarde").textContent = zeta.toFixed(2);
+    glid.setAttribute("aria-valuetext", zeta.toFixed(2) + ", där 1.00 är kritisk dämpning");
+    valKnappar.forEach(function(b, i){ b.classList.toggle("vald", Math.abs(zeta - FORVAL[i].z) < 0.001); });
     knappEnv.disabled = zeta >= 0.999;
     knappEnv.classList.toggle("vald", visaEnv && zeta < 0.999);
-    knappSlapp.disabled = lage === "svanger";
-    knappSlapp.textContent = lage === "klar" ? "Släpp igen" : "Släpp pendeln";
+    tempoKnappar.forEach(function(b, i){ b.classList.toggle("vald", TEMPO[i].f === tempo); });
+    knappSlapp.textContent = {vilar:"Släpp pendeln", svanger:"Paus", pausad:"Fortsätt", klar:"Släpp igen"}[lage];
   }
 
   /* ---------- förlopp ---------- */
@@ -314,20 +329,24 @@
   function nollstall(){ stoppa(); t = 0; lage = "vilar"; uppdateraKontroller(); rita(); }
   function nyDampning(){ zeta = zetaFranGlid(+glid.value); nollstall(); }
 
-  function slapp(){
-    stoppa(); t = 0; lage = "svanger"; start = performance.now();
+  function steg(nu){
+    // Ett tak på tidssteget, så att pendeln inte hoppar om fliken har legat i bakgrunden
+    t += Math.min(0.05, Math.max(0, nu - senast)/1000)*tempo; senast = nu;
+    if (t >= TTOT){ t = TTOT; lage = "klar"; rita(); uppdateraKontroller(); raf = null; return; }
+    rita();
+    raf = requestAnimationFrame(steg);
+  }
+  function huvudknapp(){
+    stoppa();
+    if (lage === "svanger"){ lage = "pausad"; uppdateraKontroller(); return; }
+    if (lage !== "pausad") t = 0;      // från vila eller efter ett färdigt förlopp
+    lage = "svanger"; senast = performance.now();
     uppdateraKontroller();
-    function steg(nu){
-      t = (nu - start)/1000;
-      if (t >= TTOT){ t = TTOT; lage = "klar"; rita(); uppdateraKontroller(); raf = null; return; }
-      rita();
-      raf = requestAnimationFrame(steg);
-    }
     raf = requestAnimationFrame(steg);
   }
 
   glid.addEventListener("input", nyDampning);
-  knappSlapp.addEventListener("click", slapp);
+  knappSlapp.addEventListener("click", huvudknapp);
   knappNoll.addEventListener("click", nollstall);
   knappEnv.addEventListener("click", function(){ visaEnv = !visaEnv; uppdateraKontroller(); rita(); });
 
