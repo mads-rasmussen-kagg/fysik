@@ -486,6 +486,17 @@ const sidor = [
   .amne a.kort:hover { transform: none; border-left-color: var(--accent); border-bottom-color: var(--line); background: var(--chip); }
   .allaord .ord { padding-top: 0.9rem; }
 
+  /* Val av ordning för nyckelorden: textknappar med ramfärgat streck under den valda */
+  .ordning { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; padding-top: 0.7rem; }
+  .ordning button {
+    font: inherit; font-size: clamp(0.78rem, 3.9cqi, 0.88rem);
+    color: var(--muted); background: none; border: none;
+    border-bottom: 2px solid transparent; border-radius: 0;
+    padding: 0.15rem 0; cursor: pointer; touch-action: manipulation;
+  }
+  .ordning button:hover { color: var(--accent); }
+  .ordning button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
   .chip { border-radius: 3px; }
 
   /* kurssidorna: kort kvar men med liten radie och utan lyft */
@@ -530,6 +541,15 @@ const sidor = [
     return Object.keys(antal)
       .sort(function (a, b) { return a.localeCompare(b, "sv"); })
       .map(function (o) { return { ord: o, antal: antal[o] }; });
+  }
+  // Vald ordning för nyckelorden på startsidan: "alfabet" eller "antal".
+  // Ligger kvar när man går tillbaka från en annan sida, tills fliken laddas om.
+  let ordOrdning = "alfabet";
+  function nyckelordIOrdning() {
+    const ord = allaNyckelord();
+    // Lika vanliga ord behåller bokstavsordningen
+    if (ordOrdning === "antal") ord.sort(function (a, b) { return b.antal - a.antal; });
+    return ord;
   }
   function ordAdress(ord) { return "#nyckelord/" + encodeURIComponent(ord); }
   function versal(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -661,12 +681,27 @@ const sidor = [
     });
 
     // Nyckelorden blir en egen kolumn bredvid ämnena
-    const ord = allaNyckelord();
-    if (ord.length) {
+    if (allaNyckelord().length) {
       const sektion = el("section", "amne allaord");
       sektion.appendChild(el("h2", "", "Nyckelord"));
+      const val = el("div", "ordning");
+      val.setAttribute("role", "group");
+      val.setAttribute("aria-label", "Ordna nyckelorden");
       const rad = el("div", "ord");
-      ord.forEach(function (o) { rad.appendChild(chip(o.ord, null, o.antal)); });
+      const knappar = [["alfabet", "Alfabetiskt"], ["antal", "Vanligast först"]].map(function (v) {
+        const b = el("button", "", v[1]);
+        b.type = "button";
+        b.addEventListener("click", function () { ordOrdning = v[0]; ritaOrd(); });
+        val.appendChild(b);
+        return { knapp: b, ordning: v[0] };
+      });
+      function ritaOrd() {
+        knappar.forEach(function (k) { k.knapp.setAttribute("aria-pressed", String(k.ordning === ordOrdning)); });
+        rad.replaceChildren();
+        nyckelordIOrdning().forEach(function (o) { rad.appendChild(chip(o.ord, null, o.antal)); });
+      }
+      ritaOrd();
+      sektion.appendChild(val);
       sektion.appendChild(rad);
       amnen.appendChild(sektion);
     }
